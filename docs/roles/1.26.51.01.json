@@ -6,7 +6,7 @@
   "source_binary": "Minecraft.Windows.exe 1.26.51.01 (build 1.26.51.1)",
   "image_base": "0x140000000",
   "offsets_ref": "docs/offsets/1.26.51.01.json",
-  "notes": "RE roles are separate from the mod runtime offsets profile. Addresses are static VAs; follow thunks before using one as a signature. unresolved means do not guess. 2026-10-28: E14 注册链与 ActionSprint/water 顺序已静态闭合；PlayerActionComponent 写者仍未定位。 2026-10-31: 客户端 BadPacket(90) 唯一设置点已静态定位（@client_handle_packet_violation）；触发包未定。 2026-10-31: 角色地址是 image_base 下的静态 VA；实际运行的 exe 被 PeEditor 改写首选基址并 ASLR，运行期地址 = diag.module_base + (role_va - image_base)（已用 mem_read 在 0x12FA0F0 处核对到标准函数序言）。 2026-11-01: 入站逐包边界确认为 @client_packet_parse_loop（sub_1416AB0E0）；此前登记的 0x1416AA7F0 实为 NetworkSystem::runEvents task，已更正。 2026-11-28: 移动输入合成（0x1404495E0 与 lambda 0x148B2D870）、灵敏度曲线（0x14217A260）、键鼠转角（0x1404B91F0）、FOV 阻尼（0x144761610）与 pitch 钳位（0x14677EED0）已定位；触屏/手柄转角公式、spyglassDamping 消费点、/W 除法指令记 unresolved（见 notes/input-joystick-strafe-12651.md）。 2026-11-28 返工：0x144761610 实为 Options::getSpyglassDamping(InputMode) 的 min(1,0.05/D) 阻尼（vtable+0x1A0=0x140FB5940，读 OptionID 0x256），四点实测闭合 5/D；键鼠 0.7f 的门控是 hotbar_only_touch(0x1DB) 而非 InputMode；摇杆死区结论收窄为「合成层不做死区」，前端 unresolved。 2026-11-28 触屏专题：视角事件派发链（0x144B22290→0x144B22580→adapter→slot 27/15/14）、slot 27 动作分发、slot 14=触屏非线性级（^1.2，指数 3.6 来源）、/W 在 handler 链上游（W=2560 实测）已定位；鼠标事件生产者、触屏虚拟摇杆前端、D-pad 角键命中区、0x1DB 存档映射、invert-y 消费点记 unresolved；更正 0.7f 为俯仰分量。 2026-11-28: 视角事件派发链、MouseMapper/TouchMapper 家族与触屏摇杆/D-pad 角色按 SDK vtable 对照登记并更正，见 docs/notes/touch-joystick-dpad-12651.md；@look_forwarder_145DC7B50 实为 ClientInstance::forEachVisibleScreen。",
+  "notes": "RE roles are separate from the mod runtime offsets profile. Addresses are static VAs; follow thunks before using one as a signature. unresolved means do not guess. 2026-10-28: E14 注册链与 ActionSprint/water 顺序已静态闭合；PlayerActionComponent 写者仍未定位。 2026-10-31: 客户端 BadPacket(90) 唯一设置点已静态定位（@client_handle_packet_violation）；触发包未定。 2026-10-31: 角色地址是 image_base 下的静态 VA；实际运行的 exe 被 PeEditor 改写首选基址并 ASLR，运行期地址 = diag.module_base + (role_va - image_base)（已用 mem_read 在 0x12FA0F0 处核对到标准函数序言）。 2026-11-01: 入站逐包边界确认为 @client_packet_parse_loop（sub_1416AB0E0）；此前登记的 0x1416AA7F0 实为 NetworkSystem::runEvents task，已更正。 2026-11-28: 移动输入合成（0x1404495E0 与 lambda 0x148B2D870）、灵敏度曲线（0x14217A260）、键鼠转角（0x1404B91F0）、FOV 阻尼（0x144761610）与 pitch 钳位（0x14677EED0）已定位；触屏/手柄转角公式、spyglassDamping 消费点、/W 除法指令记 unresolved（见 notes/input-joystick-strafe-12651.md）。 2026-11-28 返工：0x144761610 实为 Options::getSpyglassDamping(InputMode) 的 min(1,0.05/D) 阻尼（vtable+0x1A0=0x140FB5940，读 OptionID 0x256），四点实测闭合 5/D；键鼠 0.7f 的门控是 hotbar_only_touch(0x1DB) 而非 InputMode；摇杆死区结论收窄为「合成层不做死区」，前端 unresolved。 2026-11-28 触屏专题：视角事件派发链（0x144B22290→0x144B22580→adapter→slot 27/15/14）、slot 27 动作分发、slot 14=触屏非线性级（^1.2，指数 3.6 来源）、/W 在 handler 链上游（W=2560 实测）已定位；鼠标事件生产者、触屏虚拟摇杆前端、D-pad 角键命中区、0x1DB 存档映射、invert-y 消费点记 unresolved；更正 0.7f 为俯仰分量。 2026-11-28: 视角事件派发链、MouseMapper/TouchMapper 家族与触屏摇杆/D-pad 角色按 SDK vtable 对照登记并更正，见 docs/notes/touch-joystick-dpad-12651.md；@look_forwarder_145DC7B50 实为 ClientInstance::forEachVisibleScreen。 2026-11-28: 原生触摸注入与 InputMode::Touch 实测——新增 Win32 指针入口（@win32_pointer_handler、@win32_wndproc）、Multitouch 槽位与 InputHandler::tick 的模式切换规则；@touch_look_handler 解析为 TouchMoveAndTurnInteractControl 的转视角分支，并更正 Mapper vtable 槽 9/10 的名字，见 docs/notes/touch-live-verify-12651.md。\n2026-11-28: 旧接口单独入口（r01-008）与临时窗口对照（r01-009/r01-010）；InjectTouchInput 的 87 来自错位布局或跨线程窗口下的非零 frameId；InjectSyntheticPointerInput 在 DPI 不感知进程里不缩放坐标",
   "roles": {
     "@tick_entity_systems": {
       "strategy": [
@@ -1441,17 +1441,19 @@
     },
     "@touch_look_handler": {
       "strategy": [
-        "TouchMapper vtable 0x14E76CFA0 → 控件 vtable 表",
-        "SDK TouchTurnInteractControl::tick"
+        "live control set has exactly one TouchMoveAndTurnInteractControl and no TouchTurnInteractControl",
+        "disasm 0x140709A32..0x140709B5D",
+        "live: slot 14 accumulators = k × 4·dx/W"
       ],
-      "address": null,
-      "status": "unresolved",
-      "confidence": "none",
+      "address": "0x140709A32",
+      "status": "resolved",
+      "confidence": "code+live",
       "evidence": [
-        "[代码] 触屏视角事件由 TouchTurnInteractControl::$tick（vtable 0x14E76CE80 槽 5，0x1406EDA60）发射，经 slot 15 的触屏分支消费；处理器侧公式见 docs/notes/touch-input-turn-12651.md 与 docs/notes/touch-joystick-dpad-12651.md §4.2。",
-        "控件侧的像素→事件公式（灵敏度、按住/轻点状态机 TouchTurnState）未展开。"
-      ],
-      "note": "触屏拖动视角的控件侧公式未展开"
+        "[代码] 现行触屏布局（22 个控件）里转视角的是 TouchMoveAndTurnInteractControl::$tick 的分支 0x140709A32：事件 x = 4·dx/W、y = −f·2·dy/H，f = mYAxisInversionFactor = (−invertYAxis)|1（TouchMapper::$setMapping 0x1406FDFEC..0x1406FDFF9，关闭 +1、开启 −1）。",
+        "[实测] W=2560、H=1494：dx=100 px 时 slot 14 入口累加器 = 173.234192 = k·400/2560；dy=100 px 时 = −148.420197 = k·(−200/1494)；ctrl_invertmouse_touch=1 后俯仰事件变号、偏航不变。",
+        "TouchTurnInteractControl::$tick（0x1406EDA60）的公式相同，但运行期控件集里没有它的实例。",
+        "见 docs/notes/touch-live-verify-12651.md §3.1。"
+      ]
     },
     "@controller_stick_mapping": {
       "strategy": [
@@ -1671,7 +1673,8 @@
       "evidence": [
         "[代码] TouchMoveAndTurnInteractControl::$tick（vtable 0x14E76D010 槽 5，0x3664 B；IDA 反编译截断，按反汇编读）。Move 状态分支：0x140708E7D..E87 R=(moveArea.x1−x0)/3；0x140708FCF..FFC dist=hypot(触点−mMoveTouchX0/Y0)；0x140709000 dist≤25 → 死区分支；0x140709061..075 m=(min(dist,R)−25)/(R−25)，输出=(dx,dy)/dist·m；0x140709079..08B 疾跑候选 = mSprintOnMovement() && dist>1.05·R。",
         "[代码] 离开 Move 状态时松开 mSprintButtonId（0x1407095BF，调 0x1403532D0）；发射经 0x14034DF90(queue, DirectionId=Move, …, x, y)。发射前在 0x14070BDD9..0x14070BE99 有一步内联修正，完整形状未定。",
-        "[实测] 无（本机无触摸屏）。纯静态。疾跑计时阈值、摇杆原点写入点见 @touch_joystick_sprint_timer / @touch_joystick_origin_writer。"
+        "[实测] 无（本机无触摸屏）。纯静态。疾跑计时阈值、摇杆原点写入点见 @touch_joystick_sprint_timer / @touch_joystick_origin_writer。",
+        "[实测 2026-11-28] ctrl_staticJoystick=1、2560×1494：中心 (384, 822.25)；轴向 |mMove| = (d−25)/(R−25) + 0.3，R−25 = 320.2 px（= W/8），d≤25 为 0，到 1 封顶；ctrl_sprintonmovement=1 时 d>1.05R 自动疾跑。见 docs/notes/touch-live-verify-12651.md §5。"
       ]
     },
     "@dpad_corner_hitbox": {
@@ -1728,7 +1731,8 @@
       "confidence": "constant",
       "evidence": [
         "[常量] MouseMapper 的 vtable：槽1 setMapping=0x140361D50、槽2 clearMapping=0x140362340、槽3 clearInputDeviceQueue=0x140362D60、槽5 tick=0x140362490、槽7 getCursorPos=0x140362DA0、槽12 changeControllerId=0x140362DD0；槽6 返回 InputMode::Mouse(1)。",
-        "[代码] 认定依据：tick 遍历 MouseDevice 单例 0x151D29E40 的 _inputs（+0x18，步长 20）；setMapping 写 mMouseButtonToButtonIdMap(+0x58)、滚轮向量(+0x98/+0xB0)、mPrimaryGameControllerId(+0xC8)，与 SDK 布局一致。"
+        "[代码] 认定依据：tick 遍历 MouseDevice 单例 0x151D29E40 的 _inputs（+0x18，步长 20）；setMapping 写 mMouseButtonToButtonIdMap(+0x58)、滚轮向量(+0x98/+0xB0)、mPrimaryGameControllerId(+0xC8)，与 SDK 布局一致。",
+        "[勘误 2026-11-28] 槽 9 = setWindowSize（基类 0x140352BA0），槽 10 = InputDeviceMapper::setBindingMode 0x140352BB0；上一轮把槽 10 写成 setWindowSize。"
       ]
     },
     "@mouse_mapper_tick": {
@@ -1767,7 +1771,9 @@
       "status": "resolved",
       "confidence": "constant",
       "evidence": [
-        "[常量] TouchMapper 的 vtable：槽1 setMapping=0x1406FDF90（0x4F08）、槽2 clearMapping=0x1407078C0、槽3 clearInputDeviceQueue=0x140707CA0、槽5 tick=0x140707990、槽8 render=0x140707CE0；槽6 返回 InputMode::Touch(2)。"
+        "[常量] TouchMapper 的 vtable：槽1 setMapping=0x1406FDF90（0x4F08）、槽2 clearMapping=0x1407078C0、槽3 clearInputDeviceQueue=0x140707CA0、槽5 tick=0x140707990、槽8 render=0x140707CE0；槽6 返回 InputMode::Touch(2)。",
+        "[勘误 2026-11-28] 槽 9 = TouchMapper::$setWindowSize 0x140707D90（写 mScreenWidth/Height、TouchControlSet +0x40/+0x44 与每个控件 +0x48/+0x4C），槽 10 = InputDeviceMapper::setBindingMode 0x140352BB0。",
+        "[实测 2026-11-28] 运行期 Mapper 向量里还有一个 TouchMapper 子类（vtable 0x14E8C8F30），见 @touch_mapper_sub_tick。"
       ]
     },
     "@touch_mapper_tick": {
@@ -1837,7 +1843,8 @@
       "status": "resolved",
       "confidence": "constant",
       "evidence": [
-        "[常量] TouchTurnInteractControl::$tick 的地址（按 vtable 形状与 SDK 覆写集合认定）；触屏视角事件的控件侧公式未展开，见 @touch_look_handler。"
+        "[常量] TouchTurnInteractControl::$tick 的地址（按 vtable 形状与 SDK 覆写集合认定）；触屏视角事件的控件侧公式未展开，见 @touch_look_handler。",
+        "[实测 2026-11-28] 现行摇杆布局的控件集里没有该类的实例（22 个控件 = 16 TouchGlyphButtonControl + 1 TouchTextButtonControl + 3 个 vtable 0x14E76CF00 + 1 个 vtable 0x14E758CA0 + 1 TouchMoveAndTurnInteractControl），hook 该 tick 零命中；同样的公式在 @touch_move_and_turn_turn_branch。"
       ]
     },
     "@touch_glyph_button_vtable": {
@@ -2227,7 +2234,8 @@
       "confidence": "none",
       "evidence": [
         "[代码] 只读到疾跑候选 = mSprintOnMovement() && dist>1.05·R（0x140709079..08B）与离开 Move 状态时松开 mSprintButtonId（0x1407095BF）。",
-        "mStartTimeMovingOutsideMaxZone(mState+0x40) 的写入点与按下 mSprintButtonId 的路径、计时阈值未读到。"
+        "mStartTimeMovingOutsideMaxZone(mState+0x40) 的写入点与按下 mSprintButtonId 的路径、计时阈值未读到。",
+        "[实测 2026-11-28] ctrl_sprintonmovement=1：指到 386.7 px 与 448.8 px（> 1.05·345.2 = 362.5）保持 0.8 s 后 input.sprint=true 且 |mMove|=1；计时阈值仍未读出。"
       ],
       "note": "摇杆疾跑的计时阈值未定位"
     },
@@ -2240,7 +2248,8 @@
       "confidence": "none",
       "evidence": [
         "[代码] 传输函数以 mMoveTouchX0/Y0 为摇杆原点（0x140708FCF..FFC）。",
-        "原点在 mStaticJoystick(+0x1F0) 为真/假时的写入点未展开。"
+        "原点在 mStaticJoystick(+0x1F0) 为真/假时的写入点未展开。",
+        "[实测 2026-11-28] ctrl_staticJoystick=1 时 mMoveTouchX0/Y0 = (384, 822.25) = (0.15W, 0.5508H)，与按下点无关；写入该值的指令仍未定位。"
       ],
       "note": "固定/动态摇杆的原点写入点未定位"
     },
@@ -2283,6 +2292,256 @@
         "手柄摇杆的径向死区与曲线未定位。"
       ],
       "note": "手柄摇杆前端死区未定位"
+    },
+    "@win32_wndproc": {
+      "strategy": [
+        "only xrefs to DefWindowProcW outside the pointer handler",
+        "jump tables 0x14E6A8F90 / 0x14E6A9090 / 0x14E6A90E0",
+        "disasm 0x14007D8B0..0x14007DEAD"
+      ],
+      "address": "0x14007D8B0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 主窗口过程（窗口类 Bedrock）：全局监听者 [0x151D1BF80]（WM_NCCREATE 时取 lParam）。三张跳转表 0x14E6A8F90（0x002..0x041）、0x14E6A9090（0x0FF..0x112）、0x14E6A90E0（0x200..0x2B1）：WM_POINTERUPDATE/DOWN/UP/CAPTURECHANGED/ACTIVATE（0x245/0x246/0x247/0x24E/0x24F）都走 0x14007DA06 → 监听者 vtable[+0x78]（槽 15）；鼠标按键与滚轮 0x14007D98F → vtable[+0x80]，WM_MOUSEMOVE 0x14007DDB4 → +0x98，键盘 0x14007D9DA → +0x88，WM_NCHITTEST +0x90，WM_CHAR +0xA8，WM_SYSCOMMAND +0x60。调用经 0x14F0FBAA8 转发器，返回 {bool 已处理, 值}，未处理才 DefWindowProcW。",
+        "见 docs/notes/touch-live-verify-12651.md §1.2。"
+      ]
+    },
+    "@win32_message_listener_vtable": {
+      "strategy": [
+        "the only .rdata qword equal to 0x140098990",
+        "WndProc dispatcher offsets"
+      ],
+      "address": "0x14E6A7020",
+      "status": "resolved",
+      "confidence": "constant",
+      "evidence": [
+        "[常量] Win32 消息监听者的 vtable（无 RTTI，前一项为 0）：槽 13 = 0x1400988E0（默认交给 DefWindowProcW），槽 15 = 0x140098990（指针消息），槽 16 = 0x140098D60（鼠标按键）。"
+      ]
+    },
+    "@win32_pointer_handler": {
+      "strategy": [
+        "USER32.dll!GetPointerType IAT 0x14F102D90 的全库唯一引用",
+        "disasm 0x140098990..0x140098D52",
+        "live WM_POINTERDOWN/UPDATE/UP 计数（out 诊断）"
+      ],
+      "address": "0x140098990",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] (this, result*, event*)：event={监听者, hwnd@+8, msg@+0x10, wParam@+0x18, lParam@+0x20}。GetPointerType(LOWORD(wParam))：失败或类型 != 2 (PT_TOUCH) → result={0,0}。槽位 = this+8..+0x38 的 int[12]（按 pointerId 找，找不到用第一个 0，0x1400989DD..0x140098A17）；POINT 取 lParam 低/高 16 位后 ScreenToClient(hwnd)（0x140098A43）。",
+        "[代码] 0x245 UPDATE → 记录 action 0、MouseDevice::feed(dev, 0, 0, x, y)；0x246 DOWN → action 0x101、feed(dev, 1, 1, x, y)、byte[0x151D29E7C+slot]=1、byte[0x151D29EAC+slot]=1、byte[0x151D29E94+slot]=0；0x247 UP → action 1、feed(dev, 1, 0, x, y)、byte[0x151D29E88+slot]=1、byte[0x151D29EAC+slot]=1、槽位 id 清 0；其它消息返回未处理。每条都先把 20 字节记录 {i16 x, i16 y, u32 0, u16 action, u8 0, u32 slot} 追加到 0x151D29EB8 处的向量（满则 0x14036D0B0）。dev = 0x151D29F80 + slot*0x38。",
+        "见 docs/notes/touch-live-verify-12651.md §1.2。",
+        "[实测] r01-008：只用 InitializeTouchInjection + InjectTouchInput（不建合成设备）时该函数收到 0x246、0x245×8、0x247，lParam 是 ScreenToClient 之前的屏幕坐标 (1781, 770)，wParam 低位是系统 pointerId 1375（不是结构体里的 pointerId），按「找不到用第一个空槽」进入槽位 0。三个参数都是整型、返回值走 eax（0x140098D2E mov eax, esi），可用通用 VA detour。"
+      ]
+    },
+    "@win32_mouse_button_handler": {
+      "strategy": [
+        "vtable 0x14E6A7020 slot 16",
+        "GetMessageExtraInfo IAT 的唯一引用 0x140098DA2",
+        "decompile 0x140098D60"
+      ],
+      "address": "0x140098D60",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 鼠标按键消息：先 SetFocus(hwnd)；GetMessageExtraInfo()&0xFFFFFF00 == 0xFF515700 的注入被忽略。WM_L/R/MM/XBUTTON（0x201/0x202/0x204/0x205/0x207/0x208/0x20B/0x20C）。当监听者 vtable[+0xB08]() 为真且是左键时，把这次点击当作触点 0 喂给 Multitouch 的 dev[0]（feed(action=1, data=按下/抬起, x, y)）并置 0x151D29E7C 等标志——鼠标左键被转换成触摸。",
+        "该 vtable[+0xB08] 的语义未展开（推断为「触屏 UI 是否在用」）。"
+      ]
+    },
+    "@multitouch_devices": {
+      "strategy": [
+        "0x140098BF2/0x140098C74/0x140098CBD 的 lea",
+        "静态初始化 0x140373EA6..（_index=-1、dx/dy 哨兵 0xD8F1）",
+        "SDK MouseDevice 布局 0x38 字节"
+      ],
+      "address": "0x151D29F80",
+      "status": "resolved",
+      "confidence": "constant",
+      "evidence": [
+        "[常量] Multitouch 的 MouseDevice[12]（步长 0x38）：_index@0、_x/_y@4/6、_dx/_dy@8/0xA、_xOld/_yOld@0xC/0xE、_buttonStates[5]@0x10、_inputs@0x18、_firstMovementType@0x30。[实测] 触点按下期间 dev[0]._x/_y 为客户区像素，_buttonStates[1] 在 UPDATE 帧为 1。",
+        "[实测] r01-008：DOWN 后 dev[0]._x/_y = (1792, 747)（客户区像素）、_buttonStates[1] = 1；UP 后 _buttonStates[1] = 0、_index = -1。"
+      ]
+    },
+    "@multitouch_inputs_ring": {
+      "strategy": [
+        "0x140098AB6 等处的 mov rdx,[0x151D29EC0] / add [0x151D29EC0],0x14",
+        "0x140363200 的释放路径"
+      ],
+      "address": "0x151D29EB8",
+      "status": "resolved",
+      "confidence": "constant",
+      "evidence": [
+        "[常量] 向量 {begin@0x151D29EB8, end@0x151D29EC0, cap@0x151D29EC8}，元素 20 字节，与 Multitouch::_inputs 同型；写入者有 0x140098990（指针）、0x140098D60/0x140099070（鼠标）、0x14008A880（未展开）。"
+      ]
+    },
+    "@mouse_device_feed": {
+      "strategy": [
+        "0x140098990 对 0x140361AD0 的调用",
+        "SDK MouseDevice::feed(char, schar, short x, short y, short dx, short dy, bool)",
+        "mod 的 input_lock 也挂在这里"
+      ],
+      "address": "0x140361AD0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] MouseDevice::feed：记录 20 字节 MouseAction 追加到 this->_inputs；action==0 为移动（dx=x-_xOld、_yOld 更新、_firstMovementType 首次为 1 否则 0）；action!=0：_buttonStates[action]=data，action==4 追加第二条记录，action==1 置 _firstMovementType=-1。真实鼠标单例与 Multitouch 的 12 个槽位共用这个函数。",
+        "[实测] LeviPilot 的 input_lock 正是 hook 这个函数并丢弃一切非注入喂入，所以开启后会连触点一起丢；本轮全部会话保持 input_lock=false。"
+      ]
+    },
+    "@multitouch_clear_for_frame": {
+      "strategy": [
+        "TouchMapper vtable 槽 3 clearInputDeviceQueue 0x140707CA0 → 0x140363280",
+        "decompile 0x140363280"
+      ],
+      "address": "0x140363280",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 清空 Multitouch::_inputs、标志数组 0x151D29E7C/E88/E90、每个槽位的 _index=-1、_buttonStates[4]=0、_inputs；TouchMapper::clearInputDeviceQueue 随后再清 0x151D29EA0/EAC/EB4。"
+      ]
+    },
+    "@input_handler_tick": {
+      "strategy": [
+        "runtime stack frame of TouchMapper::$tick (0x140355F9E)",
+        "disasm 0x140355EF0..0x14035A032",
+        "live InputHandler::mPerIdState 读数"
+      ],
+      "address": "0x140355EF0",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] 每帧：遍历 mInputDeviceMappers（this+0x2A0..+0x2B0），mapper->tick(queue, map)（槽 5，0x140355F98）为真则取 mapper->getInputMode()（槽 6），非 0 就记入 esi（0x140355FB4 cmovne，后者覆盖前者）。然后 mPerIdState[this+0x2C8][mPrimaryGameControllerId(+0x308)]，esi!=0 且 != state.mCurrentInputMode(+0x18) 时写入并逐个调用 mInputModeHandlers（0x140355FE7..0x140356051）。没有迟滞、没有优先级，只有向量顺序。",
+        "[实测] 运行期向量顺序：0x14E758F90（getInputMode 0）、MouseMapper(1)、0x14E8C8F30(按来源 0/1/2)、GamePad、TouchMapper(2)、0x14E758CE0、0x14E8C8C10（tick 恒 0）。触点按住期间 mPerIdState[0] = 2，抬起后保持，直到别的设备再产生输入。",
+        "见 docs/notes/touch-live-verify-12651.md §2。"
+      ]
+    },
+    "@client_input_is_touch_gameplay_allowed": {
+      "strategy": [
+        "IClientInstance vtable 0x14E9731B0 槽 +0x850 → 0x145DCE1E0 → jmp 0x14434DE00",
+        "disasm 0x14434DE00..0x14434E013"
+      ],
+      "address": "0x14434DE00",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] getPrimaryControllerId()==-1 → false；InputHandler::mPerIdState[id].mCurrentInputMode != 2 (Touch) → false；否则返回 !Options::getHotbarOnlyTouch()（Options vtable[+0x288] = 0x140FB63E0）。"
+      ]
+    },
+    "@touch_mapper_set_window_size": {
+      "strategy": [
+        "TouchMapper vtable 0x14E76CFA0 槽 9（+0x48）",
+        "disasm 0x140707D90"
+      ],
+      "address": "0x140707D90",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] this+8/+0xC = 宽/高；mTouchControlSet(+0x50)+0x40/+0x44 = 宽/高；对 set 中每个控件写 +0x48/+0x4C。控件侧 /W、/H 用的就是这一对值。[实测] 窗口改成 1280×720 后控件 +0x48 = 1280，事件累加器随之翻倍。",
+        "[勘误] 上一轮把 Mapper 家族 vtable 槽 10（0x140352BB0）写成 setWindowSize：它是 InputDeviceMapper::setBindingMode（对 InputBindingMode 做 FNV 权寻址）；setWindowSize 在槽 9（基类 0x140352BA0，TouchMapper 覆写 0x140707D90）。"
+      ]
+    },
+    "@touch_mapper_sub_vtable": {
+      "strategy": [
+        "runtime mapper vector（第 3 项）",
+        "vtable slots"
+      ],
+      "address": "0x14E8C8F30",
+      "status": "resolved",
+      "confidence": "constant",
+      "evidence": [
+        "[常量] TouchMapper 的子类 vtable：槽 1 setMapping=0x144359D20、槽 2 clearMapping=0x144359E40、槽 5 tick=0x144359F00、槽 6 getInputMode=0x14435A340（返回 this+0x7C）。"
+      ]
+    },
+    "@touch_mapper_sub_tick": {
+      "strategy": [
+        "decompile 0x144359F00..0x14435A33B"
+      ],
+      "address": "0x144359F00",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 先执行与 TouchMapper::$tick 相同的触点收集与控件 tick，再把真实 MouseDevice（0x151D29E40）._inputs 里 action==1 && data==1 的左键按下合成为一个触点（id | 1<<32、state=1、坐标取记录的 x/y）。this+0x7C 记来源：0 无、1 鼠标左键、2 触点。"
+      ]
+    },
+    "@touch_move_and_turn_turn_branch": {
+      "strategy": [
+        "disasm 0x140709A32..0x140709B5D（TouchMoveAndTurnInteractControl::$tick 内）",
+        "live: 该控件是现行摇杆布局里唯一的转视角控件"
+      ],
+      "address": "0x140709A32",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] 取 mActiveTurnPointerId(+0x550)，在触点结果里找 id 相符、state==Pressed 且落在区域内的点；dx = x − mTurnTouchPrevX(+0x5C4)、dy = y − mTurnTouchPrevY(+0x5C8)；x = 4·dx / mScreenWidth(+0x48)，y = −(yAxisInversionFactor·2·dy) / mScreenHeight(+0x4C)（0x14009AD4..0x14009B30）；随后写回 prev 并发 Direction(Turn=1, x, y, source 2, −1, false)（0x14034DF90）。与 TouchTurnInteractControl::$tick 的 4 处发射点公式相同。",
+        "[代码] 接管点 0x14070ACB1..0x14070AD20：新触点 → +0x550=id、mTurnTouchX0/Y0(+0x5B4/+0x5B8) 与 prev 置为当前位置、记开始时间、mTurnState(+0x544)=1 (Deciding)；移动后进入 4 (Move)。",
+        "见 docs/notes/touch-live-verify-12651.md §3.1。"
+      ]
+    },
+    "@options_get_sensitivity_by_mode": {
+      "strategy": [
+        "decompile 0x140FB5BA0（Options vtable +0x1B8）"
+      ],
+      "address": "0x140FB5BA0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] getOption(0x18D) 后沿父链取最上层选项，再在按 InputMode 的表里用 FNV-1a(key) 查：命中返回 entry+0x14 的 float，否则返回选项基值 +0x14。slot 15 传入的 key：键鼠 1、触屏 2、触屏+hotbar_only_touch 3。"
+      ]
+    },
+    "@touch_look_dead_spot": {
+      "strategy": [
+        "live: one-finger DOWN + heartbeats at a grid of start points, reading mActiveTurnPointerId"
+      ],
+      "address": null,
+      "status": "unresolved",
+      "confidence": "none",
+      "evidence": [
+        "[实测] 起点在 (0.80W..0.85W, 0.5H) 的触点不会被转视角控件接管（五个备选点里只有这两个被拒），(0.70W, 0.5H)、(0.75W, 0.5H)、(0.80W, 0.3H/0.7H)、(0.30W..0.70W, 0.5H)、(0.90W, 0.5H) 都在 DOWN 当帧接管。",
+        "吃掉该触点的 HUD 元素（控件集里 vtable 0x14E758CA0 / 0x14E76CF00 的候选）未定位。"
+      ],
+      "note": "转视角控件在 (0.80W..0.85W, 0.5H) 不接管触点的原因（HUD 元素）未定位"
+    },
+    "@touch_joystick_shaping": {
+      "strategy": [
+        "live radial drags from the static centre"
+      ],
+      "address": null,
+      "status": "unresolved",
+      "confidence": "none",
+      "evidence": [
+        "[实测] 轴向 |mMove| = (d−25)/(R−25) + 0.3：d=40 → 0.3461，d=240 → 0.9706；斜向（45°）同距离更大：d=40 → 0.3509，d=200 → 0.9121（轴向 0.8457），d=240 封顶 1.0。",
+        "上一轮记下的内联修正（0x14070BDD9..0x14070BE99）的完整形状仍未读出；+0.3 抬升与斜向增幅都来自它 [推断]。"
+      ],
+      "note": "摇杆 +0.3 轴向抬升与斜向增幅的整形函数未定位"
+    },
+    "@touch_dpad_scheme_selector": {
+      "strategy": [
+        "ctrl_usetouchjoypad=1 → options.usetouchpad",
+        "live control-set classes with the option set"
+      ],
+      "address": null,
+      "status": "unresolved",
+      "confidence": "none",
+      "evidence": [
+        "[实测] ctrl_usetouchjoypad=1 重启后控件集类别与默认布局完全相同（仍含 TouchMoveAndTurnInteractControl、无 TouchTurnInteractControl），左下 110 个网格点的单指按住没有任何方向位或单位移动向量。",
+        "经典 D-pad 布局（@dpad_area_* 的 8 个 lambda）在 Windows 版如何被选用未定位；字符串表里只有 UI 绑定名 setControlScheme/getControlScheme/touchControlScheme。"
+      ],
+      "note": "经典 D-pad 触屏布局的选择开关未定位，双指 26.565° 未能实测"
+    },
+    "@sensitivity_key3_curve": {
+      "strategy": [
+        "decompile 0x140FB5BA0（按 InputMode 查表）",
+        "live: mouse events while a touch holds InputMode::Touch"
+      ],
+      "address": null,
+      "status": "unresolved",
+      "confidence": "none",
+      "evidence": [
+        "[实测] key=3（Touch + hotbar_only_touch）时 slot 15 的 k = 1403.46（同一 S=0.5 下键鼠/触屏 key 为 1108.70），即 v = 0.6295 而不是 0.81·(1.1·0.5)^0.6125 = 0.5616；俯仰/偏航 = 0.7。",
+        "key=3 命中的是按模式表里的哪一项、其派生曲线公式未读出（按 InputMode 编号推断为手柄项）。"
+      ],
+      "note": "hotbar_only_touch 分支所用灵敏度项（key 3）的派生曲线未定位"
     }
   }
 }

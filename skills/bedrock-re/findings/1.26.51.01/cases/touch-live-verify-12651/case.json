@@ -1,0 +1,10 @@
+{
+  "case": "touch-live-verify-12651",
+  "version": "1.26.51.01",
+  "goal": "验证 Windows 原生 InitializeTouchInjection/InjectTouchInput 能否经 0x140098990 触发 Minecraft.Windows.exe 1.26.51.01 真实 InputMode::Touch，并静态+实机闭合 TouchTurnInteractControl::tick 前端归一化、触屏视角 |d|^1.2 与 (0.15+0.6v)^3.6 公式、hotbar_only_touch 0.7f 俯仰因子，以及触屏虚拟摇杆与双指经典 D-pad（26.565°）实测",
+  "environment": "",
+  "current_round": 1,
+  "status": "closed",
+  "created_at": "2026-11-28T11:13:16Z",
+  "updated_at": "2026-11-28T15:27:35Z"
+}

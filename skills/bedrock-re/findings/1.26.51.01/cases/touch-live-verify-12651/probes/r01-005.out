@@ -1,0 +1,99 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/touch-live-verify-12651/probes/verify_touch_live.py
+# cwd: <repo>
+# started: 2026-11-28T14:13:10Z
+# exit: 0
+# --- stdout ---
+[session base] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(166.81, -60.00, 256.53) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-live-verify-12651\probes\verify_touch_live.py" --stage=live --label=base
+live base: ok
+saving and leaving world (pid=35548)
+stopping target game pid=35548 after save
+[session base] exit 0
+[session sens08] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(166.81, -60.00, 256.53) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-live-verify-12651\probes\verify_touch_live.py" --stage=live --label=sens08
+live sens08: ok
+saving and leaving world (pid=14944)
+stopping target game pid=14944 after save
+[session sens08] exit 0
+[session invert] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(166.81, -60.00, 256.53) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-live-verify-12651\probes\verify_touch_live.py" --stage=live --label=invert
+live invert: ok
+saving and leaving world (pid=39276)
+stopping target game pid=39276 after save
+[session invert] exit 0
+[session hotbar] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(166.81, -60.00, 256.53) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-live-verify-12651\probes\verify_touch_live.py" --stage=live --label=hotbar
+live hotbar: ok
+saving and leaving world (pid=6260)
+stopping target game pid=6260 after save
+[session hotbar] exit 0
+[session joy] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(166.81, -60.00, 256.53) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-live-verify-12651\probes\verify_touch_live.py" --stage=live --label=joy
+live joy: ok
+saving and leaving world (pid=3768)
+stopping target game pid=3768 after save
+[session joy] exit 0
+[session dpad] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.76, -60.00, 237.63) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-live-verify-12651\probes\verify_touch_live.py" --stage=live --label=dpad
+live dpad: ok
+saving and leaving world (pid=32080)
+stopping target game pid=32080 after save
+[session dpad] exit 0
+VERIFY {"tick_turn_yaw_px": {"50": 12.684568, "100": 29.141487, "200": 66.949557, "400": 153.809692}, "tick_turn_pitch_px": {"50": 10.536757, "100": 24.207111, "200": 55.613338}, "yaw_ratio_200_100": 2.297396735636397, "yaw_ratio_100_50": 2.297396832585162, "yaw_ratio_400_100": 5.2780316789700965, "pitch_ratio_200_100": 2.2973967766673415, "pitch_ratio_100_50": 2.297396603709395, "raw_turn_sum_yaw_px": {"100": 29.141489, "200": 68.288838, "400": 153.809696, "50": 12.684569}, "raw_turn_sum_pitch_px": {"100": 24.207111, "200": 55.613342, "50": 10.536757}, "g_sum_range": [0.8799896607238819, 1.0200043226723374], "g_sum_base": {"100,0": [null, 1.0], "200,0": [null, 1.02], "400,0": [null, 1.0], "50,0": [null, 1.0], "0,100": [1.0, null], "0,200": [1.0, null], "0,50": [1.0, null]}, "sensitivity_tick_turn_100px_sens0.8": 61.551425099999996, "sensitivity_ratio_0.8_0.5": 2.1121579960273236, "invert_tick_turn": [[0.0, 29.141487], [24.207111, 0.0], [0.0, 66.949557]], "invert_d_yaw_pitch": [[29.141479, 1.5e-05], [0.0, -21.302002], [68.287827, 0.0]], "base_d_yaw_pitch": [[29.141464, 0.0], [68.288834, 0.0], [153.809662, 0.0], [12.684578, 0.0], [-8e-06, 24.207092], [0.0, 55.613342], [0.002632, 9.947754]], "narrow_tick_turn": [[0.0, 66.949557], [-58.125233, 0.0]], "narrow_over_wide_100px": 2.297396735636397, "hotbar_turn_sum": [[100, 100, [-11.512985, 16.447123]], [100, 0, [0.0, 16.447123]], [0, 100, [-11.512985, 0.0]]], "hotbar_pitch_over_yaw": 0.699999933119002, "hotbar_key3_k": 1403.4878293333336, "mouse_no_touch": [[-12.992565, 12.992565], [12.992554, 12.992569]], "joystick": {"origin": [384.0, 822.25], "fit": {"slope": 0.003122676419360297, "intercept": 0.22115243872006735}, "radius": 345.2381117044645, "axial": [[12, 0.0], [40, 0.3461], [80, 0.471], [120, 0.5959], [160, 0.7208], [200, 0.8457], [240, 0.9706]], "diag": [[12, 0.0], [40, 0.3507], [80, 0.4899], [120, 0.6315], [160, 0.7732], [200, 0.9123], [240, 1.0]], "sprint": [[386.7, true, -1.0], [448.8, true, -1.0]], "two_fingers": {"held": {"w": true, "a": false, "s": false, "d": false, "move_x": -0.0, "move_y": 0.7223420143127441, "sprint": false, "jump": false, "sneak": false}, "turn_sum": [0.0, 28.558089], "turn_frames": 6, "A": [0.0, 173.234192], "d_yaw": 28.55809, "hardware_events": [0, 0]}}, "dpad": {"classes": {"0x14e758ca0": 1, "TouchGlyphButtonControl": 16, "TouchTextButtonControl": 1, "0x14e76cf00": 3, "TouchMoveAndTurnInteractControl": 1}, "cells": {}, "scanned": 110}, "legacy_inject_touch_input": {"base": {"ret": 1, "gle": 0, "up": [1, 0]}, "sens08": {"ret": 1, "gle": 0, "up": [1, 0]}, "invert": {"ret": 1, "gle": 0, "up": [1, 0]}, "hotbar": {"ret": 1, "gle": 0, "up": [1, 0]}, "joy": {"ret": 1, "gle": 0, "up": [1, 0]}, "dpad": {"ret": 1, "gle": 0, "up": [1, 0]}}}
+
+# --- stderr ---
+

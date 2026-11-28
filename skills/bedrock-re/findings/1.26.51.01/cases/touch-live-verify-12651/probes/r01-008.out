@@ -1,0 +1,24 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/touch-live-verify-12651/probes/verify_legacy_touch.py
+# cwd: <repo>
+# started: 2026-11-28T14:59:46Z
+# exit: 0
+# --- stdout ---
+[session legacy] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.76, -60.00, 237.63) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-live-verify-12651\probes\verify_legacy_touch.py" --stage=live
+live legacy: ok (mode held [2])
+saving and leaving world (pid=13560)
+stopping target game pid=13560 after save
+[session legacy] exit 0
+VERIFY {"checks": {"init_ok": true, "all_calls_ok": true, "handler_saw_down_update_up": true, "handler_order": true, "one_system_pointer_id": true, "lparam_is_injected_spot": true, "mode_mouse_before": true, "mode_touch_while_held": true, "slot0_contact_while_held": true, "contact_released": true, "foreground": true, "no_lost_hits": true}, "failed": [], "counts": {"DOWN": 1, "UPDATE": 8, "UP": 1}, "system_pointer_id": [1375], "mode_before": [1], "mode_held": [2], "mode_after": [2], "mode_idle_1s": [2], "calls": 10, "handler_hits": 10, "hardware_events": {"mouse": 0, "key": 0}}
+
+# --- stderr ---
+

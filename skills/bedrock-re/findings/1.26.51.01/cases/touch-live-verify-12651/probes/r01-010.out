@@ -1,0 +1,26 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/touch-live-verify-12651/probes/window_inject_touch_input.py --dpi unaware
+# cwd: <repo>
+# started: 2026-11-28T15:06:35Z
+# exit: 0
+# --- stdout ---
+dpi awareness: unaware; own popup under the contact: True
+[feedback 0] InitializeTouchInjection -> 0x0 (gle 87)
+[feedback 0] InjectTouchInput: DOWN:0x0/5  UPDATE:0x0/5  UPDATE:0x0/5  UP:0x0/5
+[feedback 1] InitializeTouchInjection -> 0x1 (gle 0)
+[feedback 1] InjectTouchInput: DOWN:0x1/0  UPDATE:0x1/0  UPDATE:0x1/0  UP:0x1/0
+[feedback 2] InitializeTouchInjection -> 0x1 (gle 0)
+[feedback 2] InjectTouchInput: DOWN:0x1/0  UPDATE:0x1/0  UPDATE:0x1/0  UP:0x1/0
+[feedback 3] InitializeTouchInjection -> 0x1 (gle 0)
+[feedback 3] InjectTouchInput: DOWN:0x1/0  UPDATE:0x1/0  UPDATE:0x1/0  UP:0x1/0
+CreateSyntheticPointerDevice -> 0x294 (gle 0)
+[feedback 3, synthetic device exists] InjectTouchInput: DOWN:0x1/0  UPDATE:0x1/0  UPDATE:0x1/0  UP:0x1/0
+[feedback 3] InjectTouchInput {'pointer_id': 1}: DOWN:0x1/0  UPDATE:0x1/0  UPDATE:0x1/0  UP:0x1/0
+[feedback 3] InjectTouchInput {'frame_id': 1}: DOWN:0x1/0  UPDATE:0x1/0  UPDATE:0x1/0  UP:0x1/0
+[feedback 3] InjectTouchInput {'pointer_id': 10}: DOWN:0x1/0  UPDATE:0x1/0  UPDATE:0x1/0  UP:0x1/0
+own popup, InjectTouchInput sequences delivered: 35 messages [ENTER×7 DOWN×7 UPDATE×7 UP×7 LEAVE×7]; DOWN at (450, 350)
+InjectSyntheticPointerInput ok per frame: [True, True, True, True, True]
+own popup, synthetic sequence delivered: 5 messages [ENTER×1 DOWN×1 UPDATE×1 UP×1 LEAVE×1]; DOWN at (300, 233)
+contact injected at (450, 350) in this process's coordinates
+
+# --- stderr ---
+

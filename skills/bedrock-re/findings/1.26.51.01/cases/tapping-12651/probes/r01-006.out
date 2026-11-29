@@ -1,0 +1,32 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/tapping-12651/probes/verify_tapping.py --only ground --labels ss3_use_pre --idle-wait 7200 --out out/tapping-ss3-use.json
+# cwd: <repo>
+# started: 2026-11-29T16:42:13Z
+# exit: 0
+# --- stdout ---
+[idle] start: idle=8.0s waited=676s
+[idle] section ground: idle=10.4s waited=0s
+== section ground ==
+[ok] ss3_use_pre attempt=1 rows=44
+[ok] ss3_use_pre attempt=1 rows=44
+[ok] ss3_use_pre attempt=1 rows=44
+Saved: out\tapping-ss3-use.json
+model variants (worst mPosDelta residual in ULP): eps=input/friction=prev:0, eps=input/friction=same:0, eps=product/friction=prev:1e+06, eps=product/friction=same:1e+06
+chosen: eps_mode=input, friction_rule=prev
+
+== 1-tick ground matrix (total = position after rest minus position before the press) ==
+ss3_use_pre            n=3 rej=0 mi=0.09187499433755875 a={ground=0.009003750048577785} chain=20 moved=18 d_last=9.143e-08 mpd_last=9.143e-08 total=0.01983022689819336 sum_d=0.019831942 real=0.019831937 (20) mpd_ulp=0(60/60) pos=63/63
+
+== airborne (key@ = key ticks relative to the impulse row; the player moves one tick later; land@ = landing row) ==
+
+== multi-tick presses ==
+
+== surfaces (1-tick walk) ==
+
+== hold controls (offset from the first key tick | mMoveVector.z | sprint | displacement | pending mPosDelta.z) ==
+
+rejected attempts: 0 across 0 labels
+
+OK: every stored trial passes its input gate and the float32 model
+
+# --- stderr ---
+

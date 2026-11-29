@@ -6,7 +6,7 @@
   "source_binary": "Minecraft.Windows.exe 1.26.51.01 (build 1.26.51.1)",
   "image_base": "0x140000000",
   "offsets_ref": "docs/offsets/1.26.51.01.json",
-  "notes": "RE roles are separate from the mod runtime offsets profile. Addresses are static VAs; follow thunks before using one as a signature. unresolved means do not guess. 2026-10-28: E14 注册链与 ActionSprint/water 顺序已静态闭合；PlayerActionComponent 写者仍未定位。 2026-10-31: 客户端 BadPacket(90) 唯一设置点已静态定位（@client_handle_packet_violation）；触发包未定。 2026-10-31: 角色地址是 image_base 下的静态 VA；实际运行的 exe 被 PeEditor 改写首选基址并 ASLR，运行期地址 = diag.module_base + (role_va - image_base)（已用 mem_read 在 0x12FA0F0 处核对到标准函数序言）。 2026-11-01: 入站逐包边界确认为 @client_packet_parse_loop（sub_1416AB0E0）；此前登记的 0x1416AA7F0 实为 NetworkSystem::runEvents task，已更正。 2026-11-28: 移动输入合成（0x1404495E0 与 lambda 0x148B2D870）、灵敏度曲线（0x14217A260）、键鼠转角（0x1404B91F0）、FOV 阻尼（0x144761610）与 pitch 钳位（0x14677EED0）已定位；触屏/手柄转角公式、spyglassDamping 消费点、/W 除法指令记 unresolved（见 notes/input-joystick-strafe-12651.md）。 2026-11-28 返工：0x144761610 实为 Options::getSpyglassDamping(InputMode) 的 min(1,0.05/D) 阻尼（vtable+0x1A0=0x140FB5940，读 OptionID 0x256），四点实测闭合 5/D；键鼠 0.7f 的门控是 hotbar_only_touch(0x1DB) 而非 InputMode；摇杆死区结论收窄为「合成层不做死区」，前端 unresolved。 2026-11-28 触屏专题：视角事件派发链（0x144B22290→0x144B22580→adapter→slot 27/15/14）、slot 27 动作分发、slot 14=触屏非线性级（^1.2，指数 3.6 来源）、/W 在 handler 链上游（W=2560 实测）已定位；鼠标事件生产者、触屏虚拟摇杆前端、D-pad 角键命中区、0x1DB 存档映射、invert-y 消费点记 unresolved；更正 0.7f 为俯仰分量。 2026-11-28: 视角事件派发链、MouseMapper/TouchMapper 家族与触屏摇杆/D-pad 角色按 SDK vtable 对照登记并更正，见 docs/notes/touch-joystick-dpad-12651.md；@look_forwarder_145DC7B50 实为 ClientInstance::forEachVisibleScreen。 2026-11-28: 原生触摸注入与 InputMode::Touch 实测——新增 Win32 指针入口（@win32_pointer_handler、@win32_wndproc）、Multitouch 槽位与 InputHandler::tick 的模式切换规则；@touch_look_handler 解析为 TouchMoveAndTurnInteractControl 的转视角分支，并更正 Mapper vtable 槽 9/10 的名字，见 docs/notes/touch-live-verify-12651.md。\n2026-11-28: 旧接口单独入口（r01-008）与临时窗口对照（r01-009/r01-010）；InjectTouchInput 的 87 来自错位布局或跨线程窗口下的非零 frameId；InjectSyntheticPointerInput 在 DPI 不感知进程里不缩放坐标 2026-11-29: 帧率限制 / Timer alpha 战役（touch-fps-limit-12651）：滑条表 [30..60,0]，表外值落值时取最近档（0x140921F90），图形模式 2 下限帧器读 gfx_max_framerate_advanced（0xF7），Timer::advanceTime 用整数毫秒并做 1/60 s 帧步长对齐，VSync / 帧步调观察者已定位；@options_get_sensitivity 的名字更正为 getGameSensitivity(InputMode)；@camera_look_damp_factor 的门控是「物品使用中」记录。 2026-11-29: 手柄摇杆前端与触屏摇杆整形战役（stick-joystick-12651）：死区/归一化在 GameControllerHandler_GameCore::refresh（左摇杆逐轴 0.2395398、右摇杆径向 0.397763，线性重标），GamePadMapper::$tick 每帧发 Turn(0.45·pos·dt)，合成 Δyaw = 0.135·k·x·dt、Δpitch = −0.0945·k·y·dt；k₃ = 1403.4873 是 0x18D 键 3 的种子 0.628f（@options_sensitivity_derived_seed），按端刷新经 Options::vtable[42]；触屏 calibrateMoveDelta 闭式（out = −(v·(1−0.3·|u_c|)+0.3·u_c)）、默认摇杆区 lambda（R = H/6 = 249.1667）、原点四个写入点、疾跑无保持计时与抬指锁存已闭合；@controller_stick_mapping / @gamepad_stick_frontend_deadzone / @touch_joystick_sprint_timer / @touch_joystick_origin_writer / @touch_joystick_shaping / @sensitivity_key3_curve 由 unresolved 转 resolved，见 docs/notes/stick-joystick-12651.md。 2026-11-29: 服务端权威移动校验与客户端 Rewind 的主要角色已静态定位（shouldCorrectMovement、TickServerPlayerMovementCorrection、ActorHistory、客户端 handle(161) 等）；重模拟执行体与设置默认值构造点 unresolved。 2026-11-29 Round 2: 重模拟执行体 0x1433DD810 与设置默认值构造点（Level::Level）由 unresolved 转 resolved；新增 Rewind 系统体、快照拷贝表、延后任务、四类别登记、功能开关读取与下船接受半径等角色，见 docs/notes/movement-rewind-12651.md §1.4/§1.6/§2.6。",
+  "notes": "RE roles are separate from the mod runtime offsets profile. Addresses are static VAs; follow thunks before using one as a signature. unresolved means do not guess. 2026-10-28: E14 注册链与 ActionSprint/water 顺序已静态闭合；PlayerActionComponent 写者仍未定位。 2026-10-31: 客户端 BadPacket(90) 唯一设置点已静态定位（@client_handle_packet_violation）；触发包未定。 2026-10-31: 角色地址是 image_base 下的静态 VA；实际运行的 exe 被 PeEditor 改写首选基址并 ASLR，运行期地址 = diag.module_base + (role_va - image_base)（已用 mem_read 在 0x12FA0F0 处核对到标准函数序言）。 2026-11-01: 入站逐包边界确认为 @client_packet_parse_loop（sub_1416AB0E0）；此前登记的 0x1416AA7F0 实为 NetworkSystem::runEvents task，已更正。 2026-11-28: 移动输入合成（0x1404495E0 与 lambda 0x148B2D870）、灵敏度曲线（0x14217A260）、键鼠转角（0x1404B91F0）、FOV 阻尼（0x144761610）与 pitch 钳位（0x14677EED0）已定位；触屏/手柄转角公式、spyglassDamping 消费点、/W 除法指令记 unresolved（见 notes/input-joystick-strafe-12651.md）。 2026-11-28 返工：0x144761610 实为 Options::getSpyglassDamping(InputMode) 的 min(1,0.05/D) 阻尼（vtable+0x1A0=0x140FB5940，读 OptionID 0x256），四点实测闭合 5/D；键鼠 0.7f 的门控是 hotbar_only_touch(0x1DB) 而非 InputMode；摇杆死区结论收窄为「合成层不做死区」，前端 unresolved。 2026-11-28 触屏专题：视角事件派发链（0x144B22290→0x144B22580→adapter→slot 27/15/14）、slot 27 动作分发、slot 14=触屏非线性级（^1.2，指数 3.6 来源）、/W 在 handler 链上游（W=2560 实测）已定位；鼠标事件生产者、触屏虚拟摇杆前端、D-pad 角键命中区、0x1DB 存档映射、invert-y 消费点记 unresolved；更正 0.7f 为俯仰分量。 2026-11-28: 视角事件派发链、MouseMapper/TouchMapper 家族与触屏摇杆/D-pad 角色按 SDK vtable 对照登记并更正，见 docs/notes/touch-joystick-dpad-12651.md；@look_forwarder_145DC7B50 实为 ClientInstance::forEachVisibleScreen。 2026-11-28: 原生触摸注入与 InputMode::Touch 实测——新增 Win32 指针入口（@win32_pointer_handler、@win32_wndproc）、Multitouch 槽位与 InputHandler::tick 的模式切换规则；@touch_look_handler 解析为 TouchMoveAndTurnInteractControl 的转视角分支，并更正 Mapper vtable 槽 9/10 的名字，见 docs/notes/touch-live-verify-12651.md。\n2026-11-28: 旧接口单独入口（r01-008）与临时窗口对照（r01-009/r01-010）；InjectTouchInput 的 87 来自错位布局或跨线程窗口下的非零 frameId；InjectSyntheticPointerInput 在 DPI 不感知进程里不缩放坐标 2026-11-29: 帧率限制 / Timer alpha 战役（touch-fps-limit-12651）：滑条表 [30..60,0]，表外值落值时取最近档（0x140921F90），图形模式 2 下限帧器读 gfx_max_framerate_advanced（0xF7），Timer::advanceTime 用整数毫秒并做 1/60 s 帧步长对齐，VSync / 帧步调观察者已定位；@options_get_sensitivity 的名字更正为 getGameSensitivity(InputMode)；@camera_look_damp_factor 的门控是「物品使用中」记录。 2026-11-29: 手柄摇杆前端与触屏摇杆整形战役（stick-joystick-12651）：死区/归一化在 GameControllerHandler_GameCore::refresh（左摇杆逐轴 0.2395398、右摇杆径向 0.397763，线性重标），GamePadMapper::$tick 每帧发 Turn(0.45·pos·dt)，合成 Δyaw = 0.135·k·x·dt、Δpitch = −0.0945·k·y·dt；k₃ = 1403.4873 是 0x18D 键 3 的种子 0.628f（@options_sensitivity_derived_seed），按端刷新经 Options::vtable[42]；触屏 calibrateMoveDelta 闭式（out = −(v·(1−0.3·|u_c|)+0.3·u_c)）、默认摇杆区 lambda（R = H/6 = 249.1667）、原点四个写入点、疾跑无保持计时与抬指锁存已闭合；@controller_stick_mapping / @gamepad_stick_frontend_deadzone / @touch_joystick_sprint_timer / @touch_joystick_origin_writer / @touch_joystick_shaping / @sensitivity_key3_curve 由 unresolved 转 resolved，见 docs/notes/stick-joystick-12651.md。 2026-11-29: 服务端权威移动校验与客户端 Rewind 的主要角色已静态定位（shouldCorrectMovement、TickServerPlayerMovementCorrection、ActorHistory、客户端 handle(161) 等）；重模拟执行体与设置默认值构造点 unresolved。 2026-11-29 Round 2: 重模拟执行体 0x1433DD810 与设置默认值构造点（Level::Level）由 unresolved 转 resolved；新增 Rewind 系统体、快照拷贝表、延后任务、四类别登记、功能开关读取与下船接受半径等角色，见 docs/notes/movement-rewind-12651.md §1.4/§1.6/§2.6。 2026-11-30: Tap 点按微调基准表（tapping-12651）：旧 ApplyFriction 的 eps 写回、ItemUseSlowdown 的平方点、潜行倍率常量装载点、疾跑跳 +0.2 门控、PostAIUpdateSystem 与 WasOnGround 同步 lambda 已登记；玩家 ECS 移动链的摩擦/eps 乘法点与首拍加速度乘法次序记 unresolved，见 docs/notes/tapping-12651.md。",
   "roles": {
     "@tick_entity_systems": {
       "strategy": [
@@ -4145,6 +4145,107 @@
       "evidence": [
         "[代码] cereal 加载器：inputdata 按字符串数组读入并查重复位。legacy 二进制写入函数未定位。",
         "见 docs/notes/movement-rewind-12651.md §5。"
+      ]
+    },
+    "@apply_friction_eps_writeback": {
+      "strategy": [
+        "disasm 0x142DE2010..0x142DE21CA",
+        "eps 常量 0x14E6AE4C0 的引用"
+      ],
+      "address": "0x142DE214B",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 旧 ApplyFriction 0x142DE2010..0x142DE21CA 写回 StateVector +0x18/+0x20（0x142DE214B..0x142DE218E）：cmpless |v|, eps(0x14E6AE4C0 = 0x34000000) → andnps 乘子 → mulss，即 |v| < FLT_EPSILON ? 0 : v × 乘子；乘子 xmm3 由 0x142DE207A..0x142DE2148 算出。固定 0.91f（0x14E76D2D8）的 +0x18/+0x1C 写回在 0x142DE2024..0x142DE206B，结构相同。玩家 ECS 移动链的乘法点未定位（@player_friction_eps_apply）。",
+        "见 docs/notes/tapping-12651.md §1.2/§1.3。"
+      ]
+    },
+    "@item_use_slowdown_apply": {
+      "strategy": [
+        "disasm 0x14C60F080..0x14C60F0AB",
+        "0.35f 常量 0x14E7F8A98 的 xref"
+      ],
+      "address": "0x14C60F080",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] movss xmm0,[rdx]; mulss xmm0,xmm0; [r8+0x24] *= xmm0; [r8+0x28] *= xmm0; ret：把减速因子平方后乘进 MoveInputComponent +0x24/+0x28。默认 0.35f（0x14E7F8A98）在 0x14C5F5E15 装入 xmm6。",
+        "见 docs/notes/tapping-12651.md §1.3、docs/notes/spyglass-item-use-12651.md §1.4。"
+      ]
+    },
+    "@sneak_speed_multipliers_load": {
+      "strategy": [
+        "disasm 0x14B192C50..0x14B193420 的常量装载段"
+      ],
+      "address": "0x14B192D04",
+      "status": "resolved",
+      "confidence": "constant",
+      "evidence": [
+        "[常量] 0x14B192D04/D0C/D14 装入 0.3f（0x14E758C38）、0.15f（0x14E6AE4DC）、1.0f（0x14E5A7060）：潜行速度倍率 0.3 + 0.15 × Swift Sneak 等级。",
+        "见 docs/notes/tapping-12651.md §1.3、docs/notes/sneaking-crawling-12651.md §3.1。"
+      ]
+    },
+    "@sprint_jump_boost_gate": {
+      "strategy": [
+        "disasm 0x1495E940C..0x1495E9479",
+        "0.2f 常量 0x14E6AE454 的 xref"
+      ],
+      "address": "0x1495E940C",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] test byte ptr [rbx], 8（SPRINTING 位）；置位时取 0.2f（0x14E6AE454，0x1495E9434 装入）乘 sin/cos 表：x −= 0.2·sin(yaw)（0x1495E9445..0x1495E945C），z += 0.2·cos(yaw)（0x1495E9466..0x1495E9472）。",
+        "见 docs/notes/tapping-12651.md §1.3/§4.3、docs/notes/sprint-12651.md §5。"
+      ]
+    },
+    "@post_ai_update_system_tick": {
+      "strategy": [
+        "find-str PostAIUpdateSystem → 0x146823397",
+        "vtable 0x14EA4FF40（0x14682337F 装入）slot[5]"
+      ],
+      "address": "0x149015B50",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 名字字面量 0x14EC3572F 于 0x146823397 装入，注册调用 0x1468233BA；tick 0x149015B50..0x149016216 在 0x149015DFF/0x149015FED/0x1490161DB 三处经 0x141E15DC0 取 OnGroundFlagComponent（0xC29078A0）集合并调 @was_on_ground_flag_sync。",
+        "见 docs/notes/tapping-12651.md §1.3。"
+      ]
+    },
+    "@was_on_ground_flag_sync": {
+      "strategy": [
+        "disasm 0x148FEBB60..0x148FEBD04",
+        "xrefs 0x148FEBB60"
+      ],
+      "address": "0x148FEBB60",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 实体在 OnGroundFlagComponent 集合里则加 WasOnGroundFlagComponent（0x85C63FFD；池访问器 0x14253F9D0，加 = 0x14021FF90），不在则移除（经 CFG 派发槽 [0x14F0FBAA8] 的间接调用）。谁读该组件未定位。",
+        "见 docs/notes/tapping-12651.md §1.3。"
+      ]
+    },
+    "@player_friction_eps_apply": {
+      "strategy": [
+        "玩家 ECS 移动链里乘摩擦与比较 FLT_EPSILON 的指令"
+      ],
+      "address": null,
+      "status": "unresolved",
+      "confidence": "none",
+      "evidence": [
+        "[实测] 玩家 mPosDelta 递推与 @apply_friction_eps_writeback 同构（eps 判输入 × 摩擦跟随上一拍，6239/6239 行 0 ULP），但玩家链的乘法点没有反汇编。",
+        "见 docs/notes/tapping-12651.md §8 第 2 条。"
+      ]
+    },
+    "@player_move_accel_order": {
+      "strategy": [
+        "玩家 ECS 移动链里 0.98 × speed × mi [× scale] 的乘法次序"
+      ],
+      "address": null,
+      "status": "unresolved",
+      "confidence": "none",
+      "evidence": [
+        "[实测] 直走点按首拍加速度与 ((0.98×speed)×mi)×slip×0.91 逐位相同；45° 两轴与带 (0.6/slip)³ 缩放的材质离一切理想乘积顺序 1~4 ULP。",
+        "见 docs/notes/tapping-12651.md §8 第 1 条。"
       ]
     }
   }

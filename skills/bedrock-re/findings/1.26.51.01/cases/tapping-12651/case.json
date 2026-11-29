@@ -1,0 +1,10 @@
+{
+  "case": "tapping-12651",
+  "version": "1.26.51.01",
+  "goal": "建立并实机验证 1.26.51.01 完整的 Tap 点按微调位移基准表（校验社区旧表 12 项 walk/shifted/sprint/blocking 与 A7 tap、揭露旧表 blocking 0.20 误用、补齐 float32 FLT_EPSILON 截断滑行总距离、多拍点按、空中各拍点按与冰/黏液/灵魂沙材质对照，以及 1-tick 精准点按的输入相位与可行性边界）",
+  "environment": "",
+  "current_round": 1,
+  "status": "closed",
+  "created_at": "2026-11-29T13:14:34Z",
+  "updated_at": "2026-11-29T17:28:08Z"
+}

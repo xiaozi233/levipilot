@@ -13,7 +13,7 @@
 
 ### 1. Tap 起跳实机基准表与汇总空页（`Pages/tapping.md` 等）
 
-- **`Pages/tapping.md`（0 行）**：`main` 分支的 Tap 起跳表标有 `[Needs verification.]`，适合直接用 LeviPilot 的 `Hardware HID` 按键注入 + 逐 tick 录制批量产出实机基准表（walk / sprint / sneak / blocking / A7 tap）。
+- **`Pages/tapping.md`（0 行）**：已立项并结案，见 [`notes/tapping-12651.md`](notes/tapping-12651.md)（地面 1 拍点按全矩阵、空中逐拍点按与 A7、`N` 拍点按、材质对照均已逐位实测；旧表 12 行里 6 行 blocking 用了 Java 的 `0.20`，勘误见该文 §3.2）。可直接回填的速查表在 [`tapping-wiki.md`](tapping-wiki.md)；剩余尾巴见第二节的收尾表。
 - **汇总类空页**：`Pages/movement_formulas.md`、`Pages/patched_glitches.md`、`Pages/strategies.md` 均为 0 行，待上述单项机制收齐后再做统一汇编。
 
 ### 2. 跳出当前 Wiki 目录的全新研究方向（零覆盖领域）
@@ -42,6 +42,7 @@
 | 使用物品与望远镜加速 | 刷子实机使用窗口与倍率、山羊角/弩提前结束使用的静态原因、盾牌格挡 ECS 判定、`ItemStack vtable[9]`/`VanillaClientGameplay` 之外与 FOV/载具/飞行/多人边界 | [`notes/spyglass-item-use-12651.md`](notes/spyglass-item-use-12651.md) |
 | 服务端权威移动与 Rewind | 客户端平移「一拍接受」的分支未唯一归因（已排除纠偏/劝服/接受圈/`None`，候选只剩传送接受分支或缺置位来源、或 144 服务端处理器 `0x147F83EC0` 里未读到的位置采用）；重模拟类别里约 20 个无邻近名字的系统与各登记点的客户端/服务端门控；延后任务接收者（`ILevel` 槽 195 返回对象的 `vtable[17]`）的名字；`Actor+0x269` 标志与未命名组件 `0xCC68CD1C` 的含义；`tickMovementCatchup` 的调用点与 144 的服务端模拟路径；144 的 legacy 线上字节顺序；`ILevel::setPlayerMovementSettings` 的具体调用者与专服/第三方服务器的运行期取值；载具（`PredictionType::Vehicle`）与 strict 模式的实机对照；`CopyCollisionShapesRewindSystem` / `LendReplayStateSystem` / `CorrectionInterpolation` 与 `PublishHistory` 系统体只确认了注册或未展开 | [`notes/movement-rewind-12651.md`](notes/movement-rewind-12651.md) |
 | 帧率限制、VSync、帧步调与触屏视角 Σg | `FrameBuilder::updateVSync` 在呈现层的落点与自适应（2）的含义；`updateFramePacing(true)` 的调用者与启动配置；其它图形模式下设置界面显示哪一个帧率滑条；`options.txt` 加载器调用滑条选项 vtable 槽 4/10 的调用点；平台覆盖与 `this->vtable[24]()`；`fps ≤ 0` 时全局服务 `0x151D1EBF0` 的身份；限帧门控字段 `+0x2C8/+0x2CC/+0x2D4` 的语义；触屏按下何时开始「使用」望远镜（`this+0x730` 记录的 `+0x22/+0x23`）；120 Hz 以外刷新率下的 VSync 帧节奏 | [`notes/touch-fps-limit-12651.md`](notes/touch-fps-limit-12651.md) |
+| Tap 点按微调与 A7 | 45° 斜按两轴与带 `(0.6/slip)³` 缩放材质的首拍加速度相对理想乘积差 `1~4` ULP 的运算次序；玩家 ECS 移动链的摩擦/加速度乘法点（本文只反汇编了 Actor 旧路径 `ApplyFriction`）；`key_0_sprint`（前进 + 疾跑与起跳同拍）偶发的服务端纠偏为何时有时无；被门闸拦下的输入异常（按键 2 拍 / 0 拍 / 起跳丢失）与操作者使用机器相关的成因；管道两发请求的相位抖动只有开发期记录、未做成账本探针；未覆盖非 45° 斜向角、迅捷潜行的空中点按、蜂蜜块顶面、潜行时黏液是否免粘滞、联机与专用服务器 | [`notes/tapping-12651.md`](notes/tapping-12651.md) |
 
 ---
 
@@ -73,6 +74,7 @@
 | **帧率限制、Timer alpha 与触屏视角 Σg** | `Pages/camera_movement.md`（Touch 栏） | 滑条档位表 `[30, 35, …, 60, 0]`，表外值落值时取最近档（37 → 35、120 → 60），没有 60 以上的档；图形模式 2 下限帧器读 `gfx_max_framerate_advanced`，设置界面的滑条写 `gfx_max_framerate`，所以拖滑条不限帧；限帧器在 `MinecraftGame::update` 尾部按 `1000/fps ms` 预算自旋（`fps ≥ 21`）或睡眠等待，实测 35/40/50/60 与目标差 ≤ 0.02%；VSync 开为 120.0 FPS（120 Hz），与限 40 叠加仍 40.0；帧步调开关在限 60 下无可见差别；`Timer::advanceTime` 用整数毫秒 ⇒ 每帧 `g` 按 0.02 走，60 FPS 时帧步长对齐使每帧恰 1/3 tick；`|Σg − 1| ≤ 帧间隔/50 ms`，整数帧/拍恒为 1；非整数帧/拍（30/35/50）逐拍在两值间交替且连续拖动少转（30 FPS 86%–89%），成因是 slot 14 在每拍第一帧结算、累加窗口一长一短；`LocalPlayer::turn` 在「物品使用中」时乘望远镜阻尼 `0.05/D` | [`touch-fps-limit-wiki.md`](touch-fps-limit-wiki.md) |
 | **手柄摇杆前端与触屏摇杆整形、疾跑、动态原点** | `Pages/camera_movement.md`（Stick 栏）/ `Pages/joystick.md` | 手柄死区在 `GameControllerHandler_GameCore::refresh`（`0x14008A880`）而不在 `GamePadMapper::$tick`：左摇杆（移动）逐轴 `normalizeAxis(v, 0.2395398f)`（`7849/32767`，方形死区），右摇杆（视角）径向 `normalizeAxes(x, y, 0.397763f)`（圆形死区），死区外线性重标、无幂次曲线；`setMapping`（`0x140346910`）把 stick 0 → `Move`（x −1, y +1）、stick 1 → `Turn`（x +1, y +1，raise）；`$tick` 每帧发 `Turn(x·dt·0.45f, y·dt·0.45f)`（`dt` 为 `steady_clock` 帧间隔），经 slot 15 得 **Δyaw = 0.135·k·x·dt、Δpitch = −0.0945·k·y·dt**，上下恒为左右 `0.7`；`k = 9600(0.15+0.6v)³`，本机读到的 `k₃ = 1403.4873` 是派生选项 `0x18D` 键 3 的**种子 `0.628f`**（`0x1420E84FE`），不是默认滑条 `0.5` 代入曲线的结果（`curve(0.5) = 0.5616`，k = 1108.7）；曲线回调挂在 `0x183` 的观察者链上，按端刷新经 `Options::vtable[42]`（`0x140FB4E70`）；触屏 `calibrateMoveDelta`（`0x1407089A0`）闭式 **`out = −(v·(1 − 0.3·|u_c|) + 0.3·u_c)`**（轴向 `0.7m+0.3`，45° `0.7879m+0.3`，62 点逐位复现）；半径与静态中心来自 `mDefaultMoveStickArea()`（lambda `0x14436FD00`：边长 `0.5·stick_size·frame_a·H`，`R = H/6 = 249.1667`，中心 `(384, 822.25)`），`mArea()` 是整屏；动态原点 = 落点、静态原点 = 默认摇杆区中心，Move 态从不改写；疾跑**没有保持计时**（`+0x580` 无读写点，`dist > 1.05R` 的当拍即置位），且「移动时疾跑」开启时环内抬指疾跑键锁存；手柄部分为纯静态（本机无手柄） | [`stick-joystick-wiki.md`](stick-joystick-wiki.md) / [`notes/stick-joystick-12651.md`](notes/stick-joystick-12651.md) |
 | **服务端权威移动校验与客户端 Rewind** | 需新建条目（建议在 `Pages/player_movement.md` 下增「服务端纠偏 / 橡皮筋」一节） | 单机 `Mode=Threshold`，三档阈值都和距离平方比较：`0.5`（即 `√0.5 ≈ 0.707` 格）/ 接受 `0.005²` / 劝服 `0.005` 格每拍，冷却 `5` 拍、最多连续劝服 `10` 拍（步长 `sₙ₊₁ = 0.005 + 0.546·sₙ`，合计 `0.097` 格）；偏移 `0.7036` 格先劝服再拉回、`0.7106` 格下一拍拉回，拉回点 = 服务端位置 + 其待执行位移；历史窗口 `40` 帧，`MovePlayerPacket` 传送 `16` 格以上清空历史；行走中横推 `1.5` 格后输入保持、两端差回 0；正常站立/行走/疾跑跳零纠偏；客户端回滚在临时实体上从最老的标记帧逐帧重跑 `UsedInClientMovementCorrections` 类系统，单帧上限即窗口长度（`40`），再写回 `20` 个组件；默认值来自 `Level::Level` 基类构造（集成服务端与专服同一函数） | [`movement-rewind-wiki.md`](movement-rewind-wiki.md) / [`notes/movement-rewind-12651.md`](notes/movement-rewind-12651.md) |
+| **Tap 点按微调与 A7** | `Pages/tapping.md` | 1 拍点按位移逐位确定：走 `0.215858`、潜行 `0.064758`、疾跑 `0.280617`、使用物品 `0.026442`、潜行 + 使用 `0.007933`；`mPosDelta` 每拍 =（上拍待执行位移 + `0.98×速度×倍率`）×摩擦，摩擦与加速度族都跟随**上一拍**的接地状态，`|d| < FLT_EPSILON` 时在摩擦之前归零；旧表 6 行 blocking 用了 Java 的 `0.20`（应 `0.1225`，偏大 `1.633×`；疾跑 + 使用物品偏大 `2.123×`，因为使用物品时疾跑起不来）；A7 = 最后一个空中拍按键，`0.058885`，越早按越远（起跳后第 1 拍 `0.155903`）；`N` 拍点按 = `N` 倍单拍；45° 斜按无加成；黏液块顶面另乘 `0.4+0.2|dy|`，点按只走 `0.059284`、12 拍即停，冰/浮冰 `0.207860`（108 拍）、蓝冰 `0.218798`（117 拍）、灵魂沙 `0.117425` | [`tapping-wiki.md`](tapping-wiki.md) / [`notes/tapping-12651.md`](notes/tapping-12651.md) |
 
 ---
 
@@ -84,7 +86,7 @@
 | **破一个悬案级冷门谜题** | **风弹跳（Wind Charge）与伤害击退加速**：精确三维冲量、仰角依赖与 `16 b/t` 钳位的结算顺序 |
 | **补强现行输入与视角数学模型** | 收掉 §二「移动输入与视角灵敏度」「手柄摇杆前端与触屏摇杆整形」的尾巴：从 `0x14008A880` 的调用者查手柄读取层的轮询线程，从 `Options::vtable[42]`（`0x140FB4E70`）的调用者查 key 3 的按端刷新；从 `ClientMoveInputHandler::_registerButtonStateTracking` 的调用点查 D-pad 按钮名→`MoveInputState` 位；触屏实测可直接复用 [`verify_touch_live.py`](../skills/bedrock-re/findings/1.26.51.01/cases/touch-live-verify-12651/probes/verify_touch_live.py) 的合成指针手势（保持 `input_lock=false`），带空闲门闸与一碰就停护栏的版本见 [`verify_stick_joystick.py`](../skills/bedrock-re/findings/1.26.51.01/cases/stick-joystick-12651/probes/verify_stick_joystick.py) |
 | **想让触屏转视角逐拍均匀、同样的拖动总是同样的转角** | 限 60 FPS（VSync 关）或刷新率合适的 VSync；避开 30/35/50 档与不限帧。图形模式 2 的机器要改 `options.txt` 的 `gfx_max_framerate_advanced`，游戏内滑条不生效；本版本没有 60 以上的上限档 |
-| **批量补齐剩余数据资产与收尾** | 跑完 **`tapping`** 实机表，或收掉 §二 列出的轻量尾巴（`block-collisions` 双箱/潜影盒、`angles` 实机拟合等） |
+| **批量补齐剩余数据资产与收尾** | `tapping` 实机表已结案（回填稿 [`tapping-wiki.md`](tapping-wiki.md)）；下一步收掉 §二 列出的轻量尾巴（`block-collisions` 双箱/潜影盒、`angles` 实机拟合、`tapping` 的首拍加速度运算次序等） |
 | **开拓全新高价值专题** | **风弹跳与击退加速**、**冰船物理**（服务端移动回滚已结案，剩余尾巴见第二节的收尾表） |
 
 ```bash

@@ -1,0 +1,165 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/tapping-12651/probes/verify_tapping.py --stage verify --out out/tapping-1.26.51.01.json --supplement out/tapping-ss3-use.json
+# cwd: <repo>
+# started: 2026-11-29T16:54:53Z
+# exit: 0
+# --- stdout ---
+supplement tapping-ss3-use.json replaced labels: ['ss3_use_pre']
+model variants (worst mPosDelta residual in ULP): eps=input/friction=prev:1e+06, eps=input/friction=same:1e+06, eps=product/friction=prev:1e+06, eps=product/friction=same:1e+06
+chosen: eps_mode=input, friction_rule=prev
+
+== 1-tick ground matrix (total = position after rest minus position before the press) ==
+walk                   n=3 rej=0 mi=1.0 a={ground=0.09800000488758087} chain=24 moved=22 d_last=8.844e-08 mpd_last=8.844e-08 total=0.21585798263549805 sum_d=0.215858968 real=0.215858924 (24) mpd_ulp=0(72/72) pos=75/75  | old=0.21585904 old/measured=1.00000
+shift                  n=3 rej=0 mi=0.30000001192092896 a={ground=0.02940000407397747} chain=22 moved=20 d_last=8.900e-08 mpd_last=8.900e-08 total=0.0647578239440918 sum_d=0.064757620 real=0.064757605 (22) mpd_ulp=0(66/66) pos=69/69  | old=0.06475772 old/measured=1.00000
+shift_pre              n=3 rej=0 mi=0.30000001192092896 a={ground=0.02940000407397747} chain=22 moved=20 d_last=8.900e-08 mpd_last=8.900e-08 total=0.0647578239440918 sum_d=0.064757620 real=0.064757605 (22) mpd_ulp=0(66/66) pos=69/69
+ss1_same               n=3 rej=0 mi=0.30000001192092896 a={ground=0.02940000407397747} chain=22 moved=20 d_last=8.900e-08 mpd_last=8.900e-08 total=0.0647578239440918 sum_d=0.064757620 real=0.064757605 (22) mpd_ulp=0(66/66) pos=69/69
+ss2_same               n=3 rej=0 mi=0.30000001192092896 a={ground=0.02940000407397747} chain=22 moved=20 d_last=8.900e-08 mpd_last=8.900e-08 total=0.0647578239440918 sum_d=0.064757620 real=0.064757605 (22) mpd_ulp=0(66/66) pos=69/69
+ss3_same               n=3 rej=0 mi=0.30000001192092896 a={ground=0.02940000407397747} chain=22 moved=20 d_last=8.900e-08 mpd_last=8.900e-08 total=0.0647578239440918 sum_d=0.064757620 real=0.064757605 (22) mpd_ulp=0(66/66) pos=69/69
+ss1_pre                n=3 rej=0 mi=0.45000001788139343 a={ground=0.04410000145435333} chain=23 moved=21 d_last=7.289e-08 mpd_last=7.289e-08 total=0.09713602066040039 sum_d=0.097136493 real=0.097136480 (23) mpd_ulp=0(69/69) pos=72/72
+ss2_pre                n=3 rej=1 mi=0.6000000238418579 a={ground=0.05880000814795494} chain=23 moved=21 d_last=9.719e-08 mpd_last=9.719e-08 total=0.1295156478881836 sum_d=0.129515337 real=0.129515307 (23) mpd_ulp=0(69/69) pos=72/72
+ss3_pre                n=3 rej=0 mi=0.75 a={ground=0.07349999994039536} chain=24 moved=21 d_last=6.633e-08 mpd_last=6.633e-08 total=0.1618947982788086 sum_d=0.161894221 real=0.161894193 (24) mpd_ulp=0(72/72) pos=75/75
+sprint_same            n=3 rej=0 mi=1.0 a={sprint=0.1273999959230423} chain=24 moved=22 d_last=1.150e-07 mpd_last=1.150e-07 total=0.28061676025390625 sum_d=0.280616636 real=0.280616602 (24) mpd_ulp=0(72/72) pos=75/75  | old=0.28061674 old/measured=1.00000
+sprint_prekey          n=3 rej=0 mi=1.0 a={sprint=0.1273999959230423} chain=24 moved=22 d_last=1.150e-07 mpd_last=1.150e-07 total=0.28061676025390625 sum_d=0.280616636 real=0.280616602 (24) mpd_ulp=0(72/72) pos=75/75
+use_same_spyglass      n=3 rej=0 mi=0.1224999949336052 a={ground=0.012005000375211239} chain=21 moved=18 d_last=6.656e-08 mpd_last=6.656e-08 total=0.02644205093383789 sum_d=0.026442656 real=0.026442650 (21) mpd_ulp=0(63/63) pos=66/66
+use_same_bread         n=3 rej=0 mi=0.1224999949336052 a={ground=0.012005000375211239} chain=21 moved=18 d_last=6.656e-08 mpd_last=6.656e-08 total=0.02644205093383789 sum_d=0.026442656 real=0.026442650 (21) mpd_ulp=0(63/63) pos=66/66
+use_same_bow           n=3 rej=0 mi=0.1224999949336052 a={ground=0.012005000375211239} chain=21 moved=18 d_last=6.656e-08 mpd_last=6.656e-08 total=0.02644205093383789 sum_d=0.026442656 real=0.026442650 (21) mpd_ulp=0(63/63) pos=66/66
+use_pre_spyglass       n=3 rej=0 mi=0.1224999949336052 a={ground=0.012005000375211239} chain=21 moved=18 d_last=6.656e-08 mpd_last=6.656e-08 total=0.02644205093383789 sum_d=0.026442656 real=0.026442650 (21) mpd_ulp=0(63/63) pos=66/66  | old=0.04317181 old/measured=1.63270
+use_pre_bread          n=3 rej=0 mi=0.1224999949336052 a={ground=0.012005000375211239} chain=21 moved=18 d_last=6.656e-08 mpd_last=6.656e-08 total=0.02644205093383789 sum_d=0.026442656 real=0.026442650 (21) mpd_ulp=0(63/63) pos=66/66
+use_pre_bow            n=3 rej=0 mi=0.1224999949336052 a={ground=0.012005000375211239} chain=21 moved=18 d_last=6.656e-08 mpd_last=6.656e-08 total=0.02644205093383789 sum_d=0.026442656 real=0.026442650 (21) mpd_ulp=0(63/63) pos=66/66
+shift_use_pre          n=3 rej=0 mi=0.03674999997019768 a={ground=0.003601500065997243} chain=19 moved=16 d_last=6.698e-08 mpd_last=6.698e-08 total=0.00793313980102539 sum_d=0.007932740 real=0.007932739 (19) mpd_ulp=0(57/57) pos=60/60  | old=0.01295154 old/measured=1.63259
+ss3_use_pre            n=3 rej=0 mi=0.09187499433755875 a={ground=0.009003750048577785} chain=20 moved=18 d_last=9.143e-08 mpd_last=9.143e-08 total=0.01983022689819336 sum_d=0.019831942 real=0.019831937 (20) mpd_ulp=0(60/60) pos=63/63
+sprint_use_same        n=3 rej=0 mi=0.1224999949336052 a={ground=0.012005000375211239} chain=21 moved=18 d_last=6.656e-08 mpd_last=6.656e-08 total=0.02644205093383789 sum_d=0.026442656 real=0.026442650 (21) mpd_ulp=0(63/63) pos=66/66
+sprint_use_pre         n=3 rej=0 mi=0.1224999949336052 a={ground=0.012005000375211239} chain=21 moved=18 d_last=6.656e-08 mpd_last=6.656e-08 total=0.02644205093383789 sum_d=0.026442656 real=0.026442650 (21) mpd_ulp=0(63/63) pos=66/66  | old=0.05612335 old/measured=2.12250
+sprint_then_rmb        n=1 rej=0 mi=1.0 a={sprint=0.1273999959230423} chain=8 moved=8 d_last=— mpd_last=— total=8.896047592163086 sum_d=9.260353331 real=9.260352257 (57) mpd_ulp=0(8/8) pos=9/9  | server correction at row +11
+shield_shift           n=3 rej=0 mi=0.30000001192092896 a={ground=0.02940000407397747} chain=22 moved=20 d_last=8.900e-08 mpd_last=8.900e-08 total=0.0647578239440918 sum_d=0.064757620 real=0.064757605 (22) mpd_ulp=0(66/66) pos=69/69
+shield_shift_rmb       n=3 rej=0 mi=0.30000001192092896 a={ground=0.02940000407397747} chain=22 moved=20 d_last=8.900e-08 mpd_last=8.900e-08 total=0.0647578239440918 sum_d=0.064757620 real=0.064757605 (22) mpd_ulp=0(66/66) pos=69/69
+shield_walk_rmb        n=3 rej=0 mi=1.0 a={ground=0.09800000488758087} chain=24 moved=22 d_last=8.844e-08 mpd_last=8.844e-08 total=0.21585798263549805 sum_d=0.215858968 real=0.215858924 (24) mpd_ulp=0(72/72) pos=75/75
+diag_walk              n=3 rej=0 mi=0.7071067690849304 a={ground=0.0692964568734169} chain=23 moved=21 d_last=1.145e-07 mpd_last=1.145e-07 total=0.21585929933339487 sum_d=0.152635250 real=0.152635244 (23) mpd_ulp=0(69/69) pos=72/72
+diag_shift_pre         n=3 rej=0 mi=0.2121320366859436 a={ground=0.02078893408179283} chain=21 moved=19 d_last=1.153e-07 mpd_last=1.153e-07 total=0.06475778980001846 sum_d=0.045790472 real=0.045790477 (21) mpd_ulp=0(63/63) pos=66/66
+
+== airborne (key@ = key ticks relative to the impulse row; the player moves one tick later; land@ = landing row) ==
+jump_plain             airborne rows=11 landing@12 lead=[None] key@[] moves@[]
+jump_plain             n=3 rej=0 (no press)
+key_m1_walk            airborne rows=11 landing@12 lead=[1] key@[-1] moves@[0]
+key_m1_walk            n=3 rej=0 mi=1.0 a={ground=0.09800000488758087} chain=33 moved=31 d_last=1.051e-07 mpd_last=1.051e-07 total=0.3838934898376465 sum_d=0.383893726 real=0.383893607 (33) mpd_ulp=0(99/99) pos=102/102
+key_0_walk             airborne rows=11 landing@12 lead=[1] key@[0] moves@[1]
+key_0_walk             n=3 rej=0 mi=1.0 a={ground=0.09800000488758087} chain=33 moved=31 d_last=1.051e-07 mpd_last=1.051e-07 total=0.5236144065856934 sum_d=0.523614920 real=0.523614769 (33) mpd_ulp=0(99/99) pos=102/102
+key_1_walk             airborne rows=11 landing@12 lead=[1] key@[1] moves@[2]
+key_1_walk             n=3 rej=1 mi=1.0 a={air=0.019600000232458115} chain=31 moved=28 d_last=7.053e-08 mpd_last=7.053e-08 total=0.15590286254882812 sum_d=0.155902838 real=0.155902807 (31) mpd_ulp=0(93/93) pos=96/96
+key_6_walk             airborne rows=11 landing@12 lead=[1] key@[6] moves@[7]
+key_6_walk             n=3 rej=0 mi=1.0 a={air=0.019600000232458115} chain=26 moved=24 d_last=1.130e-07 mpd_last=1.130e-07 total=0.11862373352050781 sum_d=0.118624298 real=0.118624279 (26) mpd_ulp=0(78/78) pos=81/81
+key_10_walk            airborne rows=11 landing@12 lead=[1] key@[10] moves@[11]
+key_10_walk            n=3 rej=0 mi=1.0 a={air=0.019600000232458115} chain=23 moved=21 d_last=8.999e-08 mpd_last=8.999e-08 total=0.07318592071533203 sum_d=0.073186475 real=0.073186464 (23) mpd_ulp=0(69/69) pos=72/72
+key_m1_sprint          airborne rows=11 landing@12 lead=[1] key@[-1] moves@[0]
+key_m1_sprint          n=3 rej=0 mi=1.0 a={sprint=0.1273999959230423} chain=34 moved=32 d_last=7.462e-08 mpd_last=7.462e-08 total=0.49906206130981445 sum_d=0.499061882 real=0.499061763 (34) mpd_ulp=0(102/102) pos=105/105
+key_0_sprint           airborne rows=11 landing@12 lead=[1] key@[0] moves@[1]
+key_0_sprint           n=3 rej=1 mi=1.0 a={sprint=0.1273999959230423} chain=35 moved=32 d_last=1.047e-07 mpd_last=1.047e-07 total=1.7493009567260742 sum_d=1.749301505 real=1.749301083 (36) mpd_ulp=0(108/108) pos=111/111
+sprint_jump            airborne rows=11 landing@12 lead=[1] key@[-1, 0] moves@[0, 1]
+sprint_jump            n=3 rej=0 mi=1.0 a={sprint=0.1273999959230423} chain=37 moved=33 d_last=6.931e-08 mpd_last=6.931e-08 total=2.248363494873047 sum_d=2.248363176 real=2.248362979 (37) mpd_ulp=0(111/111) pos=114/114
+key_10_sprint          airborne rows=11 landing@12 lead=[1] key@[10] moves@[11]
+key_10_sprint          n=3 rej=0 mi=1.0 a={air_sprint=0.0254799984395504} chain=23 moved=21 d_last=1.170e-07 mpd_last=1.170e-07 total=0.09514236450195312 sum_d=0.095142409 real=0.095142404 (23) mpd_ulp=0(69/69) pos=72/72
+key_10_shift           airborne rows=11 landing@12 lead=[1] key@[10] moves@[11]
+key_10_shift           n=3 rej=0 mi=0.30000001192092896 a={air=0.005880000535398722} chain=21 moved=19 d_last=9.056e-08 mpd_last=9.056e-08 total=0.02195596694946289 sum_d=0.021955867 real=0.021955864 (21) mpd_ulp=0(63/63) pos=66/66
+a7_walk                airborne rows=11 landing@12 lead=[1] key@[11] moves@[12]
+a7_walk                n=3 rej=1 mi=1.0 a={air=0.019600000232458115} chain=22 moved=20 d_last=9.889e-08 mpd_last=9.889e-08 total=0.058884620666503906 sum_d=0.058886232 real=0.058886225 (22) mpd_ulp=0(66/66) pos=69/69  | old=0.05888635 old/measured=1.00003
+a7_shift               airborne rows=11 landing@12 lead=[1] key@[11] moves@[12]
+a7_shift               n=3 rej=0 mi=0.30000001192092896 a={air=0.005880000535398722} chain=20 moved=18 d_last=9.951e-08 mpd_last=9.951e-08 total=0.017664432525634766 sum_d=0.017665787 real=0.017665784 (20) mpd_ulp=0(60/60) pos=63/63  | old=0.01766591 old/measured=1.00008
+a7_sprint              airborne rows=11 landing@12 lead=[1] key@[11] moves@[12]
+a7_sprint              n=3 rej=0 mi=1.0 a={air_sprint=0.0254799984395504} chain=23 moved=20 d_last=7.019e-08 mpd_last=7.019e-08 total=0.07655191421508789 sum_d=0.076552166 real=0.076552162 (23) mpd_ulp=0(69/69) pos=72/72  | old=0.07655225 old/measured=1.00000
+a7_two                 airborne rows=11 landing@12 lead=[1] key@[10, 11] moves@[11, 12]
+a7_two                 n=3 rej=0 mi=1.0 a={air=0.019600000232458115} chain=24 moved=22 d_last=1.031e-07 mpd_last=1.031e-07 total=0.13207101821899414 sum_d=0.132072809 real=0.132072792 (24) mpd_ulp=0(72/72) pos=75/75
+a7_use_pre             airborne rows=11 landing@12 lead=[1] key@[11] moves@[12]
+a7_use_pre             n=3 rej=1 mi=0.1224999949336052 a={air=0.002400999888777733} chain=19 moved=17 d_last=7.442e-08 mpd_last=7.442e-08 total=0.007213115692138672 sum_d=0.007213488 real=0.007213487 (19) mpd_ulp=0(57/57) pos=60/60  | old=0.01177727 old/measured=1.63276
+a7_use_pre_bread       airborne rows=11 landing@12 lead=[1] key@[11] moves@[12]
+a7_use_pre_bread       n=3 rej=1 mi=0.1224999949336052 a={air=0.002400999888777733} chain=19 moved=17 d_last=7.442e-08 mpd_last=7.442e-08 total=0.007213115692138672 sum_d=0.007213488 real=0.007213487 (19) mpd_ulp=0(57/57) pos=60/60
+a7_use_pre_bow         airborne rows=11 landing@12 lead=[1] key@[11] moves@[12]
+a7_use_pre_bow         n=3 rej=0 mi=0.1224999949336052 a={air=0.002400999888777733} chain=19 moved=17 d_last=7.442e-08 mpd_last=7.442e-08 total=0.007213115692138672 sum_d=0.007213488 real=0.007213487 (19) mpd_ulp=0(57/57) pos=60/60
+a7_use_same            airborne rows=11 landing@12 lead=[1] key@[11] moves@[12]
+a7_use_same            n=3 rej=0 mi=0.1224999949336052 a={air=0.002400999888777733} chain=19 moved=17 d_last=7.442e-08 mpd_last=7.442e-08 total=0.007213115692138672 sum_d=0.007213488 real=0.007213487 (19) mpd_ulp=0(57/57) pos=60/60
+a7_shift_use_pre       airborne rows=11 landing@12 lead=[1] key@[11] moves@[12]
+a7_shift_use_pre       n=3 rej=0 mi=0.03674999997019768 a={air=0.0007203000131994486} chain=17 moved=15 d_last=7.489e-08 mpd_last=7.489e-08 total=0.0021648406982421875 sum_d=0.002163983 real=0.002163983 (17) mpd_ulp=0(51/51) pos=54/54  | old=0.00353318 old/measured=1.63207
+a7_sprint_use_pre      airborne rows=11 landing@12 lead=[1] key@[11] moves@[12]
+a7_sprint_use_pre      n=3 rej=0 mi=0.1224999949336052 a={air=0.002400999888777733} chain=19 moved=17 d_last=7.442e-08 mpd_last=7.442e-08 total=0.007213115692138672 sum_d=0.007213488 real=0.007213487 (19) mpd_ulp=0(57/57) pos=60/60  | old=0.01531045 old/measured=2.12258
+a7_sprint_use_same     airborne rows=11 landing@12 lead=[1] key@[11] moves@[12]
+a7_sprint_use_same     n=3 rej=0 mi=0.1224999949336052 a={air=0.002400999888777733} chain=19 moved=17 d_last=7.442e-08 mpd_last=7.442e-08 total=0.007213115692138672 sum_d=0.007213488 real=0.007213487 (19) mpd_ulp=0(57/57) pos=60/60
+key_10_use_pre         airborne rows=11 landing@12 lead=[1] key@[10] moves@[11]
+key_10_use_pre         n=3 rej=0 mi=0.1224999949336052 a={air=0.002400999888777733} chain=20 moved=17 d_last=6.773e-08 mpd_last=6.773e-08 total=0.008965015411376953 sum_d=0.008965274 real=0.008965273 (20) mpd_ulp=0(60/60) pos=63/63
+key_10_shift_use_pre   airborne rows=11 landing@12 lead=[1] key@[10] moves@[11]
+key_10_shift_use_pre   n=3 rej=0 mi=0.03674999997019768 a={air=0.0007203000131994486} chain=18 moved=15 d_last=6.815e-08 mpd_last=6.815e-08 total=0.002689838409423828 sum_d=0.002689525 real=0.002689525 (18) mpd_ulp=0(54/54) pos=57/57
+ceil_plain             airborne rows=2 landing@3 lead=[None] key@[] moves@[]
+ceil_plain             n=3 rej=0 (no press)
+ceil_k0                airborne rows=2 landing@3 lead=[1] key@[0] moves@[1]
+ceil_k0                n=3 rej=0 mi=1.0 a={ground=0.09800000488758087} chain=26 moved=24 d_last=7.324e-08 mpd_last=7.324e-08 total=0.29779911041259766 sum_d=0.297799317 real=0.297799255 (26) mpd_ulp=0(78/78) pos=81/81
+ceil_k1                airborne rows=2 landing@3 lead=[1] key@[1] moves@[2]
+ceil_k1                n=3 rej=1 mi=1.0 a={air=0.019600000232458115} chain=23 moved=21 d_last=8.999e-08 mpd_last=8.999e-08 total=0.07318592071533203 sum_d=0.073186475 real=0.073186464 (23) mpd_ulp=0(69/69) pos=72/72
+ceil_k2                airborne rows=2 landing@3 lead=[1] key@[2] moves@[3]
+ceil_k2                n=3 rej=0 mi=1.0 a={air=0.019600000232458115} chain=22 moved=20 d_last=9.889e-08 mpd_last=9.889e-08 total=0.058884620666503906 sum_d=0.058886232 real=0.058886225 (22) mpd_ulp=0(66/66) pos=69/69
+ceil_k01               airborne rows=2 landing@3 lead=[1] key@[0, 1] moves@[1, 2]
+ceil_k01               n=3 rej=0 mi=1.0 a={ground=0.09800000488758087,air=0.019600000232458115} chain=26 moved=24 d_last=1.001e-07 mpd_last=1.001e-07 total=0.3709869384765625 sum_d=0.370985872 real=0.370985796 (26) mpd_ulp=0(78/78) pos=81/81
+ceil_k12               airborne rows=2 landing@3 lead=[1] key@[1, 2] moves@[2, 3]
+ceil_k12               n=3 rej=0 mi=1.0 a={air=0.019600000232458115} chain=24 moved=22 d_last=1.031e-07 mpd_last=1.031e-07 total=0.13207101821899414 sum_d=0.132072809 real=0.132072792 (24) mpd_ulp=0(72/72) pos=75/75
+
+== multi-tick presses ==
+multi_walk_1           n=3 rej=0 mi=1.0 a={ground=0.09800000488758087} chain=24 moved=22 d_last=8.844e-08 mpd_last=8.844e-08 total=0.21585798263549805 sum_d=0.215858968 real=0.215858924 (24) mpd_ulp=0(72/72) pos=75/75
+multi_walk_2           n=3 rej=0 mi=1.0 a={ground=0.09800000488758087} chain=26 moved=24 d_last=7.466e-08 mpd_last=7.466e-08 total=0.4317173957824707 sum_d=0.431718059 real=0.431717972 (26) mpd_ulp=0(78/78) pos=81/81
+multi_walk_3           n=3 rej=0 mi=1.0 a={ground=0.09800000488758087} chain=27 moved=25 d_last=8.905e-08 mpd_last=8.905e-08 total=0.647575855255127 sum_d=0.647577144 real=0.647576985 (27) mpd_ulp=0(81/81) pos=84/84
+multi_walk_4           n=3 rej=0 mi=1.0 a={ground=0.09800000488758087} chain=28 moved=26 d_last=9.691e-08 mpd_last=9.691e-08 total=0.8634352684020996 sum_d=0.863436215 real=0.863436007 (28) mpd_ulp=0(84/84) pos=87/87
+multi_walk_5           n=3 rej=0 mi=1.0 a={ground=0.09800000488758087} chain=29 moved=27 d_last=1.012e-07 mpd_last=1.012e-07 total=1.0792946815490723 sum_d=1.079295283 real=1.079295032 (29) mpd_ulp=0(87/87) pos=90/90
+multi_shift_pre_1      n=3 rej=0 mi=0.30000001192092896 a={ground=0.02940000407397747} chain=22 moved=20 d_last=8.900e-08 mpd_last=8.900e-08 total=0.0647578239440918 sum_d=0.064757620 real=0.064757605 (22) mpd_ulp=0(66/66) pos=69/69
+multi_shift_pre_2      n=3 rej=0 mi=0.30000001192092896 a={ground=0.02940000407397747} chain=24 moved=22 d_last=7.513e-08 mpd_last=7.513e-08 total=0.1295151710510254 sum_d=0.129515366 real=0.129515333 (24) mpd_ulp=0(72/72) pos=75/75
+multi_shift_pre_3      n=3 rej=0 mi=0.30000001192092896 a={ground=0.02940000407397747} chain=25 moved=23 d_last=8.961e-08 mpd_last=8.961e-08 total=0.19427251815795898 sum_d=0.194273074 real=0.194273028 (25) mpd_ulp=0(75/75) pos=78/78
+multi_shift_pre_4      n=3 rej=0 mi=0.30000001192092896 a={ground=0.02940000407397747} chain=26 moved=24 d_last=9.752e-08 mpd_last=9.752e-08 total=0.2590298652648926 sum_d=0.259030800 real=0.259030730 (26) mpd_ulp=0(78/78) pos=81/81
+multi_shift_pre_5      n=3 rej=0 mi=0.30000001192092896 a={ground=0.02940000407397747} chain=27 moved=25 d_last=1.018e-07 mpd_last=1.018e-07 total=0.3237881660461426 sum_d=0.323788528 real=0.323788437 (27) mpd_ulp=0(81/81) pos=84/84
+multi_sprint_1         n=3 rej=0 mi=1.0 a={sprint=0.1273999959230423} chain=24 moved=22 d_last=1.150e-07 mpd_last=1.150e-07 total=0.28061676025390625 sum_d=0.280616636 real=0.280616602 (24) mpd_ulp=0(72/72) pos=75/75
+multi_sprint_2         n=3 rej=0 mi=1.0 a={sprint=0.1273999959230423} chain=26 moved=24 d_last=9.705e-08 mpd_last=9.705e-08 total=0.5612330436706543 sum_d=0.561233431 real=0.561233363 (26) mpd_ulp=0(78/78) pos=81/81
+multi_sprint_3         n=3 rej=0 mi=1.0 a={sprint=0.1273999959230423} chain=27 moved=25 d_last=1.158e-07 mpd_last=1.158e-07 total=0.8418488502502441 sum_d=0.841850162 real=0.841850081 (27) mpd_ulp=0(81/81) pos=84/84
+multi_sprint_4         n=3 rej=0 mi=1.0 a={sprint=0.1273999959230423} chain=29 moved=26 d_last=6.879e-08 mpd_last=6.879e-08 total=1.1224660873413086 sum_d=1.122466972 real=1.122466878 (29) mpd_ulp=0(87/87) pos=90/90
+multi_sprint_5         n=3 rej=0 mi=1.0 a={sprint=0.1273999959230423} chain=30 moved=28 d_last=7.183e-08 mpd_last=7.183e-08 total=1.4030838012695312 sum_d=1.403083743 real=1.403083614 (30) mpd_ulp=0(90/90) pos=93/93
+
+== surfaces (1-tick walk) ==
+mat_grass              slip=0.6 accel_scale=1.0
+mat_grass              n=3 rej=1 mi=1.0 a={ground=0.09800000488758087} chain=24 moved=22 d_last=8.844e-08 mpd_last=8.844e-08 total=0.21585798263549805 sum_d=0.215858968 real=0.215858924 (24) mpd_ulp=0(72/72) pos=75/75
+mat_soul_sand          slip=0.6 accel_scale=0.5439910888671875
+mat_soul_sand          n=3 rej=0 mi=1.0 a={ground=0.05331113934516907} chain=23 moved=21 d_last=8.812e-08 mpd_last=8.812e-08 total=0.11742496490478516 sum_d=0.117425329 real=0.117425283 (23) mpd_ulp=0(69/69) pos=72/72
+mat_slime              slip=0.8 accel_scale=0.421875
+mat_slime              n=3 rej=1 mi=1.0 a={ground=0.04134376347064972} chain=12 moved=11 d_last=8.058e-08 mpd_last=8.058e-08 total=0.059284210205078125 sum_d=0.059283956 real=0.059283936 (12) mpd_ulp=0(36/36) pos=39/39
+mat_ice                slip=0.98 accel_scale=0.22949622571468353
+mat_ice                n=3 rej=0 mi=1.0 a={ground=0.02249063551425934} chain=108 moved=101 d_last=1.073e-07 mpd_last=1.073e-07 total=0.20785999298095703 sum_d=0.207860903 real=0.207860762 (108) mpd_ulp=0(324/324) pos=327/327
+mat_packed_ice         slip=0.98 accel_scale=0.22949622571468353
+mat_packed_ice         n=3 rej=0 mi=1.0 a={ground=0.02249063551425934} chain=108 moved=101 d_last=1.073e-07 mpd_last=1.073e-07 total=0.20785999298095703 sum_d=0.207860903 real=0.207860762 (108) mpd_ulp=0(324/324) pos=327/327
+mat_blue_ice           slip=0.989 accel_scale=0.22328774631023407
+mat_blue_ice           n=3 rej=0 mi=1.0 a={ground=0.021882208064198494} chain=117 moved=109 d_last=1.076e-07 mpd_last=1.076e-07 total=0.21879816055297852 sum_d=0.218799276 real=0.218799143 (117) mpd_ulp=0(351/351) pos=354/354
+
+== hold controls (offset from the first key tick | mMoveVector.z | sprint | displacement | pending mPosDelta.z) ==
+sprint_then_rmb:
+   +0 mi=1.0                    sprint=1 d=0.0                    mpd=0.0
+   +1 mi=1.0                    sprint=1 d=0.12739992141723633    mpd=0.06956040859222412
+   +2 mi=1.0                    sprint=1 d=0.19696044921875       mpd=0.10754039138555527
+   +3 mi=1.0                    sprint=1 d=0.2349405288696289     mpd=0.1282774657011032
+   +4 mi=1.0                    sprint=1 d=0.2556777000427246     mpd=0.13959990441799164
+   +5 mi=1.0                    sprint=1 d=0.2669997215270996     mpd=0.1457819640636444
+   +6 mi=1.0                    sprint=1 d=0.27318239212036133    mpd=0.14915737509727478
+   +7 mi=1.0                    sprint=1 d=0.27655696868896484    mpd=0.15100035071372986
+   +8 mi=0.1224999949336052     sprint=0 d=0.2784004211425781     mpd=0.1520066112279892
+   +9 mi=0.1224999949336052     sprint=0 d=0.16401195526123047    mpd=0.08955035358667374
+  +10 mi=1.0                    sprint=1 d=0.10155582427978516    mpd=0.055449228733778
+  +11 mi=1.0                    sprint=1 d=0.18284893035888672    mpd=0.09983569383621216
+  +12 mi=1.0                    sprint=1 d=0.2272357940673828     mpd=0.12407070398330688
+  +13 mi=1.0                    sprint=1 d=0.25147056579589844    mpd=0.13730300962924957
+  +14 mi=1.0                    sprint=1 d=0.26470279693603516    mpd=0.1445278525352478
+  +15 mi=1.0                    sprint=1 d=0.2719278335571289     mpd=0.1484726071357727
+
+rejected attempts: 9 across 9 labels
+  ss2_pre: {'active ticks 2 != 1': 1}
+  key_0_sprint: {'press displacement landed on rows [1, 2] (want [1])': 1}
+  a7_walk: {'impulse rows [] (want exactly one)': 1}
+  a7_use_pre: {'press displacement landed on rows [12, 13] (want [12])': 1}
+  key_1_walk: {'already moving before the impulse': 1}
+  a7_use_pre_bread: {'press displacement landed on rows [12, 13] (want [12])': 1}
+  ceil_k1: {'press displacement landed on rows [] (want [2])': 1}
+  mat_grass: {'press never reached mMoveVector (0 active ticks)': 1}
+  mat_slime: {'active ticks 2 != 1': 1}
+
+OK: every stored trial passes its input gate and the float32 model
+
+# --- stderr ---
+

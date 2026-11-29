@@ -1,0 +1,31 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/tapping-12651/probes/verify_tapping.py --only ground --labels ss3_use_pre --idle-wait 7200 --out out/tapping-ss3-use.json
+# cwd: <repo>
+# started: 2026-11-29T16:33:27Z
+# exit: 1
+# --- stdout ---
+[idle] start: idle=9.9s waited=310s
+[idle] section ground: idle=12.2s waited=0s
+== section ground ==
+[ok] ss3_use_pre attempt=1 rows=43
+[ok] ss3_use_pre attempt=1 rows=44
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\tapping-12651\probes\verify_tapping.py", line 2207, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\tapping-12651\probes\verify_tapping.py", line 2203, in main
+    return live(Path(args.out), args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\tapping-12651\probes\verify_tapping.py", line 2153, in live
+    runners[name](lab)
+  File "skills\bedrock-re\findings\1.26.51.01\cases\tapping-12651\probes\verify_tapping.py", line 2129, in <lambda>
+    "ground": lambda lab: lab.section_ground(args.repeats),
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\tapping-12651\probes\verify_tapping.py", line 1807, in section_ground
+    self.set_hand(item, arrows=arrows)
+  File "skills\bedrock-re\findings\1.26.51.01\cases\tapping-12651\probes\verify_tapping.py", line 1561, in set_hand
+    assert item.split(":")[1] in held, (item, held)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('minecraft:bow', 'None')
+

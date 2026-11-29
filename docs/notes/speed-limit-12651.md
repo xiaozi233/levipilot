@@ -139,7 +139,7 @@ Bedrock 的加速度项随滑度按 `(0.6/slip)³` 缩放（`slip=0.989` 时为 
 | 项目 | 结论 | 证据 |
 | --- | --- | --- |
 | 极小速度归零 | `ApplyFriction 0x142de2010` 用 `cmpless \|v\|, 1.1920929e-7f`（`0x14e6ae4c0`）归零，非 Java 的 `0.003/0.005`；实测末值 `1.1920928955078125e-07` | `[代码]` `[常量]` `[实测]` |
-| 服务端 `16.0f` | `ServerPlayerMovementComponent::mAcceptClientPosIfWithinDistanceSq` 的兜底（`16=4²` 平方距离），单机 bitset=0、optional 空时生效，与速度无关 | `[代码]` `[常量]` `[实测]` |
+| 服务端 `16.0f` | `ServerPlayerMovementComponent::mAcceptClientPosIfWithinDistanceSq` 的兜底（`16=4²` 平方距离），单机 bitset=0、optional 空时生效，与速度无关（**已勘误**：后续反编译确认 `0x14291DFC0` 的 `16.0f` 实为 `ServerActiveCameraComponent` 路径参数，与位置接受无关，详见 [`movement-rewind-12651.md`](movement-rewind-12651.md#15-对旧记录的更正) §1.5） | `[代码]` `[常量]` `[实测]` |
 | `FinalizeMoveSystem` | 自身只含 `0.5f`、`2²⁵`、`FLT_EPSILON`，无速度钳位（钳位在上游） | `[代码]` `[常量]` |
 | 自由落体 | `v' = 0.98(v−0.08)`，极限 `-3.92`；127 tick 到 `-3.6306`，递推残差 max `2.78e-5`、超 `1e-3` 的 0 条 | `[实测]` |
 | 迅捷曲线 | `MovementSpeedComponent = 0.1×(1+0.2×(a+1))`，255 级 `5.22`；普通地面稳态走 `11.27`/疾跑 `14.65`（未撞顶） | `[实测]` |

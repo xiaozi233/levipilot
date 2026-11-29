@@ -6,7 +6,7 @@
   "source_binary": "Minecraft.Windows.exe 1.26.51.01 (build 1.26.51.1)",
   "image_base": "0x140000000",
   "offsets_ref": "docs/offsets/1.26.51.01.json",
-  "notes": "RE roles are separate from the mod runtime offsets profile. Addresses are static VAs; follow thunks before using one as a signature. unresolved means do not guess. 2026-10-28: E14 注册链与 ActionSprint/water 顺序已静态闭合；PlayerActionComponent 写者仍未定位。 2026-10-31: 客户端 BadPacket(90) 唯一设置点已静态定位（@client_handle_packet_violation）；触发包未定。 2026-10-31: 角色地址是 image_base 下的静态 VA；实际运行的 exe 被 PeEditor 改写首选基址并 ASLR，运行期地址 = diag.module_base + (role_va - image_base)（已用 mem_read 在 0x12FA0F0 处核对到标准函数序言）。 2026-11-01: 入站逐包边界确认为 @client_packet_parse_loop（sub_1416AB0E0）；此前登记的 0x1416AA7F0 实为 NetworkSystem::runEvents task，已更正。 2026-11-28: 移动输入合成（0x1404495E0 与 lambda 0x148B2D870）、灵敏度曲线（0x14217A260）、键鼠转角（0x1404B91F0）、FOV 阻尼（0x144761610）与 pitch 钳位（0x14677EED0）已定位；触屏/手柄转角公式、spyglassDamping 消费点、/W 除法指令记 unresolved（见 notes/input-joystick-strafe-12651.md）。 2026-11-28 返工：0x144761610 实为 Options::getSpyglassDamping(InputMode) 的 min(1,0.05/D) 阻尼（vtable+0x1A0=0x140FB5940，读 OptionID 0x256），四点实测闭合 5/D；键鼠 0.7f 的门控是 hotbar_only_touch(0x1DB) 而非 InputMode；摇杆死区结论收窄为「合成层不做死区」，前端 unresolved。 2026-11-28 触屏专题：视角事件派发链（0x144B22290→0x144B22580→adapter→slot 27/15/14）、slot 27 动作分发、slot 14=触屏非线性级（^1.2，指数 3.6 来源）、/W 在 handler 链上游（W=2560 实测）已定位；鼠标事件生产者、触屏虚拟摇杆前端、D-pad 角键命中区、0x1DB 存档映射、invert-y 消费点记 unresolved；更正 0.7f 为俯仰分量。 2026-11-28: 视角事件派发链、MouseMapper/TouchMapper 家族与触屏摇杆/D-pad 角色按 SDK vtable 对照登记并更正，见 docs/notes/touch-joystick-dpad-12651.md；@look_forwarder_145DC7B50 实为 ClientInstance::forEachVisibleScreen。 2026-11-28: 原生触摸注入与 InputMode::Touch 实测——新增 Win32 指针入口（@win32_pointer_handler、@win32_wndproc）、Multitouch 槽位与 InputHandler::tick 的模式切换规则；@touch_look_handler 解析为 TouchMoveAndTurnInteractControl 的转视角分支，并更正 Mapper vtable 槽 9/10 的名字，见 docs/notes/touch-live-verify-12651.md。\n2026-11-28: 旧接口单独入口（r01-008）与临时窗口对照（r01-009/r01-010）；InjectTouchInput 的 87 来自错位布局或跨线程窗口下的非零 frameId；InjectSyntheticPointerInput 在 DPI 不感知进程里不缩放坐标 2026-11-29: 帧率限制 / Timer alpha 战役（touch-fps-limit-12651）：滑条表 [30..60,0]，表外值落值时取最近档（0x140921F90），图形模式 2 下限帧器读 gfx_max_framerate_advanced（0xF7），Timer::advanceTime 用整数毫秒并做 1/60 s 帧步长对齐，VSync / 帧步调观察者已定位；@options_get_sensitivity 的名字更正为 getGameSensitivity(InputMode)；@camera_look_damp_factor 的门控是「物品使用中」记录。 2026-11-29: 手柄摇杆前端与触屏摇杆整形战役（stick-joystick-12651）：死区/归一化在 GameControllerHandler_GameCore::refresh（左摇杆逐轴 0.2395398、右摇杆径向 0.397763，线性重标），GamePadMapper::$tick 每帧发 Turn(0.45·pos·dt)，合成 Δyaw = 0.135·k·x·dt、Δpitch = −0.0945·k·y·dt；k₃ = 1403.4873 是 0x18D 键 3 的种子 0.628f（@options_sensitivity_derived_seed），按端刷新经 Options::vtable[42]；触屏 calibrateMoveDelta 闭式（out = −(v·(1−0.3·|u_c|)+0.3·u_c)）、默认摇杆区 lambda（R = H/6 = 249.1667）、原点四个写入点、疾跑无保持计时与抬指锁存已闭合；@controller_stick_mapping / @gamepad_stick_frontend_deadzone / @touch_joystick_sprint_timer / @touch_joystick_origin_writer / @touch_joystick_shaping / @sensitivity_key3_curve 由 unresolved 转 resolved，见 docs/notes/stick-joystick-12651.md。",
+  "notes": "RE roles are separate from the mod runtime offsets profile. Addresses are static VAs; follow thunks before using one as a signature. unresolved means do not guess. 2026-10-28: E14 注册链与 ActionSprint/water 顺序已静态闭合；PlayerActionComponent 写者仍未定位。 2026-10-31: 客户端 BadPacket(90) 唯一设置点已静态定位（@client_handle_packet_violation）；触发包未定。 2026-10-31: 角色地址是 image_base 下的静态 VA；实际运行的 exe 被 PeEditor 改写首选基址并 ASLR，运行期地址 = diag.module_base + (role_va - image_base)（已用 mem_read 在 0x12FA0F0 处核对到标准函数序言）。 2026-11-01: 入站逐包边界确认为 @client_packet_parse_loop（sub_1416AB0E0）；此前登记的 0x1416AA7F0 实为 NetworkSystem::runEvents task，已更正。 2026-11-28: 移动输入合成（0x1404495E0 与 lambda 0x148B2D870）、灵敏度曲线（0x14217A260）、键鼠转角（0x1404B91F0）、FOV 阻尼（0x144761610）与 pitch 钳位（0x14677EED0）已定位；触屏/手柄转角公式、spyglassDamping 消费点、/W 除法指令记 unresolved（见 notes/input-joystick-strafe-12651.md）。 2026-11-28 返工：0x144761610 实为 Options::getSpyglassDamping(InputMode) 的 min(1,0.05/D) 阻尼（vtable+0x1A0=0x140FB5940，读 OptionID 0x256），四点实测闭合 5/D；键鼠 0.7f 的门控是 hotbar_only_touch(0x1DB) 而非 InputMode；摇杆死区结论收窄为「合成层不做死区」，前端 unresolved。 2026-11-28 触屏专题：视角事件派发链（0x144B22290→0x144B22580→adapter→slot 27/15/14）、slot 27 动作分发、slot 14=触屏非线性级（^1.2，指数 3.6 来源）、/W 在 handler 链上游（W=2560 实测）已定位；鼠标事件生产者、触屏虚拟摇杆前端、D-pad 角键命中区、0x1DB 存档映射、invert-y 消费点记 unresolved；更正 0.7f 为俯仰分量。 2026-11-28: 视角事件派发链、MouseMapper/TouchMapper 家族与触屏摇杆/D-pad 角色按 SDK vtable 对照登记并更正，见 docs/notes/touch-joystick-dpad-12651.md；@look_forwarder_145DC7B50 实为 ClientInstance::forEachVisibleScreen。 2026-11-28: 原生触摸注入与 InputMode::Touch 实测——新增 Win32 指针入口（@win32_pointer_handler、@win32_wndproc）、Multitouch 槽位与 InputHandler::tick 的模式切换规则；@touch_look_handler 解析为 TouchMoveAndTurnInteractControl 的转视角分支，并更正 Mapper vtable 槽 9/10 的名字，见 docs/notes/touch-live-verify-12651.md。\n2026-11-28: 旧接口单独入口（r01-008）与临时窗口对照（r01-009/r01-010）；InjectTouchInput 的 87 来自错位布局或跨线程窗口下的非零 frameId；InjectSyntheticPointerInput 在 DPI 不感知进程里不缩放坐标 2026-11-29: 帧率限制 / Timer alpha 战役（touch-fps-limit-12651）：滑条表 [30..60,0]，表外值落值时取最近档（0x140921F90），图形模式 2 下限帧器读 gfx_max_framerate_advanced（0xF7），Timer::advanceTime 用整数毫秒并做 1/60 s 帧步长对齐，VSync / 帧步调观察者已定位；@options_get_sensitivity 的名字更正为 getGameSensitivity(InputMode)；@camera_look_damp_factor 的门控是「物品使用中」记录。 2026-11-29: 手柄摇杆前端与触屏摇杆整形战役（stick-joystick-12651）：死区/归一化在 GameControllerHandler_GameCore::refresh（左摇杆逐轴 0.2395398、右摇杆径向 0.397763，线性重标），GamePadMapper::$tick 每帧发 Turn(0.45·pos·dt)，合成 Δyaw = 0.135·k·x·dt、Δpitch = −0.0945·k·y·dt；k₃ = 1403.4873 是 0x18D 键 3 的种子 0.628f（@options_sensitivity_derived_seed），按端刷新经 Options::vtable[42]；触屏 calibrateMoveDelta 闭式（out = −(v·(1−0.3·|u_c|)+0.3·u_c)）、默认摇杆区 lambda（R = H/6 = 249.1667）、原点四个写入点、疾跑无保持计时与抬指锁存已闭合；@controller_stick_mapping / @gamepad_stick_frontend_deadzone / @touch_joystick_sprint_timer / @touch_joystick_origin_writer / @touch_joystick_shaping / @sensitivity_key3_curve 由 unresolved 转 resolved，见 docs/notes/stick-joystick-12651.md。 2026-11-29: 服务端权威移动校验与客户端 Rewind 的主要角色已静态定位（shouldCorrectMovement、TickServerPlayerMovementCorrection、ActorHistory、客户端 handle(161) 等）；重模拟执行体与设置默认值构造点 unresolved。 2026-11-29 Round 2: 重模拟执行体 0x1433DD810 与设置默认值构造点（Level::Level）由 unresolved 转 resolved；新增 Rewind 系统体、快照拷贝表、延后任务、四类别登记、功能开关读取与下船接受半径等角色，见 docs/notes/movement-rewind-12651.md §1.4/§1.6/§2.6。",
   "roles": {
     "@tick_entity_systems": {
       "strategy": [
@@ -3241,6 +3241,910 @@
       "evidence": [
         "[代码] ClientInstance::getGuiData：返回 [client+0x650]；GuiData 的 float +0x48 / +0x4C 是宽 / 高。",
         "[实测] r01-002：2560.0 / 1495.0（客户区 2560×1494，多出的 1 来源未定位）。见 docs/notes/stick-joystick-12651.md §2.3。"
+      ]
+    },
+    "@tick_server_player_movement_correction_register": {
+      "strategy": [
+        "string:TickServerPlayerMovementCorrection → xref（注册函数 0x1467F0940..0x146801DE8）"
+      ],
+      "address": "0x1467FBD3A",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 名字串 0x14EC21EFD 的唯一代码引用；写 vtable 0x14EA34B60，模式字节 6（只走 singleTick）。slot[6]=0x148B4A1D0 取 ServerPlayerCurrentMovementComponent / UserEntityIdentifierComponent / ServerPlayerMovementComponent / StateVectorComponent 与 PassengerComponent 访问器后调 worker。见 docs/notes/movement-rewind-12651.md §1.2。"
+      ]
+    },
+    "@server_movement_correction_worker": {
+      "strategy": [
+        "callgraph:slot[6] 0x148B4A1D0 → 0x148B49880"
+      ],
+      "address": "0x148B49880",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 经 ActorOwnerComponent 找到持有 ReplayStateComponent 的回滚实体（骑乘客户端预测载具时是载具），依次判 mAcceptClientPosIfWithinDistanceSq（按 mOldPosition 的平方距离，走传送接受分支并清零 mDivergenceCounter）、mForceCorrection、否则调策略 shouldCorrectMovement：AcceptClient 把 (acceptPos − mPos) 加进服务端 mPosDelta，CorrectClient 组 CorrectPlayerMovePredictionPacket（mPos/mPosDelta=服务端玩家 StateVector，mTick=ReplayStateComponent.mCurrentTick）并经 actor→vtable[0xA40]→vtable[6] 发给 UserEntityIdentifierComponent；末尾清 mForceCorrection 与该 optional。见 docs/notes/movement-rewind-12651.md §1.3。"
+      ]
+    },
+    "@server_correction_policy_should_correct": {
+      "strategy": [
+        "string:'3 ReplayState packet pos' / '3 ReplayState acceptPos' → xref"
+      ],
+      "address": "0x142898270",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] IReplayStatePolicy::shouldCorrectMovement 的服务端实现（vtable 0x14E83A290 slot 2）：distSq = |packet.mPos − 服务端 StateVector.mPos|²；Mode==Off 或 frame − mLastCorrection <= MinCorrectionDelay 回 None；distSq > 1e-7 且 divergenceCounter >= MaxCorrectionDelay 回 CorrectClient；distSq <= PositionThreshold 时PositionAcceptance > distSq 回 AcceptClient(packet.mPos)，非 strict 且 PositionPersuasion > 0 回 AcceptClient(serverPos + d·min(√distSq, persuasion)/√distSq, counter+1)，否则 CorrectClient 并记 mLastCorrection；IsInClientPredictedVehicle(input bit 45) 时还比较 packet yaw 与服务端 yaw。[常量] 布局 +0x20/+0x24/+0x28 = PositionThreshold/Acceptance/Persuasion，+0x2C Mode，+0x2D/+0x2E 最小/最大纠偏延迟，+0x30 HistorySize（u16）；常量 1e-7 在 0x14E82C178。见 docs/notes/movement-rewind-12651.md §1.1。"
+      ]
+    },
+    "@server_correction_policy_vtable": {
+      "strategy": [
+        "vtable:ServerCorrectionPolicy（create 0x142890A80 写入）"
+      ],
+      "address": "0x14E83A290",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[常量] slot[1] isReplayNeeded=0x140076C20（恒 false）、slot[2] shouldCorrectMovement=0x142898270、slot[3] notifyOfExternalCorrection=0x142898830（写 mLastExternalCorrection 并置 engaged）。"
+      ]
+    },
+    "@server_correction_policy_create": {
+      "strategy": [
+        "xrefs_to:vtable 0x14E83A290"
+      ],
+      "address": "0x142890A80",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 分配 56 字节，写 vtable、mLastCorrection=0、mLastExternalCorrection 未设置，拷贝 20 字节 ReplayStateConfig 到 +0x20。即 ReplayStatePolicy::createServerContext。"
+      ]
+    },
+    "@client_replay_policy_create": {
+      "strategy": [
+        "xrefs_to:vtable 0x14E83A270"
+      ],
+      "address": "0x142890A10",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 分配 40 字节 ClientReplayStatePolicy：vtable 0x14E83A270、mLastDimension 未设置（+0x0C=0）、ReplayStateConfig 拷到 +0x10。其 slot[1] isReplayNeeded=0x142898240（result != NoChange）、slot[2] shouldCorrectMovement=0x142898250（恒回 None）、slot[3] notify=0x140076BC0（空）。"
+      ]
+    },
+    "@replay_state_create": {
+      "strategy": [
+        "xrefs_to:vtable 0x14E83A290（policy 在此构造）；调用者 lambda 0x1495EEC70"
+      ],
+      "address": "0x1495EECA0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 构造 ReplayStateComponent：标志字节 0x10100（mForceCorrection=0、两个遥测位=1、mDivergenceCounter=0）、ActorHistory(96 B)、策略对象；历史窗口 = HistorySize==0 ? 1 : min(HistorySize + (HistorySize==0), 1000)（cmp ax,1 / adc eax,0 / cmp ecx,0x3E8 / cmovb），mCurrentTick=0。见 docs/notes/movement-rewind-12651.md §2.1。"
+      ]
+    },
+    "@replay_state_setup_from_settings": {
+      "strategy": [
+        "xrefs_to:PlayerMovementSettingsComponent 类型记录 0x151D44E40"
+      ],
+      "address": "0x1467EB5C0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 从当前实体所在 registry 的 context 取 PlayerMovementSettingsComponent（键 0xB1D5C787，条目 +16 为数据指针），按 isClientSide 用 settings+4（mReplay）走 0x142890A10（客户端）或 0x142890A80（服务端）建策略并 emplace ReplayStateComponent。"
+      ]
+    },
+    "@player_movement_settings_type_descriptor": {
+      "strategy": [
+        "xrefs_to:'PlayerMovementSettingsComponent]'"
+      ],
+      "address": "0x151D44E40",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[常量] 静态类型记录 {id(+0)，类型哈希 0xB1D5C787(+4)，名字(+8)，长度 31(+16)}，由 0x1411A58C0 惰性初始化；settings 以该哈希为键存进 EntityRegistry 的 context 稠密表（registry+48 起）。"
+      ]
+    },
+    "@player_movement_settings_invalid": {
+      "strategy": [
+        "lea in PlayerMovementSettingsManager::getPlayerMovementSettings 0x1434E74B0"
+      ],
+      "address": "0x14E82C190",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[常量] PlayerMovementSettings::INVALID()：64 字节，阈值/模式/延迟/历史长度全 0（Mode=Off），MaxBatchedTicks=MaxCreditTicks=UINT64_MAX，strict 三项与 ServerAuthBlockBreaking 为 false，pick range 0。"
+      ]
+    },
+    "@player_movement_settings_manager_get": {
+      "strategy": [
+        "call:Level::getPlayerMovementSettings 0x14117FC20"
+      ],
+      "address": "0x1434E74B0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 经 WeakRef 找到 registry 的 context 条目：有则返回其 data 指针，否则返回 INVALID()；get-or-emplace 版本 0x14350D450 新建全零对象（MaxCredit=−1），set 版本 0x1434E7630 整体拷贝 64 字节。"
+      ]
+    },
+    "@level_get_player_movement_settings": {
+      "strategy": [
+        "vtable:ILevel slot 304（三份实现 vtable 0x14E7A7AA0/0x14E7ADAB0/0x14E83B2B0 同槽）"
+      ],
+      "address": "0x14117FC20",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] mov rcx,[rcx+1632] 后跳 0x1434E74B0：PlayerMovementSettingsManager 挂在 Level+0x660；set 版本 0x14117FC30 在 slot 305。只有虚调用者，构造默认值的调用点未定位。"
+      ]
+    },
+    "@level_get_tearing_down": {
+      "strategy": [
+        "vtable:ILevel slot 352"
+      ],
+      "address": "0x14117D960",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] movzx eax, byte ptr [rcx+0x298]：Level::getTearingDown，客户端封包处理器的前置守卫。"
+      ]
+    },
+    "@actor_history_ctor": {
+      "strategy": [
+        "xrefs in ReplayStateComponent 构造 0x1495EECA0"
+      ],
+      "address": "0x142BBBFC0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[常量] ActorHistory(96 B)：mHistoryWindow(+0)、std::deque<Snapshot> mSnapshots(+8，proxy/map/mapsize/off/size)、mOldestFrame(+48)、mPendingCorrections(+56)、mQueuedCorrection(+64)、mNextInput(+88)。"
+      ]
+    },
+    "@actor_history_add_frame": {
+      "strategy": [
+        "xrefs_to:0x142BBC060（唯一调用者 0x1461AC8A0）"
+      ],
+      "address": "0x142BBC060",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 空历史先置 mOldestFrame=frame；取走 mNextInput（缺则新建 ReplayableActorInput）、把 mQueuedCorrection 并入新快照，建快照实体后 push_back；随后从队首丢弃直到 size <= mHistoryWindow（每丢一帧 mOldestFrame+1），若最新帧不等于当前 frame 再从队尾丢到只剩一帧并把 mOldestFrame 置为 frame。见 docs/notes/movement-rewind-12651.md §2.1。"
+      ]
+    },
+    "@actor_history_add_correction_to_frame": {
+      "strategy": [
+        "call:ReplayStateComponent::_applyCorrection 0x142890390"
+      ],
+      "address": "0x142BBCD70",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] idx = frame − mOldestFrame；在范围内时 mPendingCorrections |= correction 的类型位，并把 correction 追加到该快照的 mCorrections。Snapshot(72 B)：mSnapshotState(+0)、mCorrections(+32)、mCapturedInput(+56)、mIsCorrection(+64)。"
+      ]
+    },
+    "@publish_history_tick_entity": {
+      "strategy": [
+        "string:PublishHistory（客户端注册函数 0x14683E2F0）"
+      ],
+      "address": "0x1461AC8A0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 每拍：replay.mCurrentTick = *actor->vtable[79](actor)（指向计数器的指针），调 ActorHistory::addFrame，再把活实体的一个 100 字节组件和 registry 级外部数据经最新快照 mCapturedInput 的虚函数（槽 22 / 槽 5）capture 进去。"
+      ]
+    },
+    "@replay_state_apply_frame_correction": {
+      "strategy": [
+        "call:ClientPlayerRewindListener::_applyCorrectionToTick 0x144358B40"
+      ],
+      "address": "0x142890810",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] frame 先夹到 mOldestFrame；frame − oldest 在快照范围内时：frame >= mCurrentTick 回 CorrectedWithoutRewind(2)，否则 _applyCorrection 后问策略 isReplayNeeded，为真则把 snapshot[frame − oldest + 1].mIsCorrection 置 1 并回 CorrectedWithRewind(1)；不在范围内回 2 并以 addInput=false 调 _applyCorrection。见 docs/notes/movement-rewind-12651.md §2.2。"
+      ]
+    },
+    "@replay_state_apply_correction": {
+      "strategy": [
+        "call:0x142890810"
+      ],
+      "address": "0x142890390",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 在 frame+1 的快照实体（没有则用活实体）上调 correction->getAdvanceFrameResult，再调 advanceLiveFrame(actor, frame)；addInput 且结果非 NoChange 时把 correction 挂到 frame+1 快照或 mQueuedCorrection，否则挂到 mCurrentTick 快照。"
+      ]
+    },
+    "@replay_state_get_current_captured_input": {
+      "strategy": [
+        "call:0x144358F50 / 0x1443591D0"
+      ],
+      "address": "0x1428909D0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 按 mCurrentTick − mOldestFrame 取最新快照并返回其 mCapturedInput(+56)。"
+      ]
+    },
+    "@client_handle_correct_player_move_prediction": {
+      "strategy": [
+        "vtable:ClientNetworkHandler 0x14E7AF028（槽 0x14E7AF340）"
+      ],
+      "address": "0x14131AB90",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] ClientNetworkHandler::handle(NetworkIdentifier const&, CorrectPlayerMovePredictionPacket const&)：要求 mLevel 有效且 !ILevel::getTearingDown()，取本地玩家后尾跳 0x144359100。NetEventCallback.h 的声明序不是 vtable 序（按声明数出的 262 号槽是别的处理器），该槽由 0x144359100 的尾跳 thunk 反查得到。",
+        "见 docs/notes/movement-rewind-12651.md §2.2。"
+      ]
+    },
+    "@client_on_correct_player_move_prediction": {
+      "strategy": [
+        "xrefs_to:'3 CorrectPlayer mPos'（correction 的 advanceFrame 0x144373F30）→ vtable 0x14E8CC9B0 → 构造点"
+      ],
+      "address": "0x144359100",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] _getRewindableActor(player, packet.mPredictionType) → tryGetReplayStateComponentForCorrection(ctx, packet.mTick)；拿到后新建 64 字节 correction（mPos、mPosDelta、mVehicleRotation、mVehicleAngularVelocity、mTick、mOnGround、mPredictionType，vtable 0x14E8CC9B0）并交 _applyCorrectionToTick；回 replay==0。"
+      ]
+    },
+    "@client_get_rewindable_actor": {
+      "strategy": [
+        "call:0x144359100"
+      ],
+      "address": "0x144358DD0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] predictionType==Vehicle 时取玩家所乘载具的 EntityContext，否则取玩家自己的；没有则回 nullptr。"
+      ]
+    },
+    "@client_try_get_replay_state_for_correction": {
+      "strategy": [
+        "call:0x144359100 / 0x1443591D0 / 0x1443596B0 / 0x14130E4E0"
+      ],
+      "address": "0x144358CD0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] tick==0 回 nullptr；实体无 ReplayStateComponent 或 mHistory 为空回 nullptr；mHistory->mOldestFrame > tick 回 nullptr，否则返回该组件。即客户端对过旧纠偏的过滤。"
+      ]
+    },
+    "@client_apply_correction_to_tick": {
+      "strategy": [
+        "call:0x144359100"
+      ],
+      "address": "0x144358B40",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 包成 shared_ptr 后调 applyFrameCorrection；结果不是 CorrectedWithRewind 时，经 actor->vtable[195] 取到的对象投递一个任务（lambda 表 0x14E861BD0，捕获 result/tick/EntityContext*），任务体未展开。"
+      ]
+    },
+    "@client_on_player_move_packet_received": {
+      "strategy": [
+        "string:'2 MovePlayerPacket pos'"
+      ],
+      "address": "0x1443591D0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] MovePlayerPacket：tick 不在历史范围内则不处理；mode==1(Reset) 清空历史（mOldestFrame=0、快照/排队纠偏/类型位清零）；mode==2(Teleport) 时正在乘坐则不处理，|packet.pos − actor+0x218 位置| >= 16.0 同样清空历史，否则建 correction(vtable 0x14E8CC9E0) 走 _applyCorrectionToTick，并把朝向写回 ActorRotationComponent 与 mCapturedInput->vtable[20]。常量 16.0 在 0x14E762D44。",
+        "见 docs/notes/movement-rewind-12651.md §2.3。"
+      ]
+    },
+    "@client_on_camera_set_player_rot": {
+      "strategy": [
+        "string:'2 onCameraSetPlayerRot'"
+      ],
+      "address": "0x144358F50",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 转角差平方 > 0.001（0x14E69FDC0）时把 (Δyaw, Δpitch) 经 mCapturedInput 的虚函数槽 19 记入当前输入；差非有限或超 2^25 只记日志。"
+      ]
+    },
+    "@client_handle_update_attributes_rewind": {
+      "strategy": [
+        "callgraph:tryGet 0x144358CD0 的调用者"
+      ],
+      "address": "0x14130E4E0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 一个按属性 id 遍历实体属性列表的客户端封包处理器（[推断] 为 UpdateAttributesPacket）：对命中实体先试 tryGetReplayStateComponentForCorrection(ctx, packet+64 的 tick)，命中则建 16 字节 correction(vtable 0x14E8CCA70) 走 _applyCorrectionToTick，否则直接改活实体。"
+      ]
+    },
+    "@move_correction_advance_frame": {
+      "strategy": [
+        "string:'3 CorrectPlayer mPos' 的另一处引用"
+      ],
+      "address": "0x144373F30",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] CorrectPlayerMovePrediction 的 correction 在回滚实体上的 advanceFrame：x/y 超 float 范围或 z 非有限、超 2^25 时仅记日志；写 StateVector.mPos 与 mPosDelta，Vehicle 型再写 ActorRotationComponent 与 BoatMovementComponent+8，随后按现有尺寸重算 AABBShapeComponent。其 getAdvanceFrameResult(0x144373D90) 在位置/位置差（及载具的朝向与角速度）与快照的平方差都 <= 1e-5（载具型的角速度差 <= 1e-4 且未带 engaged 标志）时回 NoChange，advanceLiveFrame 为空函数。"
+      ]
+    },
+    "@move_correction_vtable": {
+      "strategy": [
+        "lea in 0x144359100"
+      ],
+      "address": "0x14E8CC9B0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[常量] IMovementCorrection 顺序：dtor 0x14022E680、getAdvanceFrameResult 0x144373D90、advanceLiveFrame 0x140076BC0（空）、getCorrectionTypeBitset 0x144373F20（回 1）、advanceFrame 0x144373F30。"
+      ]
+    },
+    "@teleport_correction_advance_frame": {
+      "strategy": [
+        "string:'3 CorrectPlayer mPos' 的引用 0x144374589"
+      ],
+      "address": "0x1443744B0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 传送 correction 的 advanceFrame：mode==2 时给实体加 HasTeleportedFlagComponent(0x42CB24CA)，写 StateVector.mPos 并把 mPosDelta 清零，重算 AABB。其 advanceLiveFrame(0x144374410) 在 mode==2 时直接对活实体设置 按 onGround 调 0x14253A6A0、调用 0x1419F7800 与 0x140200F20（带 mode/朝向/维度等字段）后再对活实体做 advanceFrame；getAdvanceFrameResult 恒回 1，getCorrectionTypeBitset 回 0。"
+      ]
+    },
+    "@teleport_correction_vtable": {
+      "strategy": [
+        "lea in 0x1443591D0"
+      ],
+      "address": "0x14E8CC9E0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[常量] dtor 0x1401388D0、getAdvanceFrameResult 0x1400848A0（恒 1）、advanceLiveFrame 0x144374410、getCorrectionTypeBitset 0x142A39EB0（回 0）、advanceFrame 0x1443744B0。"
+      ]
+    },
+    "@correct_player_move_prediction_packet_vtable": {
+      "strategy": [
+        "lea in worker 0x148B49880（组包处）"
+      ],
+      "address": "0x14E897660",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[常量] getId=0x143901AB0（161）、getName=0x143901AC0、getMaxSize=0x140C44940（0xA00000）。载荷在对象 +0x30：mPos、mPosDelta、mVehicleRotation、mVehicleAngularVelocity(optional<float>)、mTick、mOnGround、mPredictionType。"
+      ]
+    },
+    "@validate_client_prediction_tick_entity": {
+      "strategy": [
+        "string:ValidateClientPredictionSystem → vtable 0x14E83A990 slot[5] 的委托 0x1428C4AB0"
+      ],
+      "address": "0x1428A3630",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 不是移动回滚：把 ServerPlayerMovementSyncComponent 里客户端预测的标志/包围盒与活实体比较，不同就置 ActorDataDirtyFlagsComponent 的脏位，位置差 > 0.01 置 0x60004000，并按类型字节重发能力包。"
+      ]
+    },
+    "@client_rewind_resimulation_executor": {
+      "strategy": [
+        "callgraph:LocalPlayerRewindSystem::singleTick → 0x1433DD810"
+      ],
+      "address": "0x1433DD810",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 从最老 mIsCorrection 快照起，在新建临时实体上逐帧 advanceFrame / preApplyInput / tickMovementCorrectionReplay / postApplyInput，循环到窗口末尾；结束经 Actor vtable[123] 0x141A1FE50 写回 20 个组件。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@player_movement_settings_default_build": {
+      "strategy": [
+        "xrefs_to:vtable 0x14E7A7AA0 → Level::Level"
+      ],
+      "address": "0x141158F36",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] Level 基类构造函数内的构造块 0x141158F36..0x141159198；常量 0x14E7A7900；集成服务端与专服同一函数。",
+        "见 docs/notes/movement-rewind-12651.md §1.4。"
+      ]
+    },
+    "@correct_player_move_prediction_write": {
+      "strategy": [
+        "vtable:CorrectPlayerMovePredictionPacket 0x14E897660 slot[5]"
+      ],
+      "address": "0x143901AE0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] writeWithSerializationMode：模式 3/4/5 尾跳 cereal 分支 0x1439F2920；否则依次 writeByte(mPredictionType +0x61)、writeFloat×3(+0x30 mPos)、writeFloat×3(+0x3C mPosDelta)、writeFloat×2(+0x48 mVehicleRotation)、writeBool(+0x54 有角速度) 并按需 writeFloat(+0x50)、writeBool(+0x60 mOnGround)、writeUnsignedVarInt64(+0x58 mTick)。见 docs/notes/movement-rewind-12651.md §1.3。"
+      ]
+    },
+    "@local_player_rewind_system_vtable": {
+      "strategy": [
+        "vtable:LocalPlayerRewindSystem（注册 0x14683E37B 写入）"
+      ],
+      "address": "0x14E97F710",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[常量] slot[1] tick 空、slot[2] 0x140A1D4E0 → slot[5]、slot[5] 0x1461BBC70（体）、slot[6] 空。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@local_player_rewind_system_tick": {
+      "strategy": [
+        "vtable:slot[5]"
+      ],
+      "address": "0x1461BBC70",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 视图 {ActorOwnerComponent, ReplayStateComponent} 按较小池从尾向头迭代；Actor+0x269 非零跳过；逐实体调 0x1433DD810，返回 +8 为 1 时把 0x14E861BD0 任务对象（捕获 1/回滚起始帧/Actor*）经 0x1425CC540 入队。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@client_player_rewind_system_vtable": {
+      "strategy": [
+        "vtable:ClientPlayerRewindSystem（注册 0x14683F8C3 写入）"
+      ],
+      "address": "0x14E97F600",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[常量] slot[5] 0x1461B88E0。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@client_player_rewind_system_tick": {
+      "strategy": [
+        "vtable:slot[5]"
+      ],
+      "address": "0x1461B88E0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 三相可续跑驱动（this+0x38 记池序号），视图 {ActorOwner, ReplayState, InterpolateMovementNeeded}，逐实体经 0x1461B8070 调 0x1461AC8A0（ClientRewind::_advanceRewindFrameSystem）。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@rewind_entity_invoker": {
+      "strategy": [
+        "call:ClientPlayerRewindSystem::singleTick"
+      ],
+      "address": "0x1461B8070",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 取实体的 ReplayStateValidFrameSupportComponent 与 MoveInputComponent 上下文，调 fn(moveInputCtx, validFrameCtx, ActorOwnerComponent*, ReplayStateComponent*)。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@client_rewind_register_block": {
+      "strategy": [
+        "lea:'LocalPlayerRewindSystem' / 'ClientPlayerRewindSystem' / 'PublishHistory'"
+      ],
+      "address": "0x14683E2F0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] [options+1]==1 时经两类别包装 0x142DEDF10(…, 1) 依次登记三个系统；类别只有主/次 pass。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@publish_history_system_tick": {
+      "strategy": [
+        "lea:'PublishHistory'（注册 0x14683F939，构造辅助 0x1461AD000）"
+      ],
+      "address": "0x1461BB0F0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 视图 {ReplayStateTrackerComponent, ReplayStateComponent}，读 ActorData{Flag,HorseFlag,JumpDuration,BoundingBox,SeatOffset}；体未展开。",
+        "见 docs/notes/movement-rewind-12651.md §2.6、§5。"
+      ]
+    },
+    "@rewind_view_cursor": {
+      "strategy": [
+        "call:LocalPlayerRewindSystem 体"
+      ],
+      "address": "0x1461B84A0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 惰性取 ActorOwnerComponent 与 ReplayStateComponent 的池，返回 {poolA, poolB, idx, 静态表, 取小池标志, -1} 游标。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@rewind_view_next": {
+      "strategy": [
+        "call:LocalPlayerRewindSystem 体"
+      ],
+      "address": "0x140A1EA30",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 游标推进：从较小池 dense 数组尾端向前找下一个同时存在于两池的实体（稀疏页成员测试）。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@rewind_snapshot_copy": {
+      "strategy": [
+        "call:0x1433DD810"
+      ],
+      "address": "0x142BBCE80",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] sub_14327B6F0 按快照实体的 1536 字节组件位图记录处理后，跑静态函数表 0x151DC5CC8（13 项）把快照组件拷到目标实体。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@rewind_snapshot_copy_table_init": {
+      "strategy": [
+        "static_init:0x151DC5CC8"
+      ],
+      "address": "0x1432811A0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 10 个 .rdata 拷贝函数（0x14E873CD0..）+ 0x143295FE0 + 0x143297480 + 通用拷贝 0x143280B10。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@rewind_snapshot_generic_copy": {
+      "strategy": [
+        "static_init:0x1432811A0"
+      ],
+      "address": "0x143280B10",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 第 13 项：不带组件哈希，按 24 字节记录对若干存储逐项处理；未展开。",
+        "[推断] SDK History::ComponentBits 的 17 项由它拷贝。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@rewind_simulation_debug_context_init": {
+      "strategy": [
+        "static_init:0x151DC719C"
+      ],
+      "address": "0x1433E0D50",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] dword_151DC719C = 0x7BEC430F，名字串 'RewindSimulationDebugContext]'。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@rewind_frame_debug_callbacks": {
+      "strategy": [
+        "call:0x1433DD810"
+      ],
+      "address": "0x143281370",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 返回静态回调向量 0x151DC5CA8（初始化含 0x143276A40）；重模拟循环对快照实体仍存活的帧逐个调用。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@deferred_task_do_call": {
+      "strategy": [
+        "vtable:0x14E861BD0 slot[2]"
+      ],
+      "address": "0x1430046C0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] fn = [this+8]，尾调 fn(arg, [this+0x20], [[this+0x18]], *[this+0x10])。",
+        "见 docs/notes/movement-rewind-12651.md §2.2。"
+      ]
+    },
+    "@deferred_task_thunk": {
+      "strategy": [
+        "lea:0x1403A2320（两处构造任务时写入）"
+      ],
+      "address": "0x1403A2320",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] obj = *arg; obj->vtable[17](arg, actor, ctxOrFrame, result)。",
+        "见 docs/notes/movement-rewind-12651.md §2.2。"
+      ]
+    },
+    "@deferred_task_enqueue": {
+      "strategy": [
+        "call:ClientPlayerRewindListener::_applyCorrectionToTick / LocalPlayerRewindSystem"
+      ],
+      "address": "0x1425CC540",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 把 64 字节任务追加到对象的向量（+0x20..+0x30）；对象来自 ILevel 槽 195。",
+        "见 docs/notes/movement-rewind-12651.md §2.2。"
+      ]
+    },
+    "@ilevel_get_deferred_queue": {
+      "strategy": [
+        "vtable:ILevel 0x14E7A7AA0 slot[195]"
+      ],
+      "address": "0x141179040",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 返回 [Level+0x2B0]->[+0x10]（OwnerPtr）；同族槽 196/197/199/200 取 +0x20/+0x30/+0x50/+0x60。",
+        "见 docs/notes/movement-rewind-12651.md §2.2。"
+      ]
+    },
+    "@ilevel_get_entity_systems": {
+      "strategy": [
+        "vtable:ILevel 0x14E7A7AA0 slot[296]"
+      ],
+      "address": "0x141177AE0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 返回 *(this+0x360)；SDK ILevel::getEntitySystems。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@ilevel_vtable_level": {
+      "strategy": [
+        "slot[304]=0x14117FC20、slot[305]=0x14117FC30、slot[352]=0x14117D960 反查"
+      ],
+      "address": "0x14E7A7AA0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[常量] 509 个代码槽；由 Level::Level 0x14114E14A 写入。同形 vtable 0x14E7ADAB0（ctor 0x1412EFE30）与 0x14E83B2B0（ctor 0x142906DE0）类名未定。",
+        "见 docs/notes/movement-rewind-12651.md §1.4、§2.6。"
+      ]
+    },
+    "@entity_systems_vtable": {
+      "strategy": [
+        "tick-order 案 8.4"
+      ],
+      "address": "0x14E98A620",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[常量] +0x18 tickMovementCatchup 0x1463B0DF0（类别 word_151E13584）、+0x20 tickMovementCorrectionReplay 0x1463B0F30（类别 word_151E1358C）。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@entity_systems_pass_callback_correction": {
+      "strategy": [
+        "vtable:0x14E98AAE0 slot[2]"
+      ],
+      "address": "0x1463CC440",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 先调 EntitySystems+0x120 的前置钩子，再调 system->vtable[2](system, registry)，后调 +0x160 的后置钩子；主 pass 回调 0x1463CC280 多跑 post-tick 监听者。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@movement_category_register": {
+      "strategy": [
+        "xrefs_to:word_151E1358C（非 pass 的读点）"
+      ],
+      "address": "0x1463B13E0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 四类别登记辅助：{word_151DB9E14 主 pass, word_151DB9E1C 次 pass, word_151E13584 catch-up, word_151E1358C correction}；105 处调用。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@movement_correction_category_id": {
+      "strategy": [
+        "static:word_151E1358C"
+      ],
+      "address": "0x151E1358C",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[常量] 由 _InterlockedExchangeAdd16(&word_151D525C4) 惰性取号；对应 SDK EntitySystems::UsedInClientMovementCorrections。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@level_ctor": {
+      "strategy": [
+        "xrefs_to:vtable 0x14E7A7AA0"
+      ],
+      "address": "0x14114E0C0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] Level::Level；0x141158F36..0x141159198 构造 64 字节 PlayerMovementSettings 并作为 registry context 组件（键 0xB1D5C787，条目类型 0xB212EF87）登记。",
+        "见 docs/notes/movement-rewind-12651.md §1.4。"
+      ]
+    },
+    "@player_movement_settings_thresholds_const": {
+      "strategy": [
+        "movaps:0x14115911B"
+      ],
+      "address": "0x14E7A7900",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[常量] {0.85f, 0.5f, 2.5e-5f, 0.005f}。",
+        "见 docs/notes/movement-rewind-12651.md §1.4。"
+      ]
+    },
+    "@feature_toggle_strict_movement": {
+      "strategy": [
+        "call:Level::Level 0x141158F36"
+      ],
+      "address": "0x142648130",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] FeatureToggles 0x98 字节项表里按 FeatureOptionID 55 线性查找，取叶子值。",
+        "见 docs/notes/movement-rewind-12651.md §1.4。"
+      ]
+    },
+    "@feature_toggle_strict_dismount": {
+      "strategy": [
+        "call:Level::Level 0x141158F41"
+      ],
+      "address": "0x142648250",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 同上，FeatureOptionID 56。",
+        "见 docs/notes/movement-rewind-12651.md §1.4。"
+      ]
+    },
+    "@feature_toggle_strict_entity_interactions": {
+      "strategy": [
+        "call:Level::Level 0x141158F4C"
+      ],
+      "address": "0x142648370",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 同上，FeatureOptionID 57。",
+        "见 docs/notes/movement-rewind-12651.md §1.4。"
+      ]
+    },
+    "@feature_toggle_server_auth_block_breaking": {
+      "strategy": [
+        "call:Level::Level 0x141158F73"
+      ],
+      "address": "0x142648490",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] FeatureOptionID 42 的值 && FeatureOptionID 34（EnableItemStackNetManager）的值。",
+        "见 docs/notes/movement-rewind-12651.md §1.4。"
+      ]
+    },
+    "@level_set_player_movement_settings_impl": {
+      "strategy": [
+        "jmp:ILevel slot 305 = 0x14117FC30"
+      ],
+      "address": "0x1434E7630",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] (level->[0x660] 即 PlayerMovementSettingsManager, PlayerMovementSettings const&)。",
+        "见 docs/notes/movement-rewind-12651.md §1.4。"
+      ]
+    },
+    "@player_movement_settings_unused_build": {
+      "strategy": [
+        "lea:vtable 0x14E77A130 slot[8]"
+      ],
+      "address": "0x140985ACE",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] sub_140984950 在 0x140985ACE..0x140985B54 组出同值 64 字节，栈对象 rbp+0x5E8 此后再无引用；所有者 0x140981C90 读 LevelData。",
+        "见 docs/notes/movement-rewind-12651.md §1.4。"
+      ]
+    },
+    "@server_player_accept_pos_writer": {
+      "strategy": [
+        "bytes:mov byte [reg+0xC],1 紧跟 +8 写入（服务端玩家代码域唯一）"
+      ],
+      "address": "0x148B4F500",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 0x148B4F736 写 0x43610000 = 225.0f（15²）、0x148B4F73E 置 engaged；条件为 PassengerComponent、未命名组件 0xCC68CD1C 的 +0x30==3 与 +0x38 等于载具 RuntimeID、Actor+0x269==0、0x141A01360 发起下船、无 DoesServerAuthOnlyDismountFlagComponent 且 mPolicy 空或槽 4 回 0。",
+        "见 docs/notes/movement-rewind-12651.md §1.6。"
+      ]
+    },
+    "@server_player_dismount_system_entity_fn": {
+      "strategy": [
+        "vtable:0x14EA34C70 slot[12]"
+      ],
+      "address": "0x148B4FF90",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 取 ServerPlayerCurrentMovementComponent 相关池、ActorOwner、ServerPlayerMovementComponent、PassengerComponent 后调 0x148B4F500。",
+        "见 docs/notes/movement-rewind-12651.md §1.6。"
+      ]
+    },
+    "@actor_get_vehicle": {
+      "strategy": [
+        "call:0x148B4F500"
+      ],
+      "address": "0x1419F2FC0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 读 PassengerComponent(0x98E40C0E)，经 level->vtable[?] 把载具实体解析成 Actor*。",
+        "见 docs/notes/movement-rewind-12651.md §1.6。"
+      ]
+    },
+    "@actor_stop_riding_request": {
+      "strategy": [
+        "call:0x148B4F500"
+      ],
+      "address": "0x141A01360",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 取 StopRidingRequestComponent(0xFE184424) 的设置函数；函数名由组件推断。",
+        "见 docs/notes/movement-rewind-12651.md §1.6。"
+      ]
+    },
+    "@replay_policy_notify_external_caller": {
+      "strategy": [
+        "xrefs_to:ReplayStateComponent + 策略 vtable[3]"
+      ],
+      "address": "0x142EAFC10",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] cause 白名单：cause−1 ∈ 位图 75497603 的 {0,1,7,23,26}（cause 33 受 qword_151DBF508 控制）；通过后 policy->vtable[3](policy, replay->mCurrentTick)。",
+        "见 docs/notes/movement-rewind-12651.md §1.6。"
+      ]
+    },
+    "@replay_policy_notify_external_caller_a": {
+      "strategy": [
+        "call:0x142EAFC10"
+      ],
+      "address": "0x141A25D10",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 两处调用（0x141A26245、0x141A265E5）；Actor 侧传送类函数，名字未定。",
+        "见 docs/notes/movement-rewind-12651.md §1.6。"
+      ]
+    },
+    "@replay_policy_notify_external_caller_b": {
+      "strategy": [
+        "call:0x142EAFC10"
+      ],
+      "address": "0x141A27A70",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 0x141A27CAC；cause 12 直接跳过。",
+        "见 docs/notes/movement-rewind-12651.md §1.6。"
+      ]
+    },
+    "@server_player_tick_credit_policy_loop": {
+      "strategy": [
+        "call:0x14900F490"
+      ],
+      "address": "0x148FEB070",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] mPlayerTickCredits(+0x10) 与 mQueuedUpdates(+0x40) 非零时循环调 mPolicy->vtable[2](credits, 剩余)，返回 0 时给实体加 ActorMovementTickNeededComponent。",
+        "见 docs/notes/movement-rewind-12651.md §2.6。"
+      ]
+    },
+    "@player_auth_input_payload_json_loader": {
+      "strategy": [
+        "xrefs_to:'PlayerAuthInputPacket: duplicate input data bit'"
+      ],
+      "address": "0x143D70A00",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] cereal 加载器：inputdata 按字符串数组读入并查重复位。legacy 二进制写入函数未定位。",
+        "见 docs/notes/movement-rewind-12651.md §5。"
       ]
     }
   }

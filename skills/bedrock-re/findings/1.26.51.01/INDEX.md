@@ -2,7 +2,7 @@
 
 当前版本的角色表在 [`docs/roles/1.26.51.01.json`](../../../../docs/roles/1.26.51.01.json)。各专题公开结论正主见 [`docs/README.md`](../../../../docs/README.md)；下方列出全部 case 账本。
 
-## 已结案（22）
+## 已结案（23）
 
 - [`block-collisions-12651`](cases/block-collisions-12651/report.md) — 全游戏 1477 类 / 22091 状态方块与实体碰撞箱导出及 Wiki 校对（正主：[`docs/notes/block-collisions-12651.md`](../../../../docs/notes/block-collisions-12651.md)）
 - [`collisions-precision-12651`](cases/collisions-precision-12651/report.md) — float32 碰撞箱精度、卡墙挤出 `n̂×0.1` 与方块/实体碰撞解算（正主：[`docs/notes/collisions-precision-12651.md`](../../../../docs/notes/collisions-precision-12651.md)）
@@ -26,6 +26,7 @@
 - [`spyglass-item-use-12651`](cases/spyglass-item-use-12651/report.md) — `ItemUseSlowdown` `0.35² = 0.1225` 管线与望远镜加速证伪（正主：[`docs/notes/spyglass-item-use-12651.md`](../../../../docs/notes/spyglass-item-use-12651.md)）
 - [`stepping-12651`](cases/stepping-12651/report.md) — 上台阶 `0.5625`、`ClientVariableMaxAutoStepSystem`、`ClientAcceptanceSystem`、固体 Blip 与点按 `3` tick（正主：[`docs/notes/stepping-12651.md`](../../../../docs/notes/stepping-12651.md)）
 - [`stick-joystick-12651`](cases/stick-joystick-12651/report.md) — 手柄摇杆前端与触屏摇杆整形、疾跑、动态原点：手柄死区在 `GameControllerHandler_GameCore::refresh`（`0x14008A880`；左摇杆逐轴 `0.2395398f` = `7849/32767`、右摇杆径向 `0.397763f`，死区外线性、无幂次曲线），`GamePadMapper::$tick` 每帧 `Turn(x·dt·0.45f, y·dt·0.45f)` ⇒ Δyaw = `0.135·k·x·dt`、Δpitch = `−0.0945·k·y·dt`；`k₃ = 1403.4873` 是派生选项 `0x18D` 键 3 的种子 `0.628f`（`0x1420E84FE`）而非 `curve(0.5)`，曲线回调是 `0x183` 上的观察者、按端刷新经 `Options::vtable[42]`；触屏 `calibrateMoveDelta`（`0x1407089A0`）闭式 `out = −(v·(1 − 0.3·|u_c|) + 0.3·u_c)`（62 点逐位复现）、默认摇杆区 lambda `0x14436FD00`（`R = H/6 = 249.1667`，中心 `(384, 822.25)`）、`mArea()` 整屏、原点四个写入点（动态 = 落点、静态 = 区域中心、Move 态不改写）、疾跑无保持计时（`+0x580` 无读写点）与「移动时疾跑」下抬指锁存；手柄部分为纯静态（本机无手柄）（正主：[`docs/notes/stick-joystick-12651.md`](../../../../docs/notes/stick-joystick-12651.md)；通俗版 [`docs/stick-joystick-wiki.md`](../../../../docs/stick-joystick-wiki.md)；对上面 `input-joystick-strafe` / `touch-joystick-dpad` / `touch-live-verify` 三行里「手柄前端死区 unresolved」「疾跑计时」「`R−25 = W/8`」「摇杆输出式」的更正见本行）
+- [`movement-rewind-12651`](cases/movement-rewind-12651/report.md) — 服务端权威移动校验与客户端 Rewind：`ServerCorrectionPolicy::shouldCorrectMovement`（`0x142898270`）的 `Mode` / 冷却 / `MaxCorrectionDelay` / 三档阈值（都与距离平方比较）判定树、`TickServerPlayerMovementCorrection` worker（`0x148B49880`）的接受写 `mPosDelta` 与 `CorrectPlayerMovePredictionPacket` 组包/线上顺序（`writeWithSerializationMode` `0x143901AE0`）、`PlayerMovementSettings` 的 context 组件存法与 `INVALID()`（全 0 即 `Off`）、`ActorHistory` 的 96 B 布局/`addFrame` 队首裁剪、客户端 `tryGetReplayStateComponentForCorrection` 过滤与 `applyFrameCorrection` 三分支、`MovePlayerPacket` 的 `16` 格清史、`ClientReplayStatePolicy` 恒不判定；两个后台会话（客户端平移 11 档、服务端平移 14 档 + 行走中横推）读出单机 `Threshold` 模式与 `0.5 / 2.5e-5 / 0.005`、延迟 `5/10`、历史 40，拉回边界落在 `0.7036 / 0.7106`（`√0.5`）两侧、劝服步长 `sₙ₊₁ = 0.005 + 0.546·sₙ`、拉回点 = 服务端位置 + 待执行位移（正主：[`docs/notes/movement-rewind-12651.md`](../../../../docs/notes/movement-rewind-12651.md)；通俗版 [`docs/movement-rewind-wiki.md`](../../../../docs/movement-rewind-wiki.md)；Round 2 静态闭合了重模拟驱动循环（`LocalPlayerRewindSystem` → `0x1433DD810`，临时实体上逐帧 `tickMovementCorrectionReplay`，单帧上限即窗口长度）、默认值构造点（`Level::Level`）与下船接受半径/外部纠偏通知；客户端平移「一拍接受」的分支、重模拟类别的完整系统名单、联机/专服取值与载具/strict 分支仍为 `unresolved` 或未实测）
 
 ## 调查中（4）
 

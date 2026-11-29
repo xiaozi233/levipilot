@@ -1,0 +1,10 @@
+{
+  "case": "movement-rewind-12651",
+  "version": "1.26.51.01",
+  "goal": "静态+实机闭合 1.26.51.01 服务端权威移动校验（PlayerAuthInputPacket 消费、ServerPlayerMovementComponent 容差阈值、score/accept 规则与 CorrectPlayerMovePredictionPacket 触发条件）及客户端 Rewind 回滚机制（ReplayStateComponent 历史窗口长度、0x142898270 收包接受/回溯判定、LocalPlayerRewindSystem/ClientPlayerRewindSystem 重模拟步骤与拉回表现）；Round 2 纯静态收口：客户端 Rewind 重模拟驱动循环、PlayerMovementSettings 默认值构造与配置覆写链、传送/外部纠偏接受与客户端平移一拍接受假象的归因",
+  "environment": "",
+  "current_round": 2,
+  "status": "closed",
+  "created_at": "2026-11-29T08:38:45Z",
+  "updated_at": "2026-11-29T12:54:08Z"
+}

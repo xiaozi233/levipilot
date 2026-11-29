@@ -6,7 +6,7 @@
   "source_binary": "Minecraft.Windows.exe 1.26.51.01 (build 1.26.51.1)",
   "image_base": "0x140000000",
   "offsets_ref": "docs/offsets/1.26.51.01.json",
-  "notes": "RE roles are separate from the mod runtime offsets profile. Addresses are static VAs; follow thunks before using one as a signature. unresolved means do not guess. 2026-10-28: E14 注册链与 ActionSprint/water 顺序已静态闭合；PlayerActionComponent 写者仍未定位。 2026-10-31: 客户端 BadPacket(90) 唯一设置点已静态定位（@client_handle_packet_violation）；触发包未定。 2026-10-31: 角色地址是 image_base 下的静态 VA；实际运行的 exe 被 PeEditor 改写首选基址并 ASLR，运行期地址 = diag.module_base + (role_va - image_base)（已用 mem_read 在 0x12FA0F0 处核对到标准函数序言）。 2026-11-01: 入站逐包边界确认为 @client_packet_parse_loop（sub_1416AB0E0）；此前登记的 0x1416AA7F0 实为 NetworkSystem::runEvents task，已更正。 2026-11-28: 移动输入合成（0x1404495E0 与 lambda 0x148B2D870）、灵敏度曲线（0x14217A260）、键鼠转角（0x1404B91F0）、FOV 阻尼（0x144761610）与 pitch 钳位（0x14677EED0）已定位；触屏/手柄转角公式、spyglassDamping 消费点、/W 除法指令记 unresolved（见 notes/input-joystick-strafe-12651.md）。 2026-11-28 返工：0x144761610 实为 Options::getSpyglassDamping(InputMode) 的 min(1,0.05/D) 阻尼（vtable+0x1A0=0x140FB5940，读 OptionID 0x256），四点实测闭合 5/D；键鼠 0.7f 的门控是 hotbar_only_touch(0x1DB) 而非 InputMode；摇杆死区结论收窄为「合成层不做死区」，前端 unresolved。 2026-11-28 触屏专题：视角事件派发链（0x144B22290→0x144B22580→adapter→slot 27/15/14）、slot 27 动作分发、slot 14=触屏非线性级（^1.2，指数 3.6 来源）、/W 在 handler 链上游（W=2560 实测）已定位；鼠标事件生产者、触屏虚拟摇杆前端、D-pad 角键命中区、0x1DB 存档映射、invert-y 消费点记 unresolved；更正 0.7f 为俯仰分量。 2026-11-28: 视角事件派发链、MouseMapper/TouchMapper 家族与触屏摇杆/D-pad 角色按 SDK vtable 对照登记并更正，见 docs/notes/touch-joystick-dpad-12651.md；@look_forwarder_145DC7B50 实为 ClientInstance::forEachVisibleScreen。 2026-11-28: 原生触摸注入与 InputMode::Touch 实测——新增 Win32 指针入口（@win32_pointer_handler、@win32_wndproc）、Multitouch 槽位与 InputHandler::tick 的模式切换规则；@touch_look_handler 解析为 TouchMoveAndTurnInteractControl 的转视角分支，并更正 Mapper vtable 槽 9/10 的名字，见 docs/notes/touch-live-verify-12651.md。\n2026-11-28: 旧接口单独入口（r01-008）与临时窗口对照（r01-009/r01-010）；InjectTouchInput 的 87 来自错位布局或跨线程窗口下的非零 frameId；InjectSyntheticPointerInput 在 DPI 不感知进程里不缩放坐标",
+  "notes": "RE roles are separate from the mod runtime offsets profile. Addresses are static VAs; follow thunks before using one as a signature. unresolved means do not guess. 2026-10-28: E14 注册链与 ActionSprint/water 顺序已静态闭合；PlayerActionComponent 写者仍未定位。 2026-10-31: 客户端 BadPacket(90) 唯一设置点已静态定位（@client_handle_packet_violation）；触发包未定。 2026-10-31: 角色地址是 image_base 下的静态 VA；实际运行的 exe 被 PeEditor 改写首选基址并 ASLR，运行期地址 = diag.module_base + (role_va - image_base)（已用 mem_read 在 0x12FA0F0 处核对到标准函数序言）。 2026-11-01: 入站逐包边界确认为 @client_packet_parse_loop（sub_1416AB0E0）；此前登记的 0x1416AA7F0 实为 NetworkSystem::runEvents task，已更正。 2026-11-28: 移动输入合成（0x1404495E0 与 lambda 0x148B2D870）、灵敏度曲线（0x14217A260）、键鼠转角（0x1404B91F0）、FOV 阻尼（0x144761610）与 pitch 钳位（0x14677EED0）已定位；触屏/手柄转角公式、spyglassDamping 消费点、/W 除法指令记 unresolved（见 notes/input-joystick-strafe-12651.md）。 2026-11-28 返工：0x144761610 实为 Options::getSpyglassDamping(InputMode) 的 min(1,0.05/D) 阻尼（vtable+0x1A0=0x140FB5940，读 OptionID 0x256），四点实测闭合 5/D；键鼠 0.7f 的门控是 hotbar_only_touch(0x1DB) 而非 InputMode；摇杆死区结论收窄为「合成层不做死区」，前端 unresolved。 2026-11-28 触屏专题：视角事件派发链（0x144B22290→0x144B22580→adapter→slot 27/15/14）、slot 27 动作分发、slot 14=触屏非线性级（^1.2，指数 3.6 来源）、/W 在 handler 链上游（W=2560 实测）已定位；鼠标事件生产者、触屏虚拟摇杆前端、D-pad 角键命中区、0x1DB 存档映射、invert-y 消费点记 unresolved；更正 0.7f 为俯仰分量。 2026-11-28: 视角事件派发链、MouseMapper/TouchMapper 家族与触屏摇杆/D-pad 角色按 SDK vtable 对照登记并更正，见 docs/notes/touch-joystick-dpad-12651.md；@look_forwarder_145DC7B50 实为 ClientInstance::forEachVisibleScreen。 2026-11-28: 原生触摸注入与 InputMode::Touch 实测——新增 Win32 指针入口（@win32_pointer_handler、@win32_wndproc）、Multitouch 槽位与 InputHandler::tick 的模式切换规则；@touch_look_handler 解析为 TouchMoveAndTurnInteractControl 的转视角分支，并更正 Mapper vtable 槽 9/10 的名字，见 docs/notes/touch-live-verify-12651.md。\n2026-11-28: 旧接口单独入口（r01-008）与临时窗口对照（r01-009/r01-010）；InjectTouchInput 的 87 来自错位布局或跨线程窗口下的非零 frameId；InjectSyntheticPointerInput 在 DPI 不感知进程里不缩放坐标 2026-11-29: 帧率限制 / Timer alpha 战役（touch-fps-limit-12651）：滑条表 [30..60,0]，表外值落值时取最近档（0x140921F90），图形模式 2 下限帧器读 gfx_max_framerate_advanced（0xF7），Timer::advanceTime 用整数毫秒并做 1/60 s 帧步长对齐，VSync / 帧步调观察者已定位；@options_get_sensitivity 的名字更正为 getGameSensitivity(InputMode)；@camera_look_damp_factor 的门控是「物品使用中」记录。",
   "roles": {
     "@tick_entity_systems": {
       "strategy": [
@@ -1413,7 +1413,8 @@
         "[勘误] ^1.2 段只受 a2==a3 门控，与 OptionID 0x187 无关；0x187 的存档键是 ctrl_fullkeyboardgameplay（0x1420BB150 注册表），不是 keyboard_show_full_keyboard_options。",
         "[代码] 尾部段（每次调用都执行）：client->isInWorldAndNotShowingAnyMenuScreens()(槽+0x4F0) && allowPicking()(槽+0x4A8) && getLocalPlayer() 非空后，取玩家实体组件 0x02C628C0 的首字节 ∈{2,4} 且 getInputMode()==Mouse 时读选项 0x187（0x1404BFB13..1F）；0x1404BFB47 为真跳到尾声 0x1404BFDED，为假进入「屏上一点→0x1404C2CF0 相机反投影→0x14026E620 射线→写 *(player+0x228) 所指对象 {int 0, float 角度}→0x141A29FA0」。该段意图与组件名未定。",
         "[实测] 鼠标路径上每次 mouse_event 窗口内命中 11 次、edx==r8d 恒真、装 detour 不影响转角（touch-input-turn-12651 r01-017）。",
-        "[代码] 归属：输入是 slot 15 的线性累加器，输出只被 slot 15 的触屏分支消费。"
+        "[代码] 归属：输入是 slot 15 的线性累加器，输出只被 slot 15 的触屏分支消费。",
+        "[实测] 2026-11-29（touch-fps-limit-12651）：slot 14 每个 tick 只调用一次，[this+0x98] 每次调用加一；某 tick 第一帧的 slot 14 用该 tick 累积的 A 算出 T_k，同帧随后的 LocalPlayer::turn 就使用 T_k。单帧 g = turn/(0.15·T) 是整毫秒（0.02）或对齐后的 1/3 tick，偏差约 (alpha+n) 的 1 ulp。"
       ]
     },
     "@camera_rotation_apply": {
@@ -1509,7 +1510,9 @@
       "evidence": [
         "[代码] 分子 xmm6 取自 [rbx+8]->vtable[+0x228]()；分母 D = Options::vtable[+0x1A0](InputMode)（= 0x140FB5940，读 OptionID 0x256 的按端值）；0x144761742 ucomiss xmm0,xmm6 / jbe → D<=xmm6 时 factor=1.0f，否则 0x144761751 divss xmm6,xmm0 → factor=xmm6/D；随后 mulss 到 look 增量并进 0x1447617C0。",
         "[实测] 四点反解 xmm6=0.05：D=0.0→0.999996617、0.04→1.000000000、0.5→0.100001174、1.0→0.050000000（r02-018..r02-021）。",
-        "[勘误] 第 1 轮把这里误读成 FOV 比值（r01-012 已撤回）；本函数与 FOV 无关。"
+        "[勘误] 第 1 轮把这里误读成 FOV 比值（r01-012 已撤回）；本函数与 FOV 无关。",
+        "[代码] 2026-11-29（touch-fps-limit-12651）：阻尼的门控。this->vtable[77]（+0x268）取一条「物品使用中」记录 o：byte [o+0x23] == 1、[o+8] 非空且 [*[o+8]] != 0、0x142486F60(o) 为假（记录非空）、byte [o+0x22] 非零，并且 0x140210EB0(this)（this+0x730 的同类记录非空）为真时才算因子；分子 = (*[o+8])->vtable[69]()，分母 = getSpyglassDamping(InputMode)，D <= 分子时因子为 1。",
+        "[实测] 2026-11-29（touch-fps-limit-12651）：存档里留有望远镜时，同样的触屏手势（DOWN 后静止 0.15 s 再拖动）300 个里有 10 个整段只转了 Σ turn.yaw 的 10.0%（不限帧与 30/40/50/120 各档都有；逐拍 tick 环显示每一拍都只走约 10%，不是事后回滚）；/clear @s 之后 195 个手势 0 次。触发「使用」的条件未定位。"
       ]
     },
     "@options_get_spyglass_damping": {
@@ -1534,7 +1537,8 @@
       "status": "resolved",
       "confidence": "code",
       "evidence": [
-        "[代码] Options::getSensitivity(int)：0x140FB5BC3 getOption(0x18D) → FNV 查表 → [entry+0x14]（与 getSpyglassDamping 同构）。0x18D 是曲线后的派生值，由 0x14217A260 写入；原始滑条是 OptionID 0x183。"
+        "[代码] Options::getSensitivity(int)：0x140FB5BC3 getOption(0x18D) → FNV 查表 → [entry+0x14]（与 getSpyglassDamping 同构）。0x18D 是曲线后的派生值，由 0x14217A260 写入；原始滑条是 OptionID 0x183。",
+        "[勘误] 2026-11-29：按 IOptionRegistry.h 的虚函数序（槽 = 序号 + 13），vtable 槽 55（+0x1B8）是 getGameSensitivity(InputMode)（第 42 个虚函数），不是 getSensitivity；getSensitivity 在槽 50（+0x190 = 0x140FB57B0）。地址不变。"
       ]
     },
     "@options_get_hotbar_only_touch": {
@@ -1589,7 +1593,8 @@
       "evidence": [
         "[代码] rcx=ctx、rdx=handler：rax=*(ctx)+0x1268 处取一个指针（两次 mov，不是虚调用），movss xmm1,[rax+8]；再调 handler->vtable[+0x78]（slot 15），尾调 vtable[+0x80]（slot 16 默认空）。由 0x140889280 注册。",
         "[勘误] 上一轮写成 [ctx->vtable[0x1268]()]：它是字段读取 *(*(ctx)+0x1268)。",
-        "[实测] r01-003：该浮点两轮共 16 次采样落在 0.046669..0.886675、逐拍变化；所在对象 +0x00=20.0、+0x0C=1.0、+0x14=0.0666667。与 tick 小数/帧间隔相符（推断），结构体类型名未定。"
+        "[实测] r01-003：该浮点两轮共 16 次采样落在 0.046669..0.886675、逐拍变化；所在对象 +0x00=20.0、+0x0C=1.0、+0x14=0.0666667。与 tick 小数/帧间隔相符（推断），结构体类型名未定。",
+        "[代码] 2026-11-29：*(*(ctx)+0x1268) 指向 SDK mc/util/Timer.h 的 Timer（第二个在 +0x1270），+8 = mAlpha，由 Timer::advanceTime（0x1447322E0）每帧写入；MinecraftGame::_update 0x1407D9E40 对两个 Timer 各调一次 advanceTime(1/60)。"
       ]
     },
     "@look_event_adapter": {
@@ -2486,7 +2491,8 @@
       "status": "resolved",
       "confidence": "code",
       "evidence": [
-        "[代码] getOption(0x18D) 后沿父链取最上层选项，再在按 InputMode 的表里用 FNV-1a(key) 查：命中返回 entry+0x14 的 float，否则返回选项基值 +0x14。slot 15 传入的 key：键鼠 1、触屏 2、触屏+hotbar_only_touch 3。"
+        "[代码] getOption(0x18D) 后沿父链取最上层选项，再在按 InputMode 的表里用 FNV-1a(key) 查：命中返回 entry+0x14 的 float，否则返回选项基值 +0x14。slot 15 传入的 key：键鼠 1、触屏 2、触屏+hotbar_only_touch 3。",
+        "[勘误] 2026-11-29：同 @options_get_sensitivity，槽 55 的名字是 getGameSensitivity(InputMode)。"
       ]
     },
     "@touch_look_dead_spot": {
@@ -2542,6 +2548,416 @@
         "key=3 命中的是按模式表里的哪一项、其派生曲线公式未读出（按 InputMode 编号推断为手柄项）。"
       ],
       "note": "hotbar_only_touch 分支所用灵敏度项（key 3）的派生曲线未定位"
+    },
+    "@settings_registry": {
+      "strategy": [
+        "disasm 0x1420BB150..0x1420F159C around each option name"
+      ],
+      "address": "0x1420BB150",
+      "status": "resolved",
+      "confidence": "constant",
+      "evidence": [
+        "[常量] 设置项注册表：每项写名字、本地化键，再以 OptionID 调构建器。gfx_max_framerate → 0xF6（名字 0x14EC59F75 = options.maxFramerate；0x1420D79EB mov edx,0xF6，0x1420D79FC 调 0x140921560，栈上传档位表向量 0x151D5E788 与默认值 0）；gfx_max_framerate_advanced → 0xF7（0x1420D7BF9，同一构建器、同一个表）；gfx_vsync → 0x34（0x1420D6C91，开关 0x140922200，名字是内联短串）；frame_pacing_enabled → 0x314（0x1420D77CA，开关 0x14091B6D0）。"
+      ]
+    },
+    "@frame_rate_slider_table": {
+      "strategy": [
+        "static init 0x1421C3091 / 0x1421C30E5 → vector 0x151D5E788..0x151D5E798"
+      ],
+      "address": "0x14E7FC1FC",
+      "status": "resolved",
+      "confidence": "constant",
+      "evidence": [
+        "[常量] 两个帧率滑条共用的 8 个 int 档位表 [30, 35, 40, 45, 50, 55, 60, 0]，0 = 无限制；静态初始化把它拷进全局向量，gfx_max_framerate 在 0x1420D79C1 取该向量地址，gfx_max_framerate_advanced 在 0x1420D7BD6 复用同一个 rbx。没有 60 以上的档。",
+        "[实测] r01-003：运行期两个选项对象各自持有的表拷贝都是这张表（+0x28 起的 std::vector<int>）。"
+      ]
+    },
+    "@slider_option_builder": {
+      "strategy": [
+        "disasm 0x140921560..0x140921970",
+        "live r01-003: option_bounds（vtable、+0x10/+0x14、表拷贝）"
+      ],
+      "address": "0x140921560",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] 滑条型选项的构建器：建 vtable 0x14E778FB0 的对象，+0x10 = max_element(档位表)（0x14E025CB0），+0x14 = min_element(档位表)（0x14E0253D0），+0x28 起拷贝表，+0x20 = 1（带表）；默认值在表内直接采用，不在表内取最近档（0x140921808..0x140921817），表为空时钳到 [+0x14, +0x10]（0x140921821..0x14092183E），结果写 +0x18 与 +0x1C。",
+        "[实测] r01-003：0xF6 与 0xF7 的对象 vtable 都是 0x14E778FB0，+0x10 = 60、+0x14 = 0、+0x20 = 1。"
+      ]
+    },
+    "@slider_option_set_from_string": {
+      "strategy": [
+        "vtable 0x14E778FB0 槽 4（+0x20）与槽 10（+0x50）",
+        "disasm 0x140921F90..0x140922084"
+      ],
+      "address": "0x140921F90",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] 把字符串解析成整数（0x14091E990）；与 +0x18 的当前值相同则不动；带表（+0x20 == 1）且表非空时：值在表内 → 采用，否则取 |档位 − 值| 最小的档位（并列取先出现者，0x140922004..0x140922055）；表为空时钳到 [+0x14, +0x10]；不带表时直接采用。写 +0x18 后经 [+8] 通知（0x140212650）。",
+        "[实测] r01-003：options.txt 把两个帧率键写成 120，运行期读到 60；写成 37，运行期读到 35（钳位会保留 37，所以是取最近档）。[推断] options.txt 的加载经这个虚函数落值；加载器到槽 4/10 的调用点未逐个核对。"
+      ]
+    },
+    "@options_get_by_id": {
+      "strategy": [
+        "Options 具体类 vtable 0x14E7FC490 槽 1 / 槽 27（+0x8, +0xD8）",
+        "live r01-003: 逐项读 Option 表"
+      ],
+      "address": "0x140FB4D90",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] Options::get(OptionID)：id <= 0x335 时 Option* = this->[0x10 + id*8]，为空则返回静态 ignore 选项。Option：值在 +0x18（int/float）；布尔选项的值在 +0x10（isHotbarOnlyTouch 0x140FB6423 读 byte [opt+0x10]），滑条型选项的 +0x10/+0x14 则是表的上/下界；+0x08 指向覆盖者链，getter 沿 (+8)→(+0x238) 走到链尾。",
+        "[实测] r01-003：运行期表 822 槽、470 槽非空；0xF6/0xF7 的 int 值等于 options.txt 落值后的结果。"
+      ]
+    },
+    "@options_get_effective_max_framerate_option": {
+      "strategy": [
+        "Options vtable 0x14E7FC490 槽 340 (+0xAA0)",
+        "disasm 0x142113DD0..0x142113E15"
+      ],
+      "address": "0x142113DD0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] getEffectiveMaxFramerateOption：x = this->vtable[13]()（getGraphicsMode 0x142115F40）；x == 2 → OptionID 0xF7（gfx_max_framerate_advanced），否则 0xF6（gfx_max_framerate）；cmp al,2 / sete r8b / or r8d,0xF6，再经 vtable[1] 取 Option。"
+      ]
+    },
+    "@options_get_graphics_mode": {
+      "strategy": [
+        "Options vtable 0x14E7FC490 槽 13 (+0x68)",
+        "live r01-003: get(0x2BF) 的值"
+      ],
+      "address": "0x142115F40",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] vtable[76]() 非零 → 2；vtable[74]()（getRayTracing）非零 → 3；否则 get(0x2BF) != 0（链尾的值）。",
+        "[实测] r01-003：本机 options.txt graphics_mode:2，运行期 get(0x2BF) 的 int 值为 2；因此限帧器读 0xF7。"
+      ]
+    },
+    "@options_get_max_framerate": {
+      "strategy": [
+        "Options vtable 0x14E7FC490 槽 339 (+0xA98)",
+        "live r01-003: rcx = Options*（每帧被 MinecraftGame::update 调用）"
+      ],
+      "address": "0x142113D60",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] Options::getMaxFrameRate：调 vtable[340]（getEffectiveMaxFramerateOption），沿 (+8)→(+0x238) 到链尾，返回 [opt+0x18]。",
+        "[实测] r01-003：用它拿到 Options* 后读出 0xF6/0xF7；只写 0xF6 的会话里限帧器得到 0（走 fps<=0 分支），两键都写后得到目标值。"
+      ]
+    },
+    "@minecraft_game_update": {
+      "strategy": [
+        "decompile of the caller 0x1407D9E40 (vtable[204] = +0x660)",
+        "disasm 0x1407D63A5..0x1407D6C47",
+        "live r01-003: execution watch points on the three branches"
+      ],
+      "address": "0x1407D31E0",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] 每帧末尾限帧：fps = getMaxFrameRate()；图形模式选项 == 2 且 this->vtable[24]() 时用 0xF7 取 min（fps == 0 时取 max(adv,0)）；平台对象 this->[0x1D78] 的 [+0xB0] == 1 且 [+0x148]->vtable[330]() 时 fps = ([+0x138] == -1 ? 60 : [+0x138])；某界面对象为真时整体换成选项 0x1FB。fps > 0：预算 = 1000.0f / fps（ms）；fps <= 0：预算取全局服务 0x151D1EBF0 的 vtable[20]()。剩余(µs) = 预算 − (now − [0x151D2F6B0])；剩余 <= 0 不等；否则要求 [this+0x2C8] == 0、[this+0x2CC] != 1、[this+0x2D4] != 1、[0x151D2B560] 非空，再经 0x1433D6310 后：fps >= 21 用 _Thrd_yield 自旋到预算用完，fps < 21 调 0x14044C9A0（sleep_for µs）。最后 0x1407D6C40 写时间戳。进入前 this->[0x1630]/[0x16C8]/[0x1760] 须为空且 getOptions() 非空。限帧器内没有范围钳位（钳位发生在选项落值时，见 @slider_option_set_from_string）。",
+        "[实测] r01-003：只写 gfx_max_framerate 的会话每帧走 0x1407D66E5（fps<=0），0x1407D69CD（剩余>0）0 次；两键都写的会话每帧到 0x1407D69CD 与 0x1407D6C40 约 1.00 次/帧。实测帧率 fps30 29.89, fps37 35.0, fps40 40.0, fps50 50.0, fps60 59.65, fps120 59.99。"
+      ]
+    },
+    "@minecraft_game_update_wrapper": {
+      "strategy": [
+        "IDA decompile 0x1407D9E40"
+      ],
+      "address": "0x1407D9E40",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 每帧：now = steady_clock::now()；Timer::advanceTime(1/60) 两次（[this+0x1268]、[this+0x1270] 两个 Timer*）；清输入设备的逐帧标志；this->vtable[204]()（+0x660）= MinecraftGame::update。"
+      ]
+    },
+    "@frame_limit_fps_le_zero": {
+      "strategy": [
+        "disasm 0x1407D63A5..0x1407D6C47",
+        "live r01-003: execution watch point"
+      ],
+      "address": "0x1407D66E5",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] MinecraftGame::update 尾部：fps <= 0 的分支入口：改问全局服务的帧时长。",
+        "[实测] r01-003：每会话统计命中次数，见 docs/notes/touch-fps-limit-12651.md §5。"
+      ]
+    },
+    "@frame_limit_remaining_pos": {
+      "strategy": [
+        "disasm 0x1407D63A5..0x1407D6C47",
+        "live r01-003: execution watch point"
+      ],
+      "address": "0x1407D69CD",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] MinecraftGame::update 尾部：剩余 > 0：此后才检查门控字段并等待。",
+        "[实测] r01-003：每会话统计命中次数，见 docs/notes/touch-fps-limit-12651.md §5。"
+      ]
+    },
+    "@frame_limit_spin": {
+      "strategy": [
+        "disasm 0x1407D63A5..0x1407D6C47",
+        "live r01-003: execution watch point"
+      ],
+      "address": "0x1407D6A74",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] MinecraftGame::update 尾部：fps >= 21：yield 自旋直到预算用完。",
+        "[实测] r01-003：每会话统计命中次数，见 docs/notes/touch-fps-limit-12651.md §5。"
+      ]
+    },
+    "@frame_limit_sleep": {
+      "strategy": [
+        "disasm 0x1407D63A5..0x1407D6C47",
+        "live r01-003: execution watch point"
+      ],
+      "address": "0x1407D6B66",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] MinecraftGame::update 尾部：fps < 21：sleep_for(剩余 µs)。",
+        "[实测] r01-003：每会话统计命中次数，见 docs/notes/touch-fps-limit-12651.md §5。"
+      ]
+    },
+    "@frame_limit_stamp_write": {
+      "strategy": [
+        "disasm 0x1407D63A5..0x1407D6C47",
+        "live r01-003: execution watch point"
+      ],
+      "address": "0x1407D6C40",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] MinecraftGame::update 尾部：写下一帧的起点时间戳。",
+        "[实测] r01-003：每会话统计命中次数，见 docs/notes/touch-fps-limit-12651.md §5。"
+      ]
+    },
+    "@frame_limit_stamp": {
+      "strategy": [
+        "xrefs 0x1407D6994 / 0x1407D6C40 / 0x1407D7C6D"
+      ],
+      "address": "0x151D2F6B0",
+      "status": "resolved",
+      "confidence": "constant",
+      "evidence": [
+        "[常量] int64 纳秒时间戳：0x1407D6C40 每帧写入（fps<=0 且无服务预算时跳过），0x1407D6994 读出算“已用”。[实测] 本机 fps<=0 的会话里读回 0。"
+      ]
+    },
+    "@frame_limit_no_cap_service": {
+      "strategy": [
+        "disasm 0x1407D66E5..0x1407D68A7"
+      ],
+      "address": "0x151D1EBF0",
+      "status": "resolved",
+      "confidence": "constant",
+      "evidence": [
+        "[代码] fps <= 0 时取帧时长的全局服务（shared_ptr 槽 0x151D1EBF0/0x151D1EC50/0x151D1EC58/0x151D1EC60/0x151D1EC68），调 vtable[20]() 返回 float；返回 <= 0 时不等待也不写时间戳。[实测] 本机返回 <= 0。身份未定位。"
+      ]
+    },
+    "@timer_advance_time": {
+      "strategy": [
+        "SDK mc/util/Timer.h",
+        "disasm 0x1447322E0..0x1447324BB",
+        "live r01-003: hardware watchpoint on mAlpha"
+      ],
+      "address": "0x1447322E0",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] Timer::advanceTime(float preferredFrameStep)：now = mGetTimeMSCallback()（整数毫秒）；dt = now − mLastTimeMs；a = (float)(dt/1000) · mAdjustTime；若 preferredFrameStep > 0：v = pfs − a + rem，w = min(max(v,0), 4·pfs)，a = a − (rem − w)，rem = w；a > 0.1 的部分进 mOverflowTime；mTicks = (int)(a·mTimeScale·mTicksPerSecond + mPassedTime)（上限 10），mPassedTime = 小数部分，mAlpha = mPassedTime。调用者恒传 1/60。mAlpha 因而是 0.02 的整数倍（或对齐后的 1/3）。",
+        "[实测] r01-003：对 mAlpha 写入的观察点给出逐帧时间戳与 alpha；限 60 时每帧 1/3 tick，限 30 时 0.66/0.68，不限帧时 0.08–0.16（4–8 ms 的帧）。"
+      ]
+    },
+    "@timer_ctor": {
+      "strategy": [
+        "disasm 0x144732110..0x1447321EB",
+        "call site 0x1407874E6（ticksPerSecond = 20.0f，回调 = 0x1447324C0）"
+      ],
+      "address": "0x144732110",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] mTicksPerSecond = 参数；mTicks = 0；mAlpha = 0；mTimeScale = 1；mPassedTime = mFrameStepAlignmentRemainder = mLastTimestep = mOverflowTime = 0；mAdjustTime = 1；mSteppingTick = −1；复制回调；mLastMs = mLastMsSysTime = mLastTimeMs = 回调()。"
+      ]
+    },
+    "@timer_get_milliseconds_since_launch": {
+      "strategy": [
+        "disasm 0x1447324C0..0x144732518"
+      ],
+      "address": "0x1447324C0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] steady_clock::now()（0x14066D030，QueryPerformanceCounter → ns）乘 0x431BDE82D7B634DB 再右移 18 位 = ns / 1 000 000 向零截断，返回整数毫秒。"
+      ]
+    },
+    "@sleep_for_microseconds": {
+      "strategy": [
+        "disasm 0x14044C9A0..0x14044CBD0",
+        "xref 0x1407D6B6D"
+      ],
+      "address": "0x14044C9A0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] std::this_thread::sleep_for(microseconds)：目标 = now + 参数·1000 ns，循环 Sleep(ms)（上限一天）直到到点；导入表里没有可等待定时器。"
+      ]
+    },
+    "@video_option_observers_setup": {
+      "strategy": [
+        "disasm 0x14077CE56..0x14077D242"
+      ],
+      "address": "0x14077C0D0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 对每个视频选项 Options::get(id) 后调 0x1407BABE0(option, 回调) 注册观察者：0x33 → 0x1408605A0，0x34（gfx_vsync）→ 0x140860660，0x314（frame_pacing_enabled）→ 0x140860920，0x35 → 0x140076BC0，0x309 → 0x140860990。"
+      ]
+    },
+    "@vsync_option_observer": {
+      "strategy": [
+        "lambda vtable 0x14E770A30 slot 2",
+        "disasm 0x140860660..0x140860866"
+      ],
+      "address": "0x140860660",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] gfx_vsync 改动时：值 = 链尾 Option 的 byte [+0x18]（0/1/2 = 关/开/自适应，this+0x19 强制 1）；存 [0x151D1C1E0]+0x30；渲染器存在且 enabled()（vtable +8）时调 FrameBuilder::updateVSync(value)（vtable +0x100，edx = 值）；渲染器不可用时转 0x1407BB220。"
+      ]
+    },
+    "@frame_pacing_option_observer": {
+      "strategy": [
+        "lambda vtable 0x14E770A60 slot 2"
+      ],
+      "address": "0x140860920",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] frame_pacing_enabled 改动时的回调：jmp 0x1407BB220，不读选项值。"
+      ]
+    },
+    "@frame_pacing_apply": {
+      "strategy": [
+        "disasm 0x1407BB220..0x1407BB42C"
+      ],
+      "address": "0x1407BB220",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 取全局 FrameBuilder（NonOwnerPointer，服务槽 0x151D1EBF0..0x151D1EC68），enabled() 时调 vtable[+0x108]（FrameBuilder::updateFramePacing，SDK 第 35 个虚函数）并恒传 edx = 0。谁调用 updateFramePacing(true) 未定位。"
+      ]
+    },
+    "@vsync_mode_cache": {
+      "strategy": [
+        "disasm 0x140860679 / 0x1408606B6"
+      ],
+      "address": "0x151D1C1E0",
+      "status": "resolved",
+      "confidence": "constant",
+      "evidence": [
+        "[常量] 全局对象，+0x30 存最近一次 gfx_vsync 的值（0/1/2）。"
+      ]
+    },
+    "@item_in_use_record_nonempty": {
+      "strategy": [
+        "disasm 0x142486F60..0x142487094",
+        "callers 0x144761678 (LocalPlayer::turn) / 0x140210EC3"
+      ],
+      "address": "0x142486F60",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 对一条「物品使用中」记录做非空判定：byte [+0x23] != 1、[+8] 为空、[*[+8]] 为空、[+0x22] 非零、[+0x18]/[+0x20] 非零或物品名为空都算空。[推断] 名称来自上一个 case 的 ItemInUseComponent（0x05B90AEF）与本次的望远镜对照。"
+      ]
+    },
+    "@actor_item_in_use_check": {
+      "strategy": [
+        "disasm 0x140210EB0..0x140210FA2"
+      ],
+      "address": "0x140210EB0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 对 this+0x730 处的同种记录做同样的非空判定（内部调 0x142486F60）。LocalPlayer::turn 以它为阻尼的第二个门。"
+      ]
+    },
+    "@frame_limit_gate_fields": {
+      "strategy": [
+        "live r01-003: 内存读 MinecraftGame +0x2C8/+0x2CC/+0x2D0/+0x2D4"
+      ],
+      "address": null,
+      "status": "unresolved",
+      "note": "限帧门控字段 [this+0x2C8]==0、[+0x2CC]!=1、[+0x2D4]!=1 与全局 0x151D2B560 的语义未定位；本机取值 0 / 3 / 0 / 非空，0x1433D6310 的作用未定位",
+      "confidence": "none",
+      "evidence": []
+    },
+    "@frame_limit_platform_override": {
+      "strategy": [
+        "disasm 0x1407D64B1..0x1407D64F2"
+      ],
+      "address": null,
+      "status": "unresolved",
+      "note": "this->[0x1D78] 平台对象（+0xB0 标志、+0x138 帧率或 -1、+0x148 对象的 vtable[330]）与 this->vtable[24] 的语义未定位；本机 +0xB0 = 0、+0x138 = 60，未触发",
+      "confidence": "none",
+      "evidence": []
+    },
+    "@vsync_present_sync_interval": {
+      "strategy": [
+        "FrameBuilder::updateVSync 的实现未展开"
+      ],
+      "address": null,
+      "status": "unresolved",
+      "note": "FrameBuilder::updateVSync(value) 如何映射到呈现层的同步间隔、自适应（2）的含义未定位",
+      "confidence": "none",
+      "evidence": []
+    },
+    "@frame_pacing_enable_path": {
+      "strategy": [
+        "xref search for updateFramePacing(+0x108) with a non-zero argument"
+      ],
+      "address": null,
+      "status": "unresolved",
+      "note": "谁在启动时或运行中调用 FrameBuilder::updateFramePacing(true) 未定位",
+      "confidence": "none",
+      "evidence": []
+    },
+    "@frame_rate_slider_ui_selector": {
+      "strategy": [
+        "live: slider_only session on a graphics_mode:2 machine"
+      ],
+      "address": null,
+      "status": "unresolved",
+      "note": "设置界面在 graphics_mode:2 下显示的帧率滑条写 0xF6，而限帧器读 0xF7；其它图形模式下显示哪一个未验证",
+      "confidence": "none",
+      "evidence": []
+    },
+    "@options_txt_loader_slot": {
+      "strategy": [
+        "live: values outside the slider table are snapped on load"
+      ],
+      "address": null,
+      "status": "unresolved",
+      "note": "options.txt 的加载器以哪个调用点把字符串交给滑条选项的槽 4/10（0x140921F90）未逐个核对；只由落值结果（120→60、37→35）反推",
+      "confidence": "none",
+      "evidence": []
+    },
+    "@spyglass_use_touch_trigger": {
+      "strategy": [
+        "live: 10 of 300 gestures damped while the save held a spyglass, 0 of 195 after clear"
+      ],
+      "address": null,
+      "status": "unresolved",
+      "note": "触屏 DOWN 后静止约 0.15 s 再拖动时，游戏在什么条件下开始「使用」背包里的望远镜未定位",
+      "confidence": "none",
+      "evidence": []
     }
   }
 }

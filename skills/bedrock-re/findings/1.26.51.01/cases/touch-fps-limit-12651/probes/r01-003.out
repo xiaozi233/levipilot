@@ -1,0 +1,176 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/touch-fps-limit-12651/probes/verify_touch_fps_limit.py --probes
+# cwd: <repo>
+# started: 2026-11-29T05:39:32Z
+# exit: 0
+# --- stdout ---
+[run] 11 sessions: fps30, fps40, fps50, fps60, fps0, vsync, fps60_pacing, slider_only, fps40_vsync, fps37, fps120.  The game is launched only after 8 s without keyboard/mouse input; any input or focus loss stops the current session at once and the run waits for an idle machine.  Create out\touch-fps-limit-STOP to stop before the next session.
+[session fps30] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.80, -60.00, 237.57) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps30
+live fps30: ok (idle fps 29.89, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=35860)
+stopping target game pid=35860 after save
+[session fps30] exit 0
+[session fps40] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.80, -60.00, 237.57) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps40
+live fps40: ok (idle fps 40.0, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=29056)
+stopping target game pid=29056 after save
+[session fps40] exit 0
+[session fps50] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.80, -60.00, 237.57) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps50
+live fps50: ok (idle fps 50.0, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=15292)
+stopping target game pid=15292 after save
+[session fps50] exit 0
+[session fps60] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.80, -60.00, 237.57) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps60
+live fps60: ok (idle fps 59.65, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=4080)
+stopping target game pid=4080 after save
+[session fps60] exit 0
+[session fps0] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.80, -60.00, 237.57) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps0
+live fps0: ok (idle fps 208.06, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=1436)
+stopping target game pid=1436 after save
+[session fps0] exit 0
+[session vsync] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.80, -60.00, 237.57) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=vsync
+live vsync: ok (idle fps 120.0, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=31572)
+stopping target game pid=31572 after save
+[session vsync] exit 0
+[session fps60_pacing] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.80, -60.00, 237.57) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps60_pacing
+live fps60_pacing: ok (idle fps 60.0, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=35448)
+stopping target game pid=35448 after save
+[session fps60_pacing] exit 0
+[session slider_only] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.80, -60.00, 237.57) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=slider_only
+live slider_only: ok (idle fps 188.22, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=33708)
+stopping target game pid=33708 after save
+[session slider_only] exit 0
+[session fps40_vsync] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.80, -60.00, 237.57) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps40_vsync
+live fps40_vsync: ok (idle fps 40.0, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=11348)
+stopping target game pid=11348 after save
+[session fps40_vsync] exit 0
+[session fps37] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.80, -60.00, 237.57) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps37
+live fps37: ok (idle fps 35.0, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=5824)
+stopping target game pid=5824 after save
+[session fps37] exit 0
+[session fps120] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.80, -60.00, 237.57) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps120
+live fps120: ok (idle fps 59.99, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=39088)
+stopping target game pid=39088 after save
+[session fps120] exit 0
+options.txt restored byte-for-byte: True
+VERIFY {"sessions": {"fps0": {"fps_idle": 208.06, "fps_after": 181.09, "frame_ms": [4.8062, 0.5729], "calls": [7, 8, 9, 10], "sum_g": [0.9944, 0.92, 1.06, 0.044], "drag_ratio": [0.996726, 0.996557, 0.993946], "limit_paths_per_frame": {"limit_fps_le_0": 1.0016}, "fps_seen": 0, "g_multiple_share": 0.9975, "ok": true}, "fps120": {"fps_idle": 59.99, "fps_after": 60.0, "frame_ms": [16.6681, 0.1086], "calls": [3], "sum_g": [1.0, 1.0, 1.0, 0.0], "drag_ratio": [1.0, 1.0, 1.0], "limit_paths_per_frame": {}, "fps_seen": 60, "g_multiple_share": 1.0, "ok": true}, "fps30": {"fps_idle": 29.89, "fps_after": 29.89, "frame_ms": [33.4532, 0.1232], "calls": [1], "sum_g": [0.6683, 0.66, 0.68, 0.0099], "drag_ratio": [0.889891, 0.860353, 0.864193], "limit_paths_per_frame": {"limit_stamp_write": 1.0112, "limit_remaining_pos": 1.0112}, "fps_seen": 30, "g_multiple_share": 1.0, "ok": true}, "fps37": {"fps_idle": 35.0, "fps_after": 35.0, "frame_ms": [28.5727, 0.0941], "calls": [1, 2], "sum_g": [0.9017, 0.56, 1.14, 0.2787], "drag_ratio": [0.968333, 0.963853, 1.022354], "limit_paths_per_frame": {}, "fps_seen": 35, "g_multiple_share": 1.0, "ok": true}, "fps40": {"fps_idle": 40.0, "fps_after": 40.0, "frame_ms": [25.0009, 0.0839], "calls": [2], "sum_g": [0.9967, 0.98, 1.0, 0.0075], "drag_ratio": [1.0, 1.0, 1.0], "limit_paths_per_frame": {}, "fps_seen": 40, "g_multiple_share": 1.0, "ok": true}, "fps40_vsync": {"fps_idle": 40.0, "fps_after": 40.0, "frame_ms": [25.0014, 0.087], "calls": [2], "sum_g": [1.0, 1.0, 1.0, 0.0], "drag_ratio": [1.0, 0.999523, 1.0], "limit_paths_per_frame": {}, "fps_seen": 40, "g_multiple_share": 1.0, "ok": true}, "fps50": {"fps_idle": 50.0, "fps_after": 50.0, "frame_ms": [20.0011, 0.0919], "calls": [2, 3], "sum_g": [0.93, 0.8, 1.2, 0.1839], "drag_ratio": [0.941506, 0.969416, 0.943707], "limit_paths_per_frame": {}, "fps_seen": 50, "g_multiple_share": 1.0, "ok": true}, "fps60": {"fps_idle": 59.65, "fps_after": 59.6, "frame_ms": [16.7642, 0.1039], "calls": [3], "sum_g": [1.0044, 1.0, 1.0133, 0.005], "drag_ratio": [1.006047, 1.00582, 1.006036], "limit_paths_per_frame": {"limit_remaining_pos": 1.0056, "limit_stamp_write": 1.0}, "fps_seen": 60, "g_multiple_share": 0.9845, "ok": true}, "fps60_pacing": {"fps_idle": 60.0, "fps_after": 60.0, "frame_ms": [16.6676, 0.085], "calls": [3], "sum_g": [1.0, 1.0, 1.0, 0.0], "drag_ratio": [1.0, 1.000001, 1.0], "limit_paths_per_frame": {}, "fps_seen": 60, "g_multiple_share": 1.0, "ok": true}, "slider_only": {"fps_idle": 188.22, "fps_after": 173.57, "frame_ms": [5.313, 0.6774], "calls": [6, 7, 8, 9, 10], "sum_g": [0.9828, 0.88, 1.04, 0.0461], "drag_ratio": [0.989346, 1.001596, 1.003216], "limit_paths_per_frame": {"limit_fps_le_0": 1.0018}, "fps_seen": 0, "fps_seen_other_key": 60, "g_multiple_share": 0.9974, "ok": true}, "vsync": {"fps_idle": 120.0, "fps_after": 120.0, "frame_ms": [8.3334, 0.4345], "calls": [5, 6], "sum_g": [0.9867, 0.84, 1.02, 0.0471], "drag_ratio": [0.998726, 0.99873, 1.000048], "limit_paths_per_frame": {"limit_fps_le_0": 1.0028}, "fps_seen": 0, "vsync_rate": 120, "g_multiple_share": 1.0, "ok": true}}, "failed": [], "checks": {"all_sessions": true, "fps0": true, "fps120": true, "fps30": true, "fps37": true, "fps40": true, "fps40_vsync": true, "fps50": true, "fps60": true, "fps60_pacing": true, "slider_only": true, "vsync": true}}
+
+# --- stderr ---
+

@@ -1,0 +1,298 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/touch-fps-limit-12651/probes/verify_touch_fps_limit.py --probes
+# cwd: <repo>
+# started: 2026-11-29T04:36:40Z
+# exit: 1
+# --- stdout ---
+[session fps30] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.76, -60.00, 237.63) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps30
+live fps30: ok (idle fps 29.87, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=9256)
+stopping target game pid=9256 after save
+[session fps30] exit 0
+[session fps40] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.76, -60.00, 237.63) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps40
+live fps40: ok (idle fps 39.81, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=40184)
+stopping target game pid=40184 after save
+[session fps40] exit 0
+[session fps50] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.76, -60.00, 237.63) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps50
+live fps50: ok (idle fps 49.71, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=35628)
+stopping target game pid=35628 after save
+[session fps50] exit 0
+[session fps60] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.76, -60.00, 237.63) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps60
+live fps60: ok (idle fps 59.53, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=35176)
+stopping target game pid=35176 after save
+[session fps60] exit 0
+[session fps0] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.76, -60.00, 237.63) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps0
+[session fps0] exit 1
+[session fps0] attempt 1 failed (exit 1); retrying
+[session fps0] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': False, 'req_id': 4}
+entering '超平坦测试'
+in world: feet=(164.76, -60.00, 237.63) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps0
+live fps0: ok (idle fps 220.97, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=33556)
+stopping target game pid=33556 after save
+[session fps0] exit 0
+[session vsync] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.76, -60.00, 237.63) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=vsync
+live vsync: ok (idle fps 119.99, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=34756)
+stopping target game pid=34756 after save
+[session vsync] exit 0
+[session fps60_vsync] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.76, -60.00, 237.63) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps60_vsync
+live fps60_vsync: ok (idle fps 59.56, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=33068)
+stopping target game pid=33068 after save
+[session fps60_vsync] exit 0
+[session fps40_vsync] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.76, -60.00, 237.63) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps40_vsync
+live fps40_vsync: ok (idle fps 39.8, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=13656)
+stopping target game pid=13656 after save
+[session fps40_vsync] exit 0
+[session fps60_pacing] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.76, -60.00, 237.63) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps60_pacing
+live fps60_pacing: ok (idle fps 59.58, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=8032)
+stopping target game pid=8032 after save
+[session fps60_pacing] exit 0
+[session slider_only] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.76, -60.00, 237.63) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=slider_only
+saving and leaving world (pid=40840)
+stopping target game pid=40840 after save
+[session slider_only] exit 1
+[session slider_only] attempt 1 failed (exit 1); retrying
+[session slider_only] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.76, -60.00, 237.63) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=slider_only
+[session slider_only] exit 1
+[session slider_only] attempt 2 failed (exit 1); retrying
+[session fps120] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': False, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(164.76, -60.00, 237.63) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py" --stage=live --label=fps120
+live fps120: ok (idle fps 59.6, 12 single drags, 3 continuous drags)
+saving and leaving world (pid=36452)
+stopping target game pid=36452 after save
+[session fps120] exit 0
+options.txt restored byte-for-byte: True
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "driver\harness\connection.py", line 300, in _next_line
+    message = stream.lines.get(timeout=max(0.0, deadline - time.monotonic()))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "AppData\Local\Programs\Python\Python311\Lib\queue.py", line 179, in get
+    raise Empty
+_queue.Empty
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-live-verify-12651\probes\verify_touch_live.py", line 586, in call
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "driver\harness\commands\hooks.py", line 93, in hook_install
+    reply = self.request(message, ("hook_installed", "hook_dry_run"), timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "driver\harness\connection.py", line 479, in request
+    reply = self._next_line(remaining)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "driver\harness\connection.py", line 302, in _next_line
+    raise ModTimeout(f"等待 mod 响应超时（{wait:.1f}s）") from exc
+driver.harness.errors.ModTimeout: 等待 mod 响应超时（10.0s）
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py", line 1029, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py", line 869, in main
+    row = stage_live(label)
+          ^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py", line 712, in stage_live
+    live.install("adapter", VA_ADAPTER, mem_arg=0, mem_offset=0, mem_size=8)
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-live-verify-12651\probes\verify_touch_live.py", line 595, in install
+    reply = self.call(self.client.hook_install, **message)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-live-verify-12651\probes\verify_touch_live.py", line 589, in call
+    raise SessionHung(str(exc)) from exc
+verify_touch_live.SessionHung: 等待 mod 响应超时（10.0s）
+未能确认保存退出，游戏已保留：无法连接 \\.\pipe\mcbe-harness: [Errno 22] Invalid argument: '\\\\.\\pipe\\mcbe-harness'
+提示：确认游戏在运行且已进入存档；故障恢复可显式加 --force-stop
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py", line 1029, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py", line 869, in main
+    row = stage_live(label)
+          ^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py", line 708, in stage_live
+    live.guard(*live.screen(0.5, 0.5))
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py", line 413, in guard
+    raise InjectionRefused(f"({x}, {y}) is not owned by the foreground game window")
+InjectionRefused: (1269, 770) is not owned by the foreground game window
+Traceback (most recent call last):
+  File "driver\harness\connection.py", line 300, in _next_line
+    message = stream.lines.get(timeout=max(0.0, deadline - time.monotonic()))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "AppData\Local\Programs\Python\Python311\Lib\queue.py", line 179, in get
+    raise Empty
+_queue.Empty
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-live-verify-12651\probes\verify_touch_live.py", line 586, in call
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "driver\harness\commands\hooks.py", line 93, in hook_install
+    reply = self.request(message, ("hook_installed", "hook_dry_run"), timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "driver\harness\connection.py", line 479, in request
+    reply = self._next_line(remaining)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "driver\harness\connection.py", line 302, in _next_line
+    raise ModTimeout(f"等待 mod 响应超时（{wait:.1f}s）") from exc
+driver.harness.errors.ModTimeout: 等待 mod 响应超时（10.0s）
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py", line 1029, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py", line 869, in main
+    row = stage_live(label)
+          ^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-fps-limit-12651\probes\verify_touch_fps_limit.py", line 712, in stage_live
+    live.install("adapter", VA_ADAPTER, mem_arg=0, mem_offset=0, mem_size=8)
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-live-verify-12651\probes\verify_touch_live.py", line 595, in install
+    reply = self.call(self.client.hook_install, **message)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-live-verify-12651\probes\verify_touch_live.py", line 589, in call
+    raise SessionHung(str(exc)) from exc
+verify_touch_live.SessionHung: 等待 mod 响应超时（10.0s）
+未能确认保存退出，游戏已保留：无法连接 \\.\pipe\mcbe-harness: [Errno 22] Invalid argument: '\\\\.\\pipe\\mcbe-harness'
+提示：确认游戏在运行且已进入存档；故障恢复可显式加 --force-stop
+

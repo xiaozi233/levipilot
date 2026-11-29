@@ -2,7 +2,7 @@
 
 当前版本的角色表在 [`docs/roles/1.26.51.01.json`](../../../../docs/roles/1.26.51.01.json)。各专题公开结论正主见 [`docs/README.md`](../../../../docs/README.md)；下方列出全部 case 账本。
 
-## 已结案（20）
+## 已结案（21）
 
 - [`block-collisions-12651`](cases/block-collisions-12651/report.md) — 全游戏 1477 类 / 22091 状态方块与实体碰撞箱导出及 Wiki 校对（正主：[`docs/notes/block-collisions-12651.md`](../../../../docs/notes/block-collisions-12651.md)）
 - [`collisions-precision-12651`](cases/collisions-precision-12651/report.md) — float32 碰撞箱精度、卡墙挤出 `n̂×0.1` 与方块/实体碰撞解算（正主：[`docs/notes/collisions-precision-12651.md`](../../../../docs/notes/collisions-precision-12651.md)）
@@ -14,6 +14,7 @@
 - [`touch-input-turn-12651`](cases/touch-input-turn-12651/report.md) — 触屏视角转角与输入处理器家族：vtable `0x14E760FA0` 全貌、视角事件回调链、slot 27 动作分发、slot 14 `|x|^1.2` 非线性级与触屏公式（Wiki `^3.6` 来源）、`/W` 在 handler 链上游（`W=2560` 实测）、`0.7f` 更正为俯仰分量（正主：[`docs/notes/touch-input-turn-12651.md`](../../../../docs/notes/touch-input-turn-12651.md)；通俗版 [`docs/touch-input-turn-wiki.md`](../../../../docs/touch-input-turn-wiki.md)；派发链上游与 slot 14/15 的更正见下一行）
 - [`touch-joystick-dpad-12651`](cases/touch-joystick-dpad-12651/report.md) — 鼠标 `/W` 生产者 `MouseMapper::$tick`（分母 `mScreenWidth` 实测 `2560`）与反转 Y 乘子 `±1`（两轮实测翻转）、OptionID `0x185` 按输入模式分三份、`ctrl_hotbarOnlyTouch` = `0x1DB`、视角事件按 `DirectionId` 派发（`0x145DC7B50` 实为 `forEachVisibleScreen`）、slot 15/14 重读、触屏摇杆 `R=区域宽/3`/死区 `25`/线性/疾跑区 `1.05R`、经典 D-pad 3×3 网格与闭矩形按压规则；含对前两轮的 6 条勘误（正主：[`docs/notes/touch-joystick-dpad-12651.md`](../../../../docs/notes/touch-joystick-dpad-12651.md)；通俗版 [`docs/touch-joystick-dpad-wiki.md`](../../../../docs/touch-joystick-dpad-wiki.md)；触屏视角前端、Mapper 槽 9/10 的名字与摇杆输出式的更正见下一行）
 - [`touch-live-verify-12651`](cases/touch-live-verify-12651/report.md) — Win32 触摸注入（合成指针设备或 `InitializeTouchInjection` + `InjectTouchInput` → `WM_POINTER*` → `0x140098990` → `Multitouch`）、`InputHandler::tick` 的输入模式规则、现行布局的转视角分支 `0x140709A32`（`x = 4·dx/W`、`y = −f·2·dy/H`）与逐级实机对质（位移比 `2^1.2`、灵敏度比 `2.1121580`、窄窗比 `2.2973967`、反转 Y、`hotbar_only_touch` 俯仰/偏航 `0.7000`、每拍 `Σg`）、静态摇杆中心/死区/`+0.3` 抬升/`R−25 = W/8`/疾跑环/双指；经典 D-pad 双指未实测（正主：[`docs/notes/touch-live-verify-12651.md`](../../../../docs/notes/touch-live-verify-12651.md)；通俗版 [`docs/touch-live-verify-wiki.md`](../../../../docs/touch-live-verify-wiki.md)）
+- [`touch-fps-limit-12651`](cases/touch-fps-limit-12651/report.md) — 帧率限制、Timer 与触屏视角 Σg：滑条档位表 `[30..60,0]` 与表外值取最近档（`0x140921F90`）、图形模式 2 下限帧器读 `gfx_max_framerate_advanced`（滑条写的键不生效）、`MinecraftGame::update` 尾部限帧器与 `Timer::advanceTime` 的整数毫秒时钟/1/60 s 帧步长对齐（`0.02` 粒度来源）、VSync/帧步调观察者、11 会话实测（限帧精度、单拍 Σg、连续拖动在非整数帧/拍时少转及其「累加窗口一长一短」成因）、`LocalPlayer::turn` 的望远镜阻尼门控（正主：[`docs/notes/touch-fps-limit-12651.md`](../../../../docs/notes/touch-fps-limit-12651.md)；通俗版 [`docs/touch-fps-limit-wiki.md`](../../../../docs/touch-fps-limit-wiki.md)）
 - [`lava-dim-fire-depth`](cases/lava-dim-fire-depth/report.md) — 岩浆扩散维度 `drop-off`、深度与抗火无关性（正主：[`docs/fluid-movement.md`](../../../../docs/fluid-movement.md)）
 - [`liquid-falling-push`](cases/liquid-falling-push/report.md) — 下落水竖直流推邻接实心面条件（正主：[`docs/fluid-movement.md`](../../../../docs/fluid-movement.md)）
 - [`slime-bounce-coverage`](cases/slime-bounce-coverage/report.md) — 黏液块反弹与上层覆盖落差判据（正主：[`docs/notes/bounce-12651.md`](../../../../docs/notes/bounce-12651.md)）

@@ -1,0 +1,2034 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/stick-joystick-12651/probes/verify_stick_joystick.py
+# cwd: <repo>
+# started: 2026-11-29T07:38:25Z
+# exit: 1
+# --- stdout ---
+[run] 4 sessions: static, dynamic, gamepad, invert.  The game is launched only after 8 s without keyboard/mouse input; any input or focus loss stops the current session at once and the run waits for an idle machine.  Create out\stick-joystick-STOP to stop before the next session.
+[session static] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(168.96, -60.00, 241.36) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\stick-joystick-12651\probes\verify_stick_joystick.py" --stage=live --label=static
+live static: ok (area_rects_seen, centre, focus_cfg, foreground_is_game, injections_refused, live_ok, lost, mode_after_wake, module_base_rel, recenters, runtime, shape, sprint, touch_api, touch_failures, touch_frames, window)
+saving and leaving world (pid=39000)
+stopping target game pid=39000 after save
+[session static] exit 0
+[gate] waiting for an idle machine (last input 5.1 s ago)
+[session dynamic] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(173.53, -60.00, 245.51) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\stick-joystick-12651\probes\verify_stick_joystick.py" --stage=live --label=dynamic
+live dynamic: ok (area_rects_seen, dynamic, focus_cfg, foreground_is_game, injections_refused, live_ok, lost, mode_after_wake, module_base_rel, recenters, runtime, touch_api, touch_failures, touch_frames, window)
+saving and leaving world (pid=37176)
+stopping target game pid=37176 after save
+[session dynamic] exit 0
+[gate] waiting for an idle machine (last input 5.2 s ago)
+[session gamepad] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(173.28, -60.00, 245.29) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\stick-joystick-12651\probes\verify_stick_joystick.py" --stage=live --label=gamepad
+live gamepad: ok (area_rects_seen, focus_cfg, foreground_is_game, injections_refused, live_ok, lost, mode_after_wake, module_base_rel, recenters, runtime, touch_api, touch_failures, touch_frames, window)
+saving and leaving world (pid=20612)
+stopping target game pid=20612 after save
+[session gamepad] exit 0
+[session invert] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(173.28, -60.00, 245.29) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\stick-joystick-12651\probes\verify_stick_joystick.py" --stage=live --label=invert
+[session invert] exit 1
+[session invert] failed (exit 1); retrying
+[session invert] dev.py run --exec ...
+installed mod -> AppData\Local\LeviLauncher\Instances\1.26.51.01\mods\probe
+starting AppData\Local\LeviLauncher\Instances\1.26.51.01\Minecraft.Windows.exe
+game focused
+pipe ready; waiting for menu
+worlds: 超平坦测试, 我的世界
+signin: {'event': 'signin', 'known': True, 'signed_in': True, 'req_id': 5}
+entering '超平坦测试'
+in world: feet=(173.28, -60.00, 245.29) health=20.0
+player settled (on ground, still)
+exec: "AppData\Local\Programs\Python\Python311\python.exe" "skills\bedrock-re\findings\1.26.51.01\cases\stick-joystick-12651\probes\verify_stick_joystick.py" --stage=live --label=invert
+live invert: ok (area_rects_seen, focus_cfg, foreground_is_game, injections_refused, live_ok, lost, mode_after_wake, module_base_rel, recenters, runtime, touch_api, touch_failures, touch_frames, window)
+saving and leaving world (pid=4080)
+stopping target game pid=4080 after save
+[session invert] exit 0
+options.txt restored byte-for-byte: True
+{
+ "old_session": {
+  "available": true,
+  "samples": 21,
+  "radius": 249.1666793821466,
+  "worst": 5.960464477539063e-08
+ },
+ "static": {
+  "mode_after_wake": 2,
+  "derived_entries": [
+   {
+    "key": 1,
+    "value": 0.5616388916969299,
+    "bits": "0x3f0fc791"
+   },
+   {
+    "key": 2,
+    "value": 0.5616388916969299,
+    "bits": "0x3f0fc791"
+   },
+   {
+    "key": 3,
+    "value": 0.628000020980835,
+    "bits": "0x3f20c49c"
+   }
+  ],
+  "raw_entries": [
+   {
+    "key": 1,
+    "value": 0.5,
+    "bits": "0x3f000000"
+   },
+   {
+    "key": 2,
+    "value": 0.5,
+    "bits": "0x3f000000"
+   },
+   {
+    "key": 3,
+    "value": 0.5,
+    "bits": "0x3f000000"
+   }
+  ],
+  "layout_options": {
+   "frame_a_0x0fe": 1.0,
+   "frame_b_0x101": 0.0,
+   "stick_x_0x286": 0.15000000596046448,
+   "stick_y_0x287": 0.550000011920929,
+   "stick_size_0x288": 1.0
+  },
+  "gamepad": [
+   {
+    "mapper": "0x1bfdb666b50",
+    "vtable": "0x14e758ea0",
+    "mLastTime": 18.4477617,
+    "last_turn_button_time": [],
+    "stick_turn_data": [],
+    "per_id_size": 1,
+    "per_id": [
+     {
+      "controller": 0,
+      "stick_to_direction": [
+       {
+        "stick": 0,
+        "direction": 0,
+        "x_axis": -1,
+        "y_axis": 1,
+        "raise_turn_events": 0
+       },
+       {
+        "stick": 1,
+        "direction": 1,
+        "x_axis": 1,
+        "y_axis": 1,
+        "raise_turn_events": 1
+       }
+      ],
+      "previous_stick_events": [],
+      "mapping_changed": 0
+     }
+    ]
+   }
+  ],
+  "mapper_vtables": [
+   "0x14e758f90",
+   "0x14e759000",
+   "0x14e8c8f30",
+   "0x14e758ea0",
+   "0x14e76cfa0",
+   "0x14e758ce0",
+   "0x14e8c8c10"
+  ],
+  "gui": {
+   "width": 2560.0,
+   "height": 1495.0,
+   "client": [
+    2560,
+    1494
+   ]
+  },
+  "area_rect": [
+   0.0,
+   2560.0,
+   0.0,
+   1494.0
+  ],
+  "area_rects_seen": [
+   [
+    1648.65,
+    2396.1499,
+    897.0,
+    1644.5
+   ]
+  ],
+  "control_functions": {
+   "area": "0x14436c860",
+   "condition": "0x144369eb0",
+   "is_left_handed": "0x14436aa20",
+   "flag_0x128": "0x14436aaf0",
+   "alt_stick_enabled": "0x14436af50",
+   "static_joystick": "0x14436ac10",
+   "default_move_stick_area": "0x14436fd00",
+   "default_alt_stick_area": "0x1443701b0",
+   "inactive_areas": "0x14436ca80",
+   "show_action_button": "0x14436b1a0",
+   "sprint_on_movement": "0x14436b6f0",
+   "is_input_sprinting": "0x14436b8f0",
+   "client_active_pointer": "0x144365a00",
+   "flag_0x4e8": "0x144369f40",
+   "inactive_area_0x528": "0x1442e0970"
+  },
+  "k_key3": 1403.4873046875,
+  "stick_bindings": [
+   {
+    "stick": 0,
+    "direction": 0,
+    "x_axis": -1,
+    "y_axis": 1,
+    "raise_turn_events": 0
+   },
+   {
+    "stick": 1,
+    "direction": 1,
+    "x_axis": 1,
+    "y_axis": 1,
+    "raise_turn_events": 1
+   }
+  ],
+  "fit": {
+   "radius": 249.1667,
+   "worst": 5.960464477539063e-08,
+   "samples": 32
+  },
+  "areas_seen": [
+   [
+    1648.65,
+    2396.1499,
+    897.0,
+    1644.5
+   ]
+  ],
+  "default_move_stick_area_model": [
+   10.250015258789062,
+   757.7500152587891,
+   448.5000178217888,
+   1196.0000178217888
+  ],
+  "default_move_stick_area": null,
+  "shape_worst_by_angle": {
+   "90.0": 1.1920928955078125e-07,
+   "270.0": 1.1920928955078125e-07,
+   "0.0": 1.7881393432617188e-07,
+   "180.0": 1.7881393432617188e-07,
+   "30.0": 5.960464477539063e-08,
+   "45.0": 1.1920928955078125e-07,
+   "60.0": 5.960464477539063e-08,
+   "135.0": 1.1920928955078125e-07
+  },
+  "centre": [
+   384.0,
+   822.25
+  ],
+  "scan": [
+   [
+    199.75,
+    false
+   ],
+   [
+    229.75,
+    false
+   ],
+   [
+    244.75,
+    false
+   ],
+   [
+    251.75,
+    false
+   ],
+   [
+    255.75,
+    false
+   ],
+   [
+    257.75,
+    false
+   ],
+   [
+    259.75,
+    false
+   ],
+   [
+    260.75,
+    false
+   ],
+   [
+    261.75,
+    true
+   ],
+   [
+    262.75,
+    true
+   ],
+   [
+    263.75,
+    true
+   ],
+   [
+    265.75,
+    true
+   ],
+   [
+    269.75,
+    true
+   ],
+   [
+    284.75,
+    true
+   ]
+  ],
+  "sprint_latency": {
+   "first_true": {
+    "t": 0.0341,
+    "latency": 0.0328,
+    "tick": 1324,
+    "input": {
+     "w": false,
+     "a": false,
+     "s": true,
+     "d": false,
+     "move_x": -0.0,
+     "move_y": -1.0,
+     "sprint": true,
+     "jump": false,
+     "sneak": false
+    }
+   },
+   "tick_before": 1323,
+   "zone_ticks": [
+    1318,
+    1318,
+    1318,
+    1318
+   ]
+  },
+  "steps": [
+   [
+    0.02,
+    true,
+    0.0308
+   ],
+   [
+    0.04,
+    true,
+    0.0482
+   ],
+   [
+    0.06,
+    true,
+    0.0611
+   ],
+   [
+    0.08,
+    true,
+    0.0919
+   ],
+   [
+    0.1,
+    true,
+    0.1109
+   ],
+   [
+    0.15,
+    true,
+    0.1563
+   ],
+   [
+    0.2,
+    true,
+    0.2046
+   ],
+   [
+    0.3,
+    true,
+    0.312
+   ],
+   [
+    0.5,
+    true,
+    0.5005
+   ]
+  ],
+  "exit": [
+   {
+    "move_state": 4,
+    "sprint": true,
+    "move": [
+     -0.0,
+     -1.0
+    ]
+   },
+   {
+    "move_state": 4,
+    "sprint": false,
+    "move": [
+     -0.0,
+     -0.9081412553787231
+    ]
+   },
+   {
+    "move_state": 4,
+    "sprint": false,
+    "move": [
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "latch_held_after": [
+   [
+    true,
+    true
+   ],
+   [
+    true,
+    true
+   ],
+   [
+    true,
+    true
+   ],
+   [
+    true,
+    true
+   ],
+   [
+    true,
+    true
+   ],
+   [
+    true,
+    true
+   ]
+  ]
+ },
+ "dynamic": {
+  "mode_after_wake": 2,
+  "derived_entries": [
+   {
+    "key": 1,
+    "value": 0.5616388916969299,
+    "bits": "0x3f0fc791"
+   },
+   {
+    "key": 2,
+    "value": 0.5616388916969299,
+    "bits": "0x3f0fc791"
+   },
+   {
+    "key": 3,
+    "value": 0.628000020980835,
+    "bits": "0x3f20c49c"
+   }
+  ],
+  "raw_entries": [
+   {
+    "key": 1,
+    "value": 0.5,
+    "bits": "0x3f000000"
+   },
+   {
+    "key": 2,
+    "value": 0.5,
+    "bits": "0x3f000000"
+   },
+   {
+    "key": 3,
+    "value": 0.5,
+    "bits": "0x3f000000"
+   }
+  ],
+  "layout_options": {
+   "frame_a_0x0fe": 1.0,
+   "frame_b_0x101": 0.0,
+   "stick_x_0x286": 0.15000000596046448,
+   "stick_y_0x287": 0.550000011920929,
+   "stick_size_0x288": 1.0
+  },
+  "gamepad": [
+   {
+    "mapper": "0x1eaa019dab0",
+    "vtable": "0x14e758ea0",
+    "mLastTime": 20.1922847,
+    "last_turn_button_time": [],
+    "stick_turn_data": [],
+    "per_id_size": 1,
+    "per_id": [
+     {
+      "controller": 0,
+      "stick_to_direction": [
+       {
+        "stick": 0,
+        "direction": 0,
+        "x_axis": -1,
+        "y_axis": 1,
+        "raise_turn_events": 0
+       },
+       {
+        "stick": 1,
+        "direction": 1,
+        "x_axis": 1,
+        "y_axis": 1,
+        "raise_turn_events": 1
+       }
+      ],
+      "previous_stick_events": [],
+      "mapping_changed": 0
+     }
+    ]
+   }
+  ],
+  "mapper_vtables": [
+   "0x14e758f90",
+   "0x14e759000",
+   "0x14e8c8f30",
+   "0x14e758ea0",
+   "0x14e76cfa0",
+   "0x14e758ce0",
+   "0x14e8c8c10"
+  ],
+  "gui": {
+   "width": 2560.0,
+   "height": 1495.0,
+   "client": [
+    2560,
+    1494
+   ]
+  },
+  "area_rect": [
+   0.0,
+   2560.0,
+   0.0,
+   1494.0
+  ],
+  "area_rects_seen": [
+   [
+    10.25,
+    757.75,
+    448.5,
+    1196.0
+   ],
+   [
+    1648.65,
+    2396.1499,
+    897.0,
+    1644.5
+   ],
+   [
+    2008.845,
+    2215.155,
+    644.345,
+    850.655
+   ],
+   [
+    2264.845,
+    2471.155,
+    494.845,
+    701.155
+   ],
+   [
+    2264.845,
+    2471.155,
+    793.8451,
+    1000.155
+   ]
+  ],
+  "control_functions": {
+   "area": "0x14436c860",
+   "condition": "0x144369eb0",
+   "is_left_handed": "0x14436aa20",
+   "flag_0x128": "0x14436aaf0",
+   "alt_stick_enabled": "0x14436af50",
+   "static_joystick": "0x14436ac10",
+   "default_move_stick_area": "0x14436fd00",
+   "default_alt_stick_area": "0x1443701b0",
+   "inactive_areas": "0x14436ca80",
+   "show_action_button": "0x14436b1a0",
+   "sprint_on_movement": "0x14436b6f0",
+   "is_input_sprinting": "0x14436b8f0",
+   "client_active_pointer": "0x144365a00",
+   "flag_0x4e8": "0x144369f40",
+   "inactive_area_0x528": "0x1442e0970"
+  },
+  "k_key3": 1403.4873046875,
+  "stick_bindings": [
+   {
+    "stick": 0,
+    "direction": 0,
+    "x_axis": -1,
+    "y_axis": 1,
+    "raise_turn_events": 0
+   },
+   {
+    "stick": 1,
+    "direction": 1,
+    "x_axis": 1,
+    "y_axis": 1,
+    "raise_turn_events": 1
+   }
+  ],
+  "fit": {
+   "radius": 249.1667,
+   "worst": 0.0,
+   "samples": 10
+  },
+  "areas_seen": [
+   [
+    10.25,
+    757.75,
+    448.5,
+    1196.0
+   ],
+   [
+    1648.65,
+    2396.1499,
+    897.0,
+    1644.5
+   ],
+   [
+    2008.845,
+    2215.155,
+    644.345,
+    850.655
+   ],
+   [
+    2264.845,
+    2471.155,
+    494.845,
+    701.155
+   ],
+   [
+    2264.845,
+    2471.155,
+    793.8451,
+    1000.155
+   ]
+  ],
+  "default_move_stick_area_model": [
+   10.250015258789062,
+   757.7500152587891,
+   448.5000178217888,
+   1196.0000178217888
+  ],
+  "default_move_stick_area": [
+   10.25,
+   757.75,
+   448.5,
+   1196.0
+  ],
+  "joystick_adoption_rect": [
+   0.0,
+   1280.0,
+   0.0,
+   1494.0
+  ],
+  "dynamic_origins": [
+   [
+    [
+     120.0,
+     700.0
+    ],
+    [
+     120.0,
+     700.0
+    ]
+   ],
+   [
+    [
+     120.0,
+     700.0
+    ],
+    [
+     120.0,
+     700.0
+    ]
+   ],
+   [
+    [
+     120.0,
+     700.0
+    ],
+    [
+     120.0,
+     700.0
+    ]
+   ],
+   [
+    [
+     300.0,
+     1050.0
+    ],
+    [
+     300.0,
+     1050.0
+    ]
+   ],
+   [
+    [
+     300.0,
+     1050.0
+    ],
+    [
+     300.0,
+     1050.0
+    ]
+   ],
+   [
+    [
+     300.0,
+     1050.0
+    ],
+    [
+     300.0,
+     1050.0
+    ]
+   ],
+   [
+    [
+     80.0,
+     1150.0
+    ],
+    [
+     80.0,
+     1150.0
+    ]
+   ],
+   [
+    [
+     80.0,
+     1150.0
+    ],
+    [
+     80.0,
+     1150.0
+    ]
+   ],
+   [
+    [
+     80.0,
+     1150.0
+    ],
+    [
+     80.0,
+     1150.0
+    ]
+   ]
+  ],
+  "follow": [
+   {
+    "to": [
+     200,
+     700
+    ],
+    "origin": [
+     200.0,
+     1000.0
+    ],
+    "move_state": 4,
+    "move": [
+     -0.0,
+     1.0
+    ]
+   },
+   {
+    "to": [
+     200,
+     640
+    ],
+    "origin": [
+     200.0,
+     1000.0
+    ],
+    "move_state": 4,
+    "move": [
+     -0.0,
+     1.0
+    ]
+   }
+  ],
+  "outside_point": null,
+  "look_half": {
+   "point": [
+    1920.0,
+    800.0
+   ],
+   "move_state": 0,
+   "move_pointer": -1,
+   "turn_pointer": 0,
+   "turn_state": 1
+  },
+  "dead_zone": [
+   {
+    "move_state": 1,
+    "move": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "move_state": 4,
+    "move": [
+     -0.0,
+     0.3124907314777374
+    ]
+   }
+  ]
+ },
+ "gamepad": {
+  "mode_after_wake": 2,
+  "derived_entries": [
+   {
+    "key": 1,
+    "value": 0.5616388916969299,
+    "bits": "0x3f0fc791"
+   },
+   {
+    "key": 2,
+    "value": 0.5616388916969299,
+    "bits": "0x3f0fc791"
+   },
+   {
+    "key": 3,
+    "value": 0.7489980459213257,
+    "bits": "0x3f3fbe56"
+   }
+  ],
+  "raw_entries": [
+   {
+    "key": 1,
+    "value": 0.5,
+    "bits": "0x3f000000"
+   },
+   {
+    "key": 2,
+    "value": 0.5,
+    "bits": "0x3f000000"
+   },
+   {
+    "key": 3,
+    "value": 0.800000011920929,
+    "bits": "0x3f4ccccd"
+   }
+  ],
+  "layout_options": {
+   "frame_a_0x0fe": 1.0,
+   "frame_b_0x101": 0.0,
+   "stick_x_0x286": 0.15000000596046448,
+   "stick_y_0x287": 0.550000011920929,
+   "stick_size_0x288": 1.0
+  },
+  "gamepad": [
+   {
+    "mapper": "0x26aa47e5a80",
+    "vtable": "0x14e758ea0",
+    "mLastTime": 19.091963,
+    "last_turn_button_time": [],
+    "stick_turn_data": [],
+    "per_id_size": 1,
+    "per_id": [
+     {
+      "controller": 0,
+      "stick_to_direction": [
+       {
+        "stick": 0,
+        "direction": 0,
+        "x_axis": -1,
+        "y_axis": 1,
+        "raise_turn_events": 0
+       },
+       {
+        "stick": 1,
+        "direction": 1,
+        "x_axis": 1,
+        "y_axis": 1,
+        "raise_turn_events": 1
+       }
+      ],
+      "previous_stick_events": [],
+      "mapping_changed": 0
+     }
+    ]
+   }
+  ],
+  "mapper_vtables": [
+   "0x14e758f90",
+   "0x14e759000",
+   "0x14e8c8f30",
+   "0x14e758ea0",
+   "0x14e76cfa0",
+   "0x14e758ce0",
+   "0x14e8c8c10"
+  ],
+  "gui": {
+   "width": 2560.0,
+   "height": 1495.0,
+   "client": [
+    2560,
+    1494
+   ]
+  },
+  "area_rect": [
+   0.0,
+   2560.0,
+   0.0,
+   1494.0
+  ],
+  "area_rects_seen": [
+   [
+    10.25,
+    757.75,
+    448.5,
+    1196.0
+   ],
+   [
+    1648.65,
+    2396.1499,
+    897.0,
+    1644.5
+   ],
+   [
+    2008.845,
+    2215.155,
+    644.345,
+    850.655
+   ],
+   [
+    2264.845,
+    2471.155,
+    494.845,
+    701.155
+   ],
+   [
+    2264.845,
+    2471.155,
+    793.8451,
+    1000.155
+   ]
+  ],
+  "control_functions": {
+   "area": "0x14436c860",
+   "condition": "0x144369eb0",
+   "is_left_handed": "0x14436aa20",
+   "flag_0x128": "0x14436aaf0",
+   "alt_stick_enabled": "0x14436af50",
+   "static_joystick": "0x14436ac10",
+   "default_move_stick_area": "0x14436fd00",
+   "default_alt_stick_area": "0x1443701b0",
+   "inactive_areas": "0x14436ca80",
+   "show_action_button": "0x14436b1a0",
+   "sprint_on_movement": "0x14436b6f0",
+   "is_input_sprinting": "0x14436b8f0",
+   "client_active_pointer": "0x144365a00",
+   "flag_0x4e8": "0x144369f40",
+   "inactive_area_0x528": "0x1442e0970"
+  },
+  "stick_bindings": [
+   {
+    "stick": 0,
+    "direction": 0,
+    "x_axis": -1,
+    "y_axis": 1,
+    "raise_turn_events": 0
+   },
+   {
+    "stick": 1,
+    "direction": 1,
+    "x_axis": 1,
+    "y_axis": 1,
+    "raise_turn_events": 1
+   }
+  ],
+  "fit": {
+   "radius": null,
+   "worst": null,
+   "samples": 0
+  },
+  "areas_seen": [
+   [
+    10.25,
+    757.75,
+    448.5,
+    1196.0
+   ],
+   [
+    1648.65,
+    2396.1499,
+    897.0,
+    1644.5
+   ],
+   [
+    2008.845,
+    2215.155,
+    644.345,
+    850.655
+   ],
+   [
+    2264.845,
+    2471.155,
+    494.845,
+    701.155
+   ],
+   [
+    2264.845,
+    2471.155,
+    793.8451,
+    1000.155
+   ]
+  ],
+  "default_move_stick_area_model": [
+   10.250015258789062,
+   757.7500152587891,
+   448.5000178217888,
+   1196.0000178217888
+  ],
+  "default_move_stick_area": [
+   10.25,
+   757.75,
+   448.5,
+   1196.0
+  ]
+ },
+ "invert": {
+  "default": [
+   {
+    "stick": 0,
+    "direction": 0,
+    "x_axis": -1,
+    "y_axis": 1,
+    "raise_turn_events": 0
+   },
+   {
+    "stick": 1,
+    "direction": 1,
+    "x_axis": 1,
+    "y_axis": 1,
+    "raise_turn_events": 1
+   }
+  ],
+  "inverted": [
+   {
+    "stick": 0,
+    "direction": 0,
+    "x_axis": -1,
+    "y_axis": 1,
+    "raise_turn_events": 0
+   },
+   {
+    "stick": 1,
+    "direction": 1,
+    "x_axis": 1,
+    "y_axis": 1,
+    "raise_turn_events": 1
+   }
+  ]
+ },
+ "gamepad_sensitivity": {
+  "static": {
+   "raw_key3": {
+    "key": 3,
+    "value": 0.5,
+    "bits": "0x3f000000"
+   },
+   "derived_key3": {
+    "key": 3,
+    "value": 0.628000020980835,
+    "bits": "0x3f20c49c"
+   },
+   "derived_key1": {
+    "key": 1,
+    "value": 0.5616388916969299,
+    "bits": "0x3f0fc791"
+   }
+  },
+  "invert": {
+   "raw_key3": {
+    "key": 3,
+    "value": 0.5,
+    "bits": "0x3f000000"
+   },
+   "derived_key3": {
+    "key": 3,
+    "value": 0.628000020980835,
+    "bits": "0x3f20c49c"
+   },
+   "derived_key1": {
+    "key": 1,
+    "value": 0.5616388916969299,
+    "bits": "0x3f0fc791"
+   }
+  },
+  "gamepad": {
+   "raw_key3": {
+    "key": 3,
+    "value": 0.800000011920929,
+    "bits": "0x3f4ccccd"
+   },
+   "derived_key3": {
+    "key": 3,
+    "value": 0.7489980459213257,
+    "bits": "0x3f3fbe56"
+   },
+   "derived_key1": {
+    "key": 1,
+    "value": 0.5616388916969299,
+    "bits": "0x3f0fc791"
+   }
+  }
+ },
+ "checks": [
+  [
+   "the earlier joy session is reproduced by the closed form (one radius, float32)",
+   true,
+   {
+    "available": true,
+    "samples": 21,
+    "radius": 249.1666793821466,
+    "worst": 5.960464477539063e-08
+   }
+  ],
+  [
+   "static: InputMode is Touch after the wake touch",
+   true,
+   2
+  ],
+  [
+   "static: with the stored gamepad slider at 0.5 the key-3 entry of OptionID 0x18D is 0x3F20C49C, k = 1403.4873 (the hotbar_only_touch session measured 1403.4878)",
+   true,
+   {
+    "key3": {
+     "key": 3,
+     "value": 0.628000020980835,
+     "bits": "0x3f20c49c"
+    },
+    "raw_key3": {
+     "key": 3,
+     "value": 0.5,
+     "bits": "0x3f000000"
+    }
+   }
+  ],
+  [
+   "static: stick 0 -> Move (x -1, y +1), stick 1 -> Turn with raised turn events (x +1, y +1)",
+   true,
+   [
+    {
+     "stick": 0,
+     "direction": 0,
+     "x_axis": -1,
+     "y_axis": 1,
+     "raise_turn_events": 0
+    },
+    {
+     "stick": 1,
+     "direction": 1,
+     "x_axis": 1,
+     "y_axis": 1,
+     "raise_turn_events": 1
+    }
+   ]
+  ],
+  [
+   "static: every joystick sample follows the closed form (worst residual)",
+   true,
+   {
+    "radius": 249.1667,
+    "worst": 5.960464477539063e-08,
+    "samples": 32
+   }
+  ],
+  [
+   "static: the default move stick area is the lambda's formula on GuiData",
+   false,
+   {
+    "model": [
+     10.250015258789062,
+     757.7500152587891,
+     448.5000178217888,
+     1196.0000178217888
+    ],
+    "gui": {
+     "width": 2560.0,
+     "height": 1495.0,
+     "client": [
+      2560,
+      1494
+     ]
+    },
+    "layout": {
+     "frame_a_0x0fe": 1.0,
+     "frame_b_0x101": 0.0,
+     "stick_x_0x286": 0.15000000596046448,
+     "stick_y_0x287": 0.550000011920929,
+     "stick_size_0x288": 1.0
+    }
+   }
+  ],
+  [
+   "static: axial and diagonal samples all reproduced",
+   true,
+   {
+    "90.0": 1.1920928955078125e-07,
+    "270.0": 1.1920928955078125e-07,
+    "0.0": 1.7881393432617188e-07,
+    "180.0": 1.7881393432617188e-07,
+    "30.0": 5.960464477539063e-08,
+    "45.0": 1.1920928955078125e-07,
+    "60.0": 5.960464477539063e-08,
+    "135.0": 1.1920928955078125e-07
+   }
+  ],
+  [
+   "static: the sprint flag flips once along the scan",
+   true,
+   [
+    [
+     199.75,
+     false
+    ],
+    [
+     229.75,
+     false
+    ],
+    [
+     244.75,
+     false
+    ],
+    [
+     251.75,
+     false
+    ],
+    [
+     255.75,
+     false
+    ],
+    [
+     257.75,
+     false
+    ],
+    [
+     259.75,
+     false
+    ],
+    [
+     260.75,
+     false
+    ],
+    [
+     261.75,
+     true
+    ],
+    [
+     262.75,
+     true
+    ],
+    [
+     263.75,
+     true
+    ],
+    [
+     265.75,
+     true
+    ],
+    [
+     269.75,
+     true
+    ],
+    [
+     284.75,
+     true
+    ]
+   ]
+  ],
+  [
+   "static: the flip lies at 1.05 R (sprint while dist > 1.05 R)",
+   true,
+   {
+    "last_off": 260.75,
+    "first_on": 261.75,
+    "1.05R": 261.625035
+   }
+  ],
+  [
+   "static: sprint is on within 0.12 s of the finger entering the zone",
+   true,
+   {
+    "first_true": {
+     "t": 0.0341,
+     "latency": 0.0328,
+     "tick": 1324,
+     "input": {
+      "w": false,
+      "a": false,
+      "s": true,
+      "d": false,
+      "move_x": -0.0,
+      "move_y": -1.0,
+      "sprint": true,
+      "jump": false,
+      "sneak": false
+     }
+    },
+    "tick_before": 1323,
+    "zone_ticks": [
+     1318,
+     1318,
+     1318,
+     1318
+    ]
+   }
+  ],
+  [
+   "static: every hold of >= 0.08 s in the zone reports sprint",
+   true,
+   [
+    [
+     0.02,
+     true,
+     0.0308
+    ],
+    [
+     0.04,
+     true,
+     0.0482
+    ],
+    [
+     0.06,
+     true,
+     0.0611
+    ],
+    [
+     0.08,
+     true,
+     0.0919
+    ],
+    [
+     0.1,
+     true,
+     0.1109
+    ],
+    [
+     0.15,
+     true,
+     0.1563
+    ],
+    [
+     0.2,
+     true,
+     0.2046
+    ],
+    [
+     0.3,
+     true,
+     0.312
+    ],
+    [
+     0.5,
+     true,
+     0.5005
+    ]
+   ]
+  ],
+  [
+   "static: back inside the ring the sprint button is released (still moving)",
+   true,
+   [
+    {
+     "move_state": 4,
+     "sprint": true,
+     "move": [
+      -0.0,
+      -1.0
+     ]
+    },
+    {
+     "move_state": 4,
+     "sprint": false,
+     "move": [
+      -0.0,
+      -0.9081412553787231
+     ]
+    },
+    {
+     "move_state": 4,
+     "sprint": false,
+     "move": [
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  ],
+  [
+   "static: a lift inside the ring leaves the sprint flag latched and a lift outside the ring leaves it clear (no release on lift while sprint-on-movement is on)",
+   true,
+   [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ]
+  ],
+  [
+   "static: leaving the ring before the lift clears the flag",
+   true,
+   {
+    "w": false,
+    "a": false,
+    "s": false,
+    "d": false,
+    "move_x": 0.0,
+    "move_y": 0.0,
+    "sprint": false,
+    "jump": false,
+    "sneak": false
+   }
+  ],
+  [
+   "dynamic: InputMode is Touch after the wake touch",
+   true,
+   2
+  ],
+  [
+   "dynamic: with the stored gamepad slider at 0.5 the key-3 entry of OptionID 0x18D is 0x3F20C49C, k = 1403.4873 (the hotbar_only_touch session measured 1403.4878)",
+   true,
+   {
+    "key3": {
+     "key": 3,
+     "value": 0.628000020980835,
+     "bits": "0x3f20c49c"
+    },
+    "raw_key3": {
+     "key": 3,
+     "value": 0.5,
+     "bits": "0x3f000000"
+    }
+   }
+  ],
+  [
+   "dynamic: stick 0 -> Move (x -1, y +1), stick 1 -> Turn with raised turn events (x +1, y +1)",
+   true,
+   [
+    {
+     "stick": 0,
+     "direction": 0,
+     "x_axis": -1,
+     "y_axis": 1,
+     "raise_turn_events": 0
+    },
+    {
+     "stick": 1,
+     "direction": 1,
+     "x_axis": 1,
+     "y_axis": 1,
+     "raise_turn_events": 1
+    }
+   ]
+  ],
+  [
+   "dynamic: every joystick sample follows the closed form (worst residual)",
+   true,
+   {
+    "radius": 249.1667,
+    "worst": 0.0,
+    "samples": 10
+   }
+  ],
+  [
+   "dynamic: the default move stick area is the lambda's formula on GuiData",
+   true,
+   {
+    "model": [
+     10.250015258789062,
+     757.7500152587891,
+     448.5000178217888,
+     1196.0000178217888
+    ],
+    "gui": {
+     "width": 2560.0,
+     "height": 1495.0,
+     "client": [
+      2560,
+      1494
+     ]
+    },
+    "layout": {
+     "frame_a_0x0fe": 1.0,
+     "frame_b_0x101": 0.0,
+     "stick_x_0x286": 0.15000000596046448,
+     "stick_y_0x287": 0.550000011920929,
+     "stick_size_0x288": 1.0
+    }
+   }
+  ],
+  [
+   "dynamic: R is one third of the default move stick area's width",
+   true,
+   {
+    "area": [
+     10.25,
+     757.75,
+     448.5,
+     1196.0
+    ],
+    "R": 249.1667
+   }
+  ],
+  [
+   "dynamic: the dynamic origin is the landing point of every drag",
+   true,
+   [
+    [
+     [
+      120.0,
+      700.0
+     ],
+     [
+      120.0,
+      700.0
+     ]
+    ],
+    [
+     [
+      120.0,
+      700.0
+     ],
+     [
+      120.0,
+      700.0
+     ]
+    ],
+    [
+     [
+      120.0,
+      700.0
+     ],
+     [
+      120.0,
+      700.0
+     ]
+    ],
+    [
+     [
+      300.0,
+      1050.0
+     ],
+     [
+      300.0,
+      1050.0
+     ]
+    ],
+    [
+     [
+      300.0,
+      1050.0
+     ],
+     [
+      300.0,
+      1050.0
+     ]
+    ],
+    [
+     [
+      300.0,
+      1050.0
+     ],
+     [
+      300.0,
+      1050.0
+     ]
+    ],
+    [
+     [
+      80.0,
+      1150.0
+     ],
+     [
+      80.0,
+      1150.0
+     ]
+    ],
+    [
+     [
+      80.0,
+      1150.0
+     ],
+     [
+      80.0,
+      1150.0
+     ]
+    ],
+    [
+     [
+      80.0,
+      1150.0
+     ],
+     [
+      80.0,
+      1150.0
+     ]
+    ]
+   ]
+  ],
+  [
+   "dynamic: the origin does not follow a long drag",
+   true,
+   [
+    {
+     "to": [
+      200,
+      700
+     ],
+     "origin": [
+      200.0,
+      1000.0
+     ],
+     "move_state": 4,
+     "move": [
+      -0.0,
+      1.0
+     ]
+    },
+    {
+     "to": [
+      200,
+      640
+     ],
+     "origin": [
+      200.0,
+      1000.0
+     ],
+     "move_state": 4,
+     "move": [
+      -0.0,
+      1.0
+     ]
+    }
+   ]
+  ],
+  [
+   "dynamic: a landing point in the look half of mArea() is not a joystick touch",
+   true,
+   {
+    "point": [
+     1920.0,
+     800.0
+    ],
+    "move_state": 0,
+    "move_pointer": -1,
+    "turn_pointer": 0,
+    "turn_state": 1
+   }
+  ],
+  [
+   "dynamic: dead zone 25 px: 20 px gives nothing, 29 px gives [-0.0, 0.31249070167541504]",
+   true,
+   [
+    {
+     "move_state": 1,
+     "move": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "move_state": 4,
+     "move": [
+      -0.0,
+      0.3124907314777374
+     ]
+    }
+   ]
+  ],
+  [
+   "gamepad: InputMode is Touch after the wake touch",
+   true,
+   2
+  ],
+  [
+   "gamepad: stick 0 -> Move (x -1, y +1), stick 1 -> Turn with raised turn events (x +1, y +1)",
+   true,
+   [
+    {
+     "stick": 0,
+     "direction": 0,
+     "x_axis": -1,
+     "y_axis": 1,
+     "raise_turn_events": 0
+    },
+    {
+     "stick": 1,
+     "direction": 1,
+     "x_axis": 1,
+     "y_axis": 1,
+     "raise_turn_events": 1
+    }
+   ]
+  ],
+  [
+   "gamepad: the default move stick area is the lambda's formula on GuiData",
+   true,
+   {
+    "model": [
+     10.250015258789062,
+     757.7500152587891,
+     448.5000178217888,
+     1196.0000178217888
+    ],
+    "gui": {
+     "width": 2560.0,
+     "height": 1495.0,
+     "client": [
+      2560,
+      1494
+     ]
+    },
+    "layout": {
+     "frame_a_0x0fe": 1.0,
+     "frame_b_0x101": 0.0,
+     "stick_x_0x286": 0.15000000596046448,
+     "stick_y_0x287": 0.550000011920929,
+     "stick_size_0x288": 1.0
+    }
+   }
+  ],
+  [
+   "invert: InputMode is Touch after the wake touch",
+   true,
+   2
+  ],
+  [
+   "invert: with the stored gamepad slider at 0.5 the key-3 entry of OptionID 0x18D is 0x3F20C49C, k = 1403.4873 (the hotbar_only_touch session measured 1403.4878)",
+   true,
+   {
+    "key3": {
+     "key": 3,
+     "value": 0.628000020980835,
+     "bits": "0x3f20c49c"
+    },
+    "raw_key3": {
+     "key": 3,
+     "value": 0.5,
+     "bits": "0x3f000000"
+    }
+   }
+  ],
+  [
+   "invert: the default move stick area is the lambda's formula on GuiData",
+   true,
+   {
+    "model": [
+     10.250015258789062,
+     757.7500152587891,
+     448.5000178217888,
+     1196.0000178217888
+    ],
+    "gui": {
+     "width": 2560.0,
+     "height": 1495.0,
+     "client": [
+      2560,
+      1494
+     ]
+    },
+    "layout": {
+     "frame_a_0x0fe": 1.0,
+     "frame_b_0x101": 0.0,
+     "stick_x_0x286": 0.15000000596046448,
+     "stick_y_0x287": 0.550000011920929,
+     "stick_size_0x288": 1.0
+    }
+   }
+  ],
+  [
+   "the radius is the same in every session",
+   true,
+   {
+    "static": 249.1667,
+    "dynamic": 249.1667
+   }
+  ],
+  [
+   "ctrl_invertmouse_gamepad=1 leaves both stick bindings unchanged (the per-mode invert option is not consumed by the mapper's stick bindings)",
+   true,
+   {
+    "default": [
+     {
+      "stick": 0,
+      "direction": 0,
+      "x_axis": -1,
+      "y_axis": 1,
+      "raise_turn_events": 0
+     },
+     {
+      "stick": 1,
+      "direction": 1,
+      "x_axis": 1,
+      "y_axis": 1,
+      "raise_turn_events": 1
+     }
+    ],
+    "inverted": [
+     {
+      "stick": 0,
+      "direction": 0,
+      "x_axis": -1,
+      "y_axis": 1,
+      "raise_turn_events": 0
+     },
+     {
+      "stick": 1,
+      "direction": 1,
+      "x_axis": 1,
+      "y_axis": 1,
+      "raise_turn_events": 1
+     }
+    ]
+   }
+  ],
+  [
+   "with the stored gamepad slider at the raw default (0.5) the key-3 derived entry keeps its seed 0x3F20C49C while keys 1/2 hold curve(0.5)",
+   true,
+   {
+    "static": {
+     "raw_key3": {
+      "key": 3,
+      "value": 0.5,
+      "bits": "0x3f000000"
+     },
+     "derived_key3": {
+      "key": 3,
+      "value": 0.628000020980835,
+      "bits": "0x3f20c49c"
+     },
+     "derived_key1": {
+      "key": 1,
+      "value": 0.5616388916969299,
+      "bits": "0x3f0fc791"
+     }
+    },
+    "invert": {
+     "raw_key3": {
+      "key": 3,
+      "value": 0.5,
+      "bits": "0x3f000000"
+     },
+     "derived_key3": {
+      "key": 3,
+      "value": 0.628000020980835,
+      "bits": "0x3f20c49c"
+     },
+     "derived_key1": {
+      "key": 1,
+      "value": 0.5616388916969299,
+      "bits": "0x3f0fc791"
+     }
+    }
+   }
+  ],
+  [
+   "a stored gamepad slider other than the default is run through v = 0.81 * (1.1 * S)^0.6125 (0.8 -> 0.748998)",
+   true,
+   {
+    "gamepad": {
+     "raw_key3": {
+      "key": 3,
+      "value": 0.800000011920929,
+      "bits": "0x3f4ccccd"
+     },
+     "derived_key3": {
+      "key": 3,
+      "value": 0.7489980459213257,
+      "bits": "0x3f3fbe56"
+     },
+     "derived_key1": {
+      "key": 1,
+      "value": 0.5616388916969299,
+      "bits": "0x3f0fc791"
+     }
+    }
+   }
+  ]
+ ],
+ "ok": false
+}
+33/34 checks passed
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "driver\harness\connection.py", line 300, in _next_line
+    message = stream.lines.get(timeout=max(0.0, deadline - time.monotonic()))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "AppData\Local\Programs\Python\Python311\Lib\queue.py", line 179, in get
+    raise Empty
+_queue.Empty
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-live-verify-12651\probes\verify_touch_live.py", line 586, in call
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "driver\harness\commands\hooks.py", line 93, in hook_install
+    reply = self.request(message, ("hook_installed", "hook_dry_run"), timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "driver\harness\connection.py", line 479, in request
+    reply = self._next_line(remaining)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "driver\harness\connection.py", line 302, in _next_line
+    raise ModTimeout(f"等待 mod 响应超时（{wait:.1f}s）") from exc
+driver.harness.errors.ModTimeout: 等待 mod 响应超时（10.0s）
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\stick-joystick-12651\probes\verify_stick_joystick.py", line 1911, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\stick-joystick-12651\probes\verify_stick_joystick.py", line 1314, in main
+    row = stage_live(label, session_kinds(label))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\stick-joystick-12651\probes\verify_stick_joystick.py", line 1158, in stage_live
+    live.install(
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-live-verify-12651\probes\verify_touch_live.py", line 595, in install
+    reply = self.call(self.client.hook_install, **message)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\stick-joystick-12651\probes\verify_stick_joystick.py", line 567, in call
+    return super().call(function, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\touch-live-verify-12651\probes\verify_touch_live.py", line 589, in call
+    raise SessionHung(str(exc)) from exc
+verify_touch_live.SessionHung: 等待 mod 响应超时（10.0s）
+未能确认保存退出，游戏已保留：无法连接 \\.\pipe\mcbe-harness: [Errno 22] Invalid argument: '\\\\.\\pipe\\mcbe-harness'
+提示：确认游戏在运行且已进入存档；故障恢复可显式加 --force-stop
+

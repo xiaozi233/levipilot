@@ -6,7 +6,7 @@
   "source_binary": "Minecraft.Windows.exe 1.26.51.01 (build 1.26.51.1)",
   "image_base": "0x140000000",
   "offsets_ref": "docs/offsets/1.26.51.01.json",
-  "notes": "RE roles are separate from the mod runtime offsets profile. Addresses are static VAs; follow thunks before using one as a signature. unresolved means do not guess. 2026-10-28: E14 注册链与 ActionSprint/water 顺序已静态闭合；PlayerActionComponent 写者仍未定位。 2026-10-31: 客户端 BadPacket(90) 唯一设置点已静态定位（@client_handle_packet_violation）；触发包未定。 2026-10-31: 角色地址是 image_base 下的静态 VA；实际运行的 exe 被 PeEditor 改写首选基址并 ASLR，运行期地址 = diag.module_base + (role_va - image_base)（已用 mem_read 在 0x12FA0F0 处核对到标准函数序言）。 2026-11-01: 入站逐包边界确认为 @client_packet_parse_loop（sub_1416AB0E0）；此前登记的 0x1416AA7F0 实为 NetworkSystem::runEvents task，已更正。 2026-11-28: 移动输入合成（0x1404495E0 与 lambda 0x148B2D870）、灵敏度曲线（0x14217A260）、键鼠转角（0x1404B91F0）、FOV 阻尼（0x144761610）与 pitch 钳位（0x14677EED0）已定位；触屏/手柄转角公式、spyglassDamping 消费点、/W 除法指令记 unresolved（见 notes/input-joystick-strafe-12651.md）。 2026-11-28 返工：0x144761610 实为 Options::getSpyglassDamping(InputMode) 的 min(1,0.05/D) 阻尼（vtable+0x1A0=0x140FB5940，读 OptionID 0x256），四点实测闭合 5/D；键鼠 0.7f 的门控是 hotbar_only_touch(0x1DB) 而非 InputMode；摇杆死区结论收窄为「合成层不做死区」，前端 unresolved。 2026-11-28 触屏专题：视角事件派发链（0x144B22290→0x144B22580→adapter→slot 27/15/14）、slot 27 动作分发、slot 14=触屏非线性级（^1.2，指数 3.6 来源）、/W 在 handler 链上游（W=2560 实测）已定位；鼠标事件生产者、触屏虚拟摇杆前端、D-pad 角键命中区、0x1DB 存档映射、invert-y 消费点记 unresolved；更正 0.7f 为俯仰分量。 2026-11-28: 视角事件派发链、MouseMapper/TouchMapper 家族与触屏摇杆/D-pad 角色按 SDK vtable 对照登记并更正，见 docs/notes/touch-joystick-dpad-12651.md；@look_forwarder_145DC7B50 实为 ClientInstance::forEachVisibleScreen。 2026-11-28: 原生触摸注入与 InputMode::Touch 实测——新增 Win32 指针入口（@win32_pointer_handler、@win32_wndproc）、Multitouch 槽位与 InputHandler::tick 的模式切换规则；@touch_look_handler 解析为 TouchMoveAndTurnInteractControl 的转视角分支，并更正 Mapper vtable 槽 9/10 的名字，见 docs/notes/touch-live-verify-12651.md。\n2026-11-28: 旧接口单独入口（r01-008）与临时窗口对照（r01-009/r01-010）；InjectTouchInput 的 87 来自错位布局或跨线程窗口下的非零 frameId；InjectSyntheticPointerInput 在 DPI 不感知进程里不缩放坐标 2026-11-29: 帧率限制 / Timer alpha 战役（touch-fps-limit-12651）：滑条表 [30..60,0]，表外值落值时取最近档（0x140921F90），图形模式 2 下限帧器读 gfx_max_framerate_advanced（0xF7），Timer::advanceTime 用整数毫秒并做 1/60 s 帧步长对齐，VSync / 帧步调观察者已定位；@options_get_sensitivity 的名字更正为 getGameSensitivity(InputMode)；@camera_look_damp_factor 的门控是「物品使用中」记录。",
+  "notes": "RE roles are separate from the mod runtime offsets profile. Addresses are static VAs; follow thunks before using one as a signature. unresolved means do not guess. 2026-10-28: E14 注册链与 ActionSprint/water 顺序已静态闭合；PlayerActionComponent 写者仍未定位。 2026-10-31: 客户端 BadPacket(90) 唯一设置点已静态定位（@client_handle_packet_violation）；触发包未定。 2026-10-31: 角色地址是 image_base 下的静态 VA；实际运行的 exe 被 PeEditor 改写首选基址并 ASLR，运行期地址 = diag.module_base + (role_va - image_base)（已用 mem_read 在 0x12FA0F0 处核对到标准函数序言）。 2026-11-01: 入站逐包边界确认为 @client_packet_parse_loop（sub_1416AB0E0）；此前登记的 0x1416AA7F0 实为 NetworkSystem::runEvents task，已更正。 2026-11-28: 移动输入合成（0x1404495E0 与 lambda 0x148B2D870）、灵敏度曲线（0x14217A260）、键鼠转角（0x1404B91F0）、FOV 阻尼（0x144761610）与 pitch 钳位（0x14677EED0）已定位；触屏/手柄转角公式、spyglassDamping 消费点、/W 除法指令记 unresolved（见 notes/input-joystick-strafe-12651.md）。 2026-11-28 返工：0x144761610 实为 Options::getSpyglassDamping(InputMode) 的 min(1,0.05/D) 阻尼（vtable+0x1A0=0x140FB5940，读 OptionID 0x256），四点实测闭合 5/D；键鼠 0.7f 的门控是 hotbar_only_touch(0x1DB) 而非 InputMode；摇杆死区结论收窄为「合成层不做死区」，前端 unresolved。 2026-11-28 触屏专题：视角事件派发链（0x144B22290→0x144B22580→adapter→slot 27/15/14）、slot 27 动作分发、slot 14=触屏非线性级（^1.2，指数 3.6 来源）、/W 在 handler 链上游（W=2560 实测）已定位；鼠标事件生产者、触屏虚拟摇杆前端、D-pad 角键命中区、0x1DB 存档映射、invert-y 消费点记 unresolved；更正 0.7f 为俯仰分量。 2026-11-28: 视角事件派发链、MouseMapper/TouchMapper 家族与触屏摇杆/D-pad 角色按 SDK vtable 对照登记并更正，见 docs/notes/touch-joystick-dpad-12651.md；@look_forwarder_145DC7B50 实为 ClientInstance::forEachVisibleScreen。 2026-11-28: 原生触摸注入与 InputMode::Touch 实测——新增 Win32 指针入口（@win32_pointer_handler、@win32_wndproc）、Multitouch 槽位与 InputHandler::tick 的模式切换规则；@touch_look_handler 解析为 TouchMoveAndTurnInteractControl 的转视角分支，并更正 Mapper vtable 槽 9/10 的名字，见 docs/notes/touch-live-verify-12651.md。\n2026-11-28: 旧接口单独入口（r01-008）与临时窗口对照（r01-009/r01-010）；InjectTouchInput 的 87 来自错位布局或跨线程窗口下的非零 frameId；InjectSyntheticPointerInput 在 DPI 不感知进程里不缩放坐标 2026-11-29: 帧率限制 / Timer alpha 战役（touch-fps-limit-12651）：滑条表 [30..60,0]，表外值落值时取最近档（0x140921F90），图形模式 2 下限帧器读 gfx_max_framerate_advanced（0xF7），Timer::advanceTime 用整数毫秒并做 1/60 s 帧步长对齐，VSync / 帧步调观察者已定位；@options_get_sensitivity 的名字更正为 getGameSensitivity(InputMode)；@camera_look_damp_factor 的门控是「物品使用中」记录。 2026-11-29: 手柄摇杆前端与触屏摇杆整形战役（stick-joystick-12651）：死区/归一化在 GameControllerHandler_GameCore::refresh（左摇杆逐轴 0.2395398、右摇杆径向 0.397763，线性重标），GamePadMapper::$tick 每帧发 Turn(0.45·pos·dt)，合成 Δyaw = 0.135·k·x·dt、Δpitch = −0.0945·k·y·dt；k₃ = 1403.4873 是 0x18D 键 3 的种子 0.628f（@options_sensitivity_derived_seed），按端刷新经 Options::vtable[42]；触屏 calibrateMoveDelta 闭式（out = −(v·(1−0.3·|u_c|)+0.3·u_c)）、默认摇杆区 lambda（R = H/6 = 249.1667）、原点四个写入点、疾跑无保持计时与抬指锁存已闭合；@controller_stick_mapping / @gamepad_stick_frontend_deadzone / @touch_joystick_sprint_timer / @touch_joystick_origin_writer / @touch_joystick_shaping / @sensitivity_key3_curve 由 unresolved 转 resolved，见 docs/notes/stick-joystick-12651.md。",
   "roles": {
     "@tick_entity_systems": {
       "strategy": [
@@ -1366,7 +1366,8 @@
       "status": "resolved",
       "confidence": "code",
       "evidence": [
-        "[代码] 读选项当前值 [entry+0x14] → ×1.1f → powf(_, 0.6125f) → ×0.81f → 经 0x14091CEB0 写回同 OptionID 的运行期映射。keyboard_mouse_sensitivity/touch_sensitivity/controller_sensitivity 三处注册都用 edx=0x183（0x144E05675/0x144E06055/0x144E06B7E）。"
+        "[代码] 读选项当前值 [entry+0x14] → ×1.1f → powf(_, 0.6125f) → ×0.81f → 经 0x14091CEB0 写回同 OptionID 的运行期映射。keyboard_mouse_sensitivity/touch_sensitivity/controller_sensitivity 三处注册都用 edx=0x183（0x144E05675/0x144E06055/0x144E06B7E）。",
+        "[补 2026-11-29] 回调是挂在 0x183 上的观察者（注册 0x1420BA789..0x1420BA7B4，@option_observer_register），通知带 int key，按 key 读 0x183 写 0x18D；0x18D 的种子是 0.628f 而不是曲线值（@options_sensitivity_derived_seed）。见 docs/notes/stick-joystick-12651.md §1.7。"
       ]
     },
     "@spyglass_damping_option_apply": {
@@ -1396,7 +1397,8 @@
         "[代码] 0.7f 俯仰因子：键==3 时恒 0.7f（0x1404B9A80..83）；键==2 时取 getOption(0x1DB)?0.7f:1.0f，且仅在 isTouchGameplayAllowed() 为假时落到公共尾（0x1404B9B60..0x1404B9E3C）。键鼠路径不可达。",
         "[勘误] 上一轮把 +0x850 的虚调用写成 screen->vtable[+0x850]()：原始指令 0x1404B9EF1 mov rcx,[rsi+0x1B8] 是 IClientInstance 上的 isTouchGameplayAllowed（SDK 槽序 266）。",
         "[勘误] 上一轮把触屏分支的 c 写成 [screen->vtable[+0xE0]()+0x3C]：0x1404B921C movaps xmm6,xmm1 ⇒ c 是本函数的浮点参数，由适配器 0x140889540 传入。g=min(3.0f,(c+n)-[+0x94])，n=[+0x98]。",
-        "[实测] r01-003：W=2560 时消费拍 [+0x34,+0x38]=(−0.0390625, 0.078125)、累加拍 (−43.308548, 86.617096)、apply=(−12.992565, 25.98513)；deg/px 横纵比 0.9999994。"
+        "[实测] r01-003：W=2560 时消费拍 [+0x34,+0x38]=(−0.0390625, 0.078125)、累加拍 (−43.308548, 86.617096)、apply=(−12.992565, 25.98513)；deg/px 横纵比 0.9999994。",
+        "[补 2026-11-29] key 3 的手柄来源：GamePadMapper::$tick 每帧发 Turn(0.45·pos.x·dt, 0.45·pos.y·dt)（0x14034B529..0x14034B53A），与本函数合成 Δyaw = 0.135·k·x·dt、Δpitch = −0.0945·k·y·dt；无手柄机器上 k₃ = 1403.4873 来自 0x18D 键 3 的种子 0.628f（@sensitivity_key3_curve）。见 docs/notes/stick-joystick-12651.md §1.5–1.7。"
       ]
     },
     "@analog_look_accumulator": {
@@ -1458,19 +1460,19 @@
     },
     "@controller_stick_mapping": {
       "strategy": [
-        "iat:XInput/GameInput 均无命中",
-        "string:left_stick_{up,down,left,right}",
-        "vtable:0x14E760FA0 slot14"
+        "GamePadMapper vtable 0x14E758EA0 槽 1 = 0x140346910",
+        "disasm 摇杆绑定环 0x1403481F1..0x14034826C",
+        "live r01-002 (stick-joystick-12651)：mPerIdMappings[0] 的 stick→DirectionAttributes 表"
       ],
-      "address": null,
-      "status": "unresolved",
-      "confidence": "none",
+      "address": "0x140346910",
+      "status": "resolved",
+      "confidence": "code+live",
       "evidence": [
-        "[常量] 本版无 XInput/GameInput 导入（--iat 0 命中）；left_stick_up/down/left/right 只以方向动作名出现（注册点 0x144377402 等），摇杆轴未定位到数值常量。",
-        "[代码] 合成层（0x1404495E0 / 0x148B2D870 / RawMoveInputComponent 全部 8 处引用）不做死区、轴向重映射或非线性重标定，唯一模拟变换是「len²>1.0f 才归一化」。",
-        "[勘误] 第 1 轮 r01-007 用「deadzone 字符串 0 命中 + 8 处 ECS 引用」外推「游戏里没有死区、死区在 OS/驱动」是无效推理，已撤回；本条只保留「合成层不做死区」这一可证部分。"
-      ],
-      "note": "客户端手柄/触屏硬件前端死区未定位，禁止用字符串缺失推断代码缺失"
+        "[代码] GamePadMapper::$setMapping 遍历 gamePadMapping.stickBindings（每项 8 字节 {u8 directionId; u8 位域 invertX bit0 / invertY bit1; int stickId}），插入 mStickToDirectionIdMap：DirectionAttributes{key = stickId, id = directionId, xAxis = invertX ? −1 : +1, yAxis = invertY ? −1 : +1, raiseTurnEvents = (stickId == gamePadMapping.turnStickId)}。",
+        "[实测] r01-002：stick 0 → Move（xAxis −1, yAxis +1, raise 0），stick 1 → Turn（xAxis +1, yAxis +1, raise 1）；ctrl_invertmouse_gamepad=1 后逐字段不变。本机无手柄，mStickTurnData 为空、mPreviousStickEvents 为空。",
+        "[勘误 2026-11-29] 本条此前的证据只到「合成层不做死区」；手柄前端死区现已定位在 GameControllerHandler_GameCore（@gamepad_stick_frontend_deadzone）。",
+        "见 docs/notes/stick-joystick-12651.md §1.4。"
+      ]
     },
     "@mouse_delta_width_normalizer": {
       "strategy": [
@@ -1674,12 +1676,14 @@
       ],
       "address": "0x140708A60",
       "status": "resolved",
-      "confidence": "code",
+      "confidence": "code+live",
       "evidence": [
         "[代码] TouchMoveAndTurnInteractControl::$tick（vtable 0x14E76D010 槽 5，0x3664 B；IDA 反编译截断，按反汇编读）。Move 状态分支：0x140708E7D..E87 R=(moveArea.x1−x0)/3；0x140708FCF..FFC dist=hypot(触点−mMoveTouchX0/Y0)；0x140709000 dist≤25 → 死区分支；0x140709061..075 m=(min(dist,R)−25)/(R−25)，输出=(dx,dy)/dist·m；0x140709079..08B 疾跑候选 = mSprintOnMovement() && dist>1.05·R。",
         "[代码] 离开 Move 状态时松开 mSprintButtonId（0x1407095BF，调 0x1403532D0）；发射经 0x14034DF90(queue, DirectionId=Move, …, x, y)。发射前在 0x14070BDD9..0x14070BE99 有一步内联修正，完整形状未定。",
         "[实测] 无（本机无触摸屏）。纯静态。疾跑计时阈值、摇杆原点写入点见 @touch_joystick_sprint_timer / @touch_joystick_origin_writer。",
-        "[实测 2026-11-28] ctrl_staticJoystick=1、2560×1494：中心 (384, 822.25)；轴向 |mMove| = (d−25)/(R−25) + 0.3，R−25 = 320.2 px（= W/8），d≤25 为 0，到 1 封顶；ctrl_sprintonmovement=1 时 d>1.05R 自动疾跑。见 docs/notes/touch-live-verify-12651.md §5。"
+        "[实测 2026-11-28] ctrl_staticJoystick=1、2560×1494：中心 (384, 822.25)；轴向 |mMove| = (d−25)/(R−25) + 0.3，R−25 = 320.2 px（= W/8），d≤25 为 0，到 1 封顶；ctrl_sprintonmovement=1 时 d>1.05R 自动疾跑。见 docs/notes/touch-live-verify-12651.md §5。",
+        "[勘误 2026-11-29] 上条「R−25 = 320.2 px（= W/8）」与「轴向 |mMove| = (d−25)/(R−25) + 0.3」有误：R 取自 mDefaultMoveStickArea()（@touch_joystick_area_default，249.1667 px），R−25 = 224.17；整形后轴向 |mMove| = 0.7·(min(d,R)−25)/(R−25) + 0.3（@touch_joystick_calibrate）。离开 Move 态的松键有门，只在 isInputSprinting() && !sprintOnMovement() 时发（0x1407095BD）。",
+        "[实测] r01-002（stick-joystick-12651）：固定 / 动态 / 疾跑共 4 个会话，整形 62 点逐位复现；见 docs/notes/stick-joystick-12651.md §2、§4。"
       ]
     },
     "@dpad_corner_hitbox": {
@@ -1723,7 +1727,8 @@
         "[常量] OptionID 0x185 注册三次：keyboard_mouse_invert_y_axis（0x144E05909）、controller_invert_y_axis（0x144E061C2）、touch_invert_y_axis（0x144E06F19），均 mov edx,0x185；存档键 ctrl_invertmouse（0x1420C258D），本机存档为 ctrl_invertmouse_mouse/touch/gamepad 三行。",
         "[代码] 鼠标侧效果路径：MouseMapper::$setMapping 0x140362270..27C 写 mYAxisInversionFactor=(invertYAxis−1)|1，MouseMapper::$tick 0x140362A3E 乘到 dy 上。",
         "[实测] r01-003：ctrl_invertmouse_mouse=0 时乘子 −1、事件 y=−dy/W、Δpitch=+12.992554；=1 重启后乘子 +1、y=+dy/W、Δpitch=−12.992554，Δyaw 不变。",
-        "选项值 → InputMapping::invertYAxis 的写入函数未定位，见 @invert_y_mapping_writer。"
+        "选项值 → InputMapping::invertYAxis 的写入函数未定位，见 @invert_y_mapping_writer。",
+        "[实测 2026-11-29] r01-002（stick-joystick-12651）：ctrl_invertmouse_gamepad=1 后 GamePadMapper 的摇杆绑定逐字段不变（Move (−1,+1)、Turn (+1,+1)）；GamePadMapper::$setMapping 的摇杆环（0x1403481F1..0x14034826C）读的是 stickBindings 的位域而不是选项 0x185。手柄视角 Y 反转的消费点仍 unresolved。"
       ]
     },
     "@mouse_mapper_vtable": {
@@ -2211,7 +2216,8 @@
       "confidence": "none",
       "evidence": [
         "[代码] 已闭合的两端：Options::vtable[+0x1D0]=0x140FB5CB0（读）与 MouseMapper::$setMapping 0x140362270..27C（用 InputMapping.mouseMapping.invertYAxis）。",
-        "把 getter 结果写进 MouseInputMapping::invertYAxis / TouchInputMapping::invertYAxis 的函数未定位：按「[vtable+0x1D0] 虚调用 + 邻近 getOptions()」与「+0xA0/+0x200/+0x48/+0x158 字节写入」两种指纹扫描均无命中。"
+        "把 getter 结果写进 MouseInputMapping::invertYAxis / TouchInputMapping::invertYAxis 的函数未定位：按「[vtable+0x1D0] 虚调用 + 邻近 getOptions()」与「+0xA0/+0x200/+0x48/+0x158 字节写入」两种指纹扫描均无命中。",
+        "[补 2026-11-29] 手柄侧：GamePadMapper::$setMapping 的摇杆环（0x1403481F1..0x14034826C）读的是 gamePadMapping.stickBindings 每项的字节位域（invertX bit0 / invertY bit1），不是选项 0x185；ctrl_invertmouse_gamepad=1 后位域不变（r01-002）。位域由谁从选项写入仍未定位。见 docs/notes/stick-joystick-12651.md §1.7。"
       ],
       "note": "选项 0x185 → InputMapping::invertYAxis 的写入者未定位"
     },
@@ -2232,31 +2238,35 @@
     },
     "@touch_joystick_sprint_timer": {
       "strategy": [
-        "TouchMoveAndTurnInteractControl::$tick 中 mSprintButtonId(+0x53C) 的使用点"
+        "对 0x1406EC000..0x140710000 做位移 0x580 / 0x588 的访问扫描",
+        "disasm 0x140709079..0x14070908B 与 0x14070BEB5..0x14070BF07",
+        "live r01-002：疾跑环扫描、延迟、9 档保持阶梯"
       ],
-      "address": null,
-      "status": "unresolved",
-      "confidence": "none",
+      "address": "0x140708A60",
+      "status": "resolved",
+      "confidence": "code+live",
       "evidence": [
-        "[代码] 只读到疾跑候选 = mSprintOnMovement() && dist>1.05·R（0x140709079..08B）与离开 Move 状态时松开 mSprintButtonId（0x1407095BF）。",
-        "mStartTimeMovingOutsideMaxZone(mState+0x40) 的写入点与按下 mSprintButtonId 的路径、计时阈值未读到。",
-        "[实测 2026-11-28] ctrl_sprintonmovement=1：指到 386.7 px 与 448.8 px（> 1.05·345.2 = 362.5）保持 0.8 s 后 input.sprint=true 且 |mMove|=1；计时阈值仍未读出。"
-      ],
-      "note": "摇杆疾跑的计时阈值未定位"
+        "[代码] 没有保持计时：mStartTimeMovingOutsideMaxZone(+0x580) / mStartTimeTurningOutsideMaxZone(+0x588) 在全部触屏控件代码里只有 0x140701ED8 的清零写入，没有任何读取。疾跑键状态每拍组合产生：outsideMax = sprintOnMovement() && dist > 1.05·R（0x140709079..0x14070908B），sprintOnMovement() 为真时每拍发一条 Button(mSprintButtonId, state = outsideMax)（0x14070BEB5..0x14070BF07 → 0x14033F020）。",
+        "[代码] 抬指松键有门：只在 isInputSprinting() && !sprintOnMovement() 时发（0x14070957D..0x1407095D1 / 0x1407095BD）；「移动时疾跑」开启时抬指不松键。",
+        "[实测] r01-002：dist 260.75 → False、261.75 → True（1.05R = 261.625）；进入环区后下一拍（1331→1332，管道往返 53 ms）读回 True；保持 0.02 / 0.04 / 0.06 / 0.08 / 0.10 / 0.15 / 0.20 / 0.30 / 0.50 s 九档全部 True；环内抬指后 sprint 位保持 True，环外结束为 False。",
+        "[勘误 2026-11-29] 此前记的「计时阈值未读出」与 R = 345.2 更正：无计时，R = 249.1667。",
+        "见 docs/notes/stick-joystick-12651.md §2.5。"
+      ]
     },
     "@touch_joystick_origin_writer": {
       "strategy": [
-        "TouchMoveAndTurnInteractControl::tick 中 mMoveTouchX0/Y0(+0x5AC/+0x5B0) 的写入点"
+        "TouchMoveAndTurnInteractControl::$tick 中对 +0x5AC/+0x5B0 的写入指令",
+        "live r01-002：ctrl_staticJoystick 0/1 两种会话读回原点"
       ],
-      "address": null,
-      "status": "unresolved",
-      "confidence": "none",
+      "address": "0x140708A60",
+      "status": "resolved",
+      "confidence": "code+live",
       "evidence": [
-        "[代码] 传输函数以 mMoveTouchX0/Y0 为摇杆原点（0x140708FCF..FFC）。",
-        "原点在 mStaticJoystick(+0x1F0) 为真/假时的写入点未展开。",
-        "[实测 2026-11-28] ctrl_staticJoystick=1 时 mMoveTouchX0/Y0 = (384, 822.25) = (0.15W, 0.5508H)，与按下点无关；写入该值的指令仍未定位。"
-      ],
-      "note": "固定/动态摇杆的原点写入点未定位"
+        "[代码] mMoveTouchX0/Y0(+0x5AC/+0x5B0) 在 $tick 里有四个写入点：动态 = 落点（Inactive→Deciding 0x14070A6B3/BC；空闲时接管已按下触点 0x14070BF80/88），静态 = 默认摇杆区中心（Deciding 0x14070B720/734；接管 0x14070B5E7/5FB）。Move 态（0x140708F1C..）只读原点，从不改写：不跟随、不钳制，位移靠 min(dist, R) 封顶。",
+        "[代码] 接管区（0x140708C71..0x140708E79）：mStaticJoystick()（this+0x228）为真时是 mDefaultMoveStickArea()，否则是 mArea() 的左半（右手）或右半（mIsLeftHanded，this+0xE8）。",
+        "[实测] r01-002：静态会话 32 点原点都是 (384, 822.25)；动态会话 9 个拖动原点等于落点，拖出 300 / 360 px 后仍是落点 (200, 1000)；右半屏落点 (1920, 800) 不被摇杆接管。",
+        "见 docs/notes/stick-joystick-12651.md §2.4。"
+      ]
     },
     "@dpad_layout_option_names": {
       "strategy": [
@@ -2287,16 +2297,19 @@
     },
     "@gamepad_stick_frontend_deadzone": {
       "strategy": [
-        "movsx word +4/+6（同基址）+ cvtsi2ss 扫描"
+        "SDK GameControllerHandler_GameCore.h 的 normalizeAxis / normalizeAxes 覆写",
+        "GameControllerHandler_GameCore vtable 槽 5/6",
+        "常量 0x14E6A5658 / 0x14E6A565C"
       ],
-      "address": null,
-      "status": "unresolved",
-      "confidence": "none",
+      "address": "0x14008A880",
+      "status": "resolved",
+      "confidence": "code",
       "evidence": [
-        "[代码] 线索：0x14480B9A0..0x14480DA23 遍历步长 0x10 的输入条目，把 +2/+4/+6 三个 short 转 float，算 xmm3=[rdi+0x200]·y+[rdi+0x204]·dx+[rdi+0x208]·dy、xmm0=(y²+dx²+dy²)−xmm3²，与 [rdi+0x1AC] 比较（0x14480C618..0x14080C68F）。形状像「沿某方向的锥形判定」，未展开。",
-        "手柄摇杆的径向死区与曲线未定位。"
-      ],
-      "note": "手柄摇杆前端死区未定位"
+        "[代码] 手柄摇杆的死区在 GameControllerHandler_GameCore::refresh(bool)（@game_controller_refresh），不在 GamePadMapper::$tick（tick 内只有 0.5f/0.45f/0.3f/0.04f/0.2/0.3f）。左摇杆（移动）逐轴 normalizeAxis(raw, 0.2395398f)；右摇杆（视角）径向 normalizeAxes(x, y, 0.397763f)。两者都是「模长减死区后线性重标到满偏转」，没有幂次或指数曲线。",
+        "[代码] 归一化函数 0x14008E4D0 / 0x14008E510；右摇杆方形角的输出模长 1.69，mapper 不钳制。0.397763 的来源 unresolved。",
+        "[勘误 2026-11-29] 此前记的线索 0x14480B9A0..0x14480DA23（short→float、锥形判定）不是摇杆死区路径。",
+        "见 docs/notes/stick-joystick-12651.md §1.2–1.3。本机无手柄，全部为静态结论。"
+      ]
     },
     "@win32_wndproc": {
       "strategy": [
@@ -2377,7 +2390,8 @@
       "status": "resolved",
       "confidence": "constant",
       "evidence": [
-        "[常量] 向量 {begin@0x151D29EB8, end@0x151D29EC0, cap@0x151D29EC8}，元素 20 字节，与 Multitouch::_inputs 同型；写入者有 0x140098990（指针）、0x140098D60/0x140099070（鼠标）、0x14008A880（未展开）。"
+        "[常量] 向量 {begin@0x151D29EB8, end@0x151D29EC0, cap@0x151D29EC8}，元素 20 字节，与 Multitouch::_inputs 同型；写入者有 0x140098990（指针）、0x140098D60/0x140099070（鼠标）、0x14008A880（未展开）。",
+        "[补 2026-11-29] 0x14008A880 是 GameControllerHandler_GameCore::refresh(bool)（手柄轮询，@game_controller_refresh）；它对这 16 字节环的写入段仍未展开。"
       ]
     },
     "@mouse_device_feed": {
@@ -2510,16 +2524,17 @@
     },
     "@touch_joystick_shaping": {
       "strategy": [
-        "live radial drags from the static centre"
+        "disasm 0x1407089A0..0x140708A53 与内联副本 0x14070BDD9..0x14070BE96",
+        "live r01-002：固定摇杆 32 点、动态 9 点"
       ],
-      "address": null,
-      "status": "unresolved",
-      "confidence": "none",
+      "address": "0x1407089A0",
+      "status": "resolved",
+      "confidence": "code+live",
       "evidence": [
-        "[实测] 轴向 |mMove| = (d−25)/(R−25) + 0.3：d=40 → 0.3461，d=240 → 0.9706；斜向（45°）同距离更大：d=40 → 0.3509，d=200 → 0.9121（轴向 0.8457），d=240 封顶 1.0。",
-        "上一轮记下的内联修正（0x14070BDD9..0x14070BE99）的完整形状仍未读出；+0.3 抬升与斜向增幅都来自它 [推断]。"
-      ],
-      "note": "摇杆 +0.3 轴向抬升与斜向增幅的整形函数未定位"
+        "[代码] 整形函数就是 calibrateMoveDelta（@touch_joystick_calibrate）：out_c = −(v_c·(1 − 0.3·|u_c|) + 0.3·u_c)。+0.3 抬升与斜向增幅都来自它。",
+        "[实测] r01-002：轴向 0.7m + 0.3、45° 0.7879m + 0.3，62 点最差残差 6e-8。见 docs/notes/stick-joystick-12651.md §2。",
+        "[勘误 2026-11-29] 此前记的「轴向 |mMove| = (d−25)/(R−25) + 0.3」斜率有误（应为 0.7 倍斜率），R 应为 249.1667 而非 345.2。"
+      ]
     },
     "@touch_dpad_scheme_selector": {
       "strategy": [
@@ -2537,17 +2552,20 @@
     },
     "@sensitivity_key3_curve": {
       "strategy": [
-        "decompile 0x140FB5BA0（按 InputMode 查表）",
-        "live: mouse events while a touch holds InputMode::Touch"
+        "live r01-002：读 0x183 / 0x18D 两张按端表（四个会话）",
+        "0x18D 注册点 0x1420E851E 的默认值立即数",
+        "曲线回调 0x14217A260 的注册与通知路径"
       ],
-      "address": null,
-      "status": "unresolved",
-      "confidence": "none",
+      "address": "0x1420E84FE",
+      "status": "resolved",
+      "confidence": "code+live",
       "evidence": [
-        "[实测] key=3（Touch + hotbar_only_touch）时 slot 15 的 k = 1403.46（同一 S=0.5 下键鼠/触屏 key 为 1108.70），即 v = 0.6295 而不是 0.81·(1.1·0.5)^0.6125 = 0.5616；俯仰/偏航 = 0.7。",
-        "key=3 命中的是按模式表里的哪一项、其派生曲线公式未读出（按 InputMode 编号推断为手柄项）。"
-      ],
-      "note": "hotbar_only_touch 分支所用灵敏度项（key 3）的派生曲线未定位"
+        "[实测] r01-002：默认存档下 0x18D 键 3 = 0x3F20C49C = 0.6280000（k = 1403.4873），键 1/2 = 0.3F0FC791 = 0.5616389 = curve(0.5)；0x183 三键都是 0.5。ctrl_sensitivity2_gamepad=0.8 时 0x183 键 3 = 0.8、0x18D 键 3 = 0.3F3FBE56 = 0.7489980（k = 2067.3728）。",
+        "[代码] 键 3 命中的是手柄项；0.628 是派生选项的种子（@options_sensitivity_derived_seed），不是曲线算出来的（curve(0.6) = 0.6279943，差 5.7e-6）。曲线只有一条：三种输入模式共用 0x14217A260（v = 0.81·(1.1S)^0.6125）。",
+        "[代码] 键 1/2 在默认值下也被刷新、键 3 不被：回调挂在 0x183 的观察者链上，通知带 key；值变化（0x14091CEB0）与按端刷新（Options::vtable[42]，@options_notify_mode_observers）各是一种触发。本机没有手柄，键 3 从未作为输入模式被刷新（[推断]）。",
+        "[勘误 2026-11-29] 此前记的「v ≈ 0.6295」「按 InputMode 编号推断为手柄项」更正为 0.628（种子）与手柄项（实证）。",
+        "见 docs/notes/stick-joystick-12651.md §1.7。"
+      ]
     },
     "@settings_registry": {
       "strategy": [
@@ -2958,6 +2976,272 @@
       "note": "触屏 DOWN 后静止约 0.15 s 再拖动时，游戏在什么条件下开始「使用」背包里的望远镜未定位",
       "confidence": "none",
       "evidence": []
+    },
+    "@game_controller_handler_vtable": {
+      "strategy": [
+        "GameControllerHandler_GameCore 构造 0x140086FB0 的调用点 0x14007FB08",
+        "其后 0x14007FB0D 写入的 vtable 指针",
+        "SDK GameControllerHandler.h 虚函数序"
+      ],
+      "address": "0x14E6A6380",
+      "status": "resolved",
+      "confidence": "constant",
+      "evidence": [
+        "[常量] GameControllerHandler_GameCore 的 vtable（7 槽，与 SDK 声明序一致）：槽0 dtor=0x14009A9D0、槽1 refresh()=0x140076BD0（尾调 vtable[2](this,1)）、槽2 refresh(bool)=0x14008A880、槽3 shutdown=0x140076BC0、槽4 checkPlatformSpecificControllerError=0x140076C20、槽5 normalizeAxis=0x14008E4D0、槽6 normalizeAxes=0x14008E510。基类 vtable 0x14E6A7F80 的槽5 是 0x140091A30（单条 ret）。",
+        "见 docs/notes/stick-joystick-12651.md §1.1。"
+      ]
+    },
+    "@game_controller_refresh": {
+      "strategy": [
+        "GameControllerHandler_GameCore vtable 槽 2",
+        "disasm 0x14008A880..0x14008D4EA 的摇杆段"
+      ],
+      "address": "0x14008A880",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] refresh(bool) 0x14008A880..0x14008D4EA：对每个已配对手柄 GetCurrentReading / GetGamepadState，state 落在 [rbp+0x10]（+0x1C/+0x20 左摇杆、+0x24/+0x28 右摇杆）。0x14008AD19..0x14008AD92：左摇杆两轴各调 vtable[5](raw, 0.2395398f)，右摇杆调 vtable[6](rx, ry, 0.397763f)。归一化后非零时每次轮询都压入 StickEvent{type 1, id 0/1, state Move(1), x, y, controllerId}（左 0x14008B10F..0x14008B12F，右 0x14008B379..0x14008B398）并置 mLeftStickTouched/mRightStickTouched[idx]；两轴为 0 且 touched 位仍置位时压入 Release(2)、(0,0)（0x14008AE2E..0x14008AE48，清位 0x14008B1C3..0x14008B1F3）。轮询线程的启动点与周期未定位。",
+        "见 docs/notes/stick-joystick-12651.md §1.3。"
+      ]
+    },
+    "@pad_normalize_axis": {
+      "strategy": [
+        "GameControllerHandler_GameCore vtable 槽 5（0x14008A880 以 [vtable+0x28] 调用）",
+        "disasm 0x14008E4D0..0x14008E501"
+      ],
+      "address": "0x14008E4D0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] normalizeAxis(raw, deadzone)：a = |raw|；a < deadzone → 0；否则 sign(raw)·(a − deadzone)/(1 − deadzone)。逐轴（方形）死区，死区外线性，无幂次曲线。",
+        "见 docs/notes/stick-joystick-12651.md §1.2。"
+      ]
+    },
+    "@pad_normalize_axes": {
+      "strategy": [
+        "GameControllerHandler_GameCore vtable 槽 6（0x14008A880 以 [vtable+0x30] 调用）",
+        "disasm 0x14008E510..0x14008E595"
+      ],
+      "address": "0x14008E510",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] normalizeAxes(float& x, float& y, deadzone)：len = hypot(x, y)；deadzone >= len → (0, 0) 并返回；否则写回 (v − (v/len)·deadzone)/(1 − deadzone)。径向（圆形）死区，方向不变，模长 (len − deadzone)/(1 − deadzone)。",
+        "见 docs/notes/stick-joystick-12651.md §1.2。"
+      ]
+    },
+    "@gamepad_left_stick_deadzone": {
+      "strategy": [
+        "0x14008A97D movss xmm6, [rip+…] 的常量池地址"
+      ],
+      "address": "0x14E6A5658",
+      "status": "resolved",
+      "confidence": "constant",
+      "evidence": [
+        "[常量] f32 0x3E7549EB = 0.2395398（= 7849 / 32767），refresh 在 0x14008A97D 装进 xmm6，左摇杆两轴各调 normalizeAxis 时作 deadzone。",
+        "见 docs/notes/stick-joystick-12651.md §1.2。"
+      ]
+    },
+    "@gamepad_right_stick_deadzone": {
+      "strategy": [
+        "0x14008A985 movss xmm7, [rip+…] 的常量池地址"
+      ],
+      "address": "0x14E6A565C",
+      "status": "resolved",
+      "confidence": "constant",
+      "evidence": [
+        "[常量] f32 0x3ECBA797 = 0.397763，refresh 在 0x14008A985 装进 xmm7，作 normalizeAxes 的径向 deadzone。字面量，来源 unresolved。",
+        "见 docs/notes/stick-joystick-12651.md §1.2、§5。"
+      ]
+    },
+    "@gamepad_mapper_vtable": {
+      "strategy": [
+        "InputHandler::mInputDeviceMappers 第 5 项（@input_handler_tick）",
+        "运行期 vtable 指针",
+        "SDK InputDeviceMapper / GameControllerMapper 虚函数序"
+      ],
+      "address": "0x14E758EA0",
+      "status": "resolved",
+      "confidence": "constant",
+      "evidence": [
+        "[常量] GamePadMapper 的 vtable（15 槽 = InputDeviceMapper 13 + GameControllerMapper 2）：槽1 setMapping=0x140346910、槽2 clearMapping=0x1403492D0、槽5 tick=0x140349430、槽6 getInputMode=0x140092270（返回 3）、槽12 changeControllerId=0x14034CE60。",
+        "[实测] r01-002：运行期七个 mapper 的 vtable 依次 0x14E758F90, 0x14E759000, 0x14E8C8F30, 0x14E758EA0, 0x14E76CFA0, 0x14E758CE0, 0x14E8C8C10。见 docs/notes/stick-joystick-12651.md §1.4。"
+      ]
+    },
+    "@gamepad_mapper_tick": {
+      "strategy": [
+        "GamePadMapper vtable 槽 5",
+        "disasm 0x140349430..0x14034B829 的尾部 0x14034B095..0x14034B712",
+        "live r01-002：mLastTime 读数"
+      ],
+      "address": "0x140349430",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] GamePadMapper::$tick：事件循环里对每条 StickEvent 调 _handleStickEvent（0x14034A841）；mStickTurnData 非空时在尾部对每个控制器项发一条 Direction(Turn, x·dt·0.45f, y·dt·0.45f)（0x14034B45E/462/467/46C，事件 0x14034B529..0x14034B53A），dt = steady_clock 相邻两次 tick 的秒差（0x14066D030，0x14034B11C 转 float），x/y 的绝对值都不超过 FLT_EPSILON 时不发。tick 由 InputHandler::tick 每帧调用一次。菜单数字方向：每 0.2 s 且 |轴| > 0.3 时经 _enqueueButtonDownUpEvents(0x14034E0B0) 发 Button 对，不是玩家转头路径。",
+        "[实测] r01-002：无手柄时 tick 也每帧走到这段并刷新 mLastTime(this+0x50)（读到 19.4990687 s）。",
+        "见 docs/notes/stick-joystick-12651.md §1.5。"
+      ]
+    },
+    "@gamepad_mapper_handle_stick": {
+      "strategy": [
+        "GamePadMapper::$tick 的 0x14034A841 / 0x14034B075 / 0x14034A015 三处调用",
+        "disasm 0x14034C150..0x14034CE06"
+      ],
+      "address": "0x14034C150",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] _handleStickEvent(this, queue, &ev, controllerId)：对 mStickToDirectionIdMap.equal_range(ev.id) 的每条绑定 x = xAxis·ev.x、y = yAxis·ev.y（0x14034C2E3..0x14034C2F7）；raiseTurnEvents != 1 → 发 Direction(id, x, y)（0x14034C408..0x14034C76E）；否则更新 mStickTurnData[controller].lastTurnStickPos（turnStickActive = state != Release，0x14034C2FC..0x14034C430）并发 Direction(TurnRaw=3, x, y)（0x14034C762）。TurnRaw 的消费者未定位。",
+        "见 docs/notes/stick-joystick-12651.md §1.4。"
+      ]
+    },
+    "@options_sensitivity_derived_seed": {
+      "strategy": [
+        "options 注册表 0x1420BB150..0x1420F159C 中 mov edx,0x18D",
+        "紧随其后的 builder 调用 0x14091F240"
+      ],
+      "address": "0x1420E84FE",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 0x1420E851E：call 0x14091F240(options, 0x18D, …)，默认值 [rsp+0x30] = 0x3F20C49C（0.628f，0x1420E84FE 写入）、lo = 0、hi = 1.0：派生灵敏度选项对键 1/2/3 的种子。原始滑条 0x183 的同一次调用在 0x1420C15B8（默认 0.5f）。曲线回调 0x14217A260 只在 0x183 值变化或按端刷新时按 key 重写 0x18D。",
+        "[实测] r01-002：默认存档下 0x18D 键 3 = 0.6280000（k = 1403.4873），键 1/2 = 0.5616389 = curve(0.5)；ctrl_sensitivity2_gamepad=0.8 时键 3 = 0.7489980（k = 2067.3728）。",
+        "见 docs/notes/stick-joystick-12651.md §1.7。"
+      ]
+    },
+    "@option_per_mode_float_builder": {
+      "strategy": [
+        "0x183 / 0x18D / 0x256 注册点的共同被调用者",
+        "live r01-002：选项对象 vtable、界与表长"
+      ],
+      "address": "0x14091F240",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] 0x14091F240(options, id, …, default, lo, hi)：建 vtable 0x14E778F20 的按端浮点选项，+0x10 = lo、+0x14 = hi；value = clamp(default, lo, hi) 后对两张按端表（+0x18 与 +0x58）各播键 1/2/3（0x14091F362 / 399 / 3BA 与 0x14091F3DB / 3FC / 41D）。",
+        "[实测] r01-002：0x183、0x18D、0x256 的对象 vtable 都是 0x14E778F20、界 [0, 1]、表长 3。",
+        "见 docs/notes/stick-joystick-12651.md §1.7。"
+      ]
+    },
+    "@option_observer_register": {
+      "strategy": [
+        "曲线 lambda vtable 0x14E7FD6B0 的引用点 0x1420BA789..0x1420BA7B4",
+        "随后的 call 0x14210DBA0(this, 0x183, &fn)"
+      ],
+      "address": "0x14210DBA0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 0x14210DBA0(this, id, &std::function)：把回调挂到选项 id 的观察者链。0x1420BA789..0x1420BA7B4 用它给 0x183 挂灵敏度曲线 lambda（vtable 0x14E7FD6B0，_Do_call 0x14217A260，捕获 Options*），0x1420BA7B9..0x1420BA7E0 给 0x256 挂原值透传 lambda（vtable 0x14E7FD6E0，_Do_call 0x14217A400）。观察者按选项挂、不按 key 挂：通知带 int const& key。",
+        "见 docs/notes/stick-joystick-12651.md §1.7。"
+      ]
+    },
+    "@options_notify_mode_observers": {
+      "strategy": [
+        "Options vtable 0x14E79FF10 槽 42（+0x150）",
+        "disasm 0x140FB4E70..0x140FB5222"
+      ],
+      "address": "0x140FB4E70",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] Options::vtable[42] 0x140FB4E70..0x140FB5222：对一个 int 参数 mode，依次取九个按端选项 {0x183, 0x256, 0x257, 0x258, 0x185, 0x186, 0x188, 0x189, 0x18B}（vtable[27](this, id, &out)），逐个调 0x14093EAB0([holder+8]+0x80, option, &mode) 通知观察者（第一次 0x140FB4EBF）。调用者与传入值未定位（[推断] 为输入模式切换时的当前模式）。",
+        "见 docs/notes/stick-joystick-12651.md §1.7、§5。"
+      ]
+    },
+    "@option_observer_notify": {
+      "strategy": [
+        "0x14091CEB0 / 0x140FB4E70 的通知调用点"
+      ],
+      "address": "0x14093EAB0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 0x14093EAB0(list, option, &key)：经 0x14031D880 拷贝观察者链，再逐个调 fn->vtable[2](fn, option, &key)。",
+        "见 docs/notes/stick-joystick-12651.md §1.7。"
+      ]
+    },
+    "@option_per_mode_set_value": {
+      "strategy": [
+        "曲线 lambda 0x14217A260 的写回调用"
+      ],
+      "address": "0x14091CEB0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 0x14091CEB0(opt, key, value, notify)：按 key 写按端表的值，只在 |old − new| > [opt+0x98] 时写并通知观察者。",
+        "见 docs/notes/stick-joystick-12651.md §1.7。"
+      ]
+    },
+    "@touch_joystick_calibrate": {
+      "strategy": [
+        "SDK TouchMoveAndTurnInteractControl.h 的 static calibrateMoveDelta(float&, float&)",
+        "$tick 内联副本 0x14070BDD9..0x14070BE96 的逐指令对照",
+        "live r01-002：固定摇杆 32 点 + 前置 21 点残差"
+      ],
+      "address": "0x1407089A0",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] calibrateMoveDelta(float& dx, float& dy) 0x1407089A0..0x140708A53：(dx, dy) 为 (0, 0) 直接返回；否则两分量取反，len = hypot，out_c = v_c·(1 − 0.3·|u_c|) + 0.3·u_c（0.3f @0x14E758C38），即 out = −(v·(1 − 0.3·|u_c|) + 0.3·u_c)。$tick 内 0x14070BDD9..0x14070BE96 是逐指令一致的内联副本。",
+        "[代码] 轴向 |out| = 0.7m + 0.3，45° |out| = 0.7879m + 0.3；模长超过 1 由 0x1404495E0 的「len² > 1 才归一化」压回。isInputSprinting() && !sprintOnMovement() 时先把前后分量换成 sign(my) 再整形（0x1407090A8..0x1407090FA）。",
+        "[实测] r01-002：前置 21 点与本次 41 点全部逐位复现，最差残差 6e-8。见 docs/notes/stick-joystick-12651.md §2.1–2.2。"
+      ]
+    },
+    "@touch_joystick_area_default": {
+      "strategy": [
+        "TouchMoveAndTurnInteractControl +0x2A8 的 std::function _Do_call",
+        "disasm 0x14436FD00..0x14437010A",
+        "live r01-002：五个选项的运行期值与 GuiData 宽高"
+      ],
+      "address": "0x14436FD00",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] mDefaultMoveStickArea() 的 lambda：W / H = GuiData 宽高（float +0x48 / +0x4C）；读选项 0x0FE(a)、0x101(b)、0x286(d)、0x287(e)、0x288(f)；top = (1−a)·H/2、bottom = b·H/2、span = a·H、cy = e·span + (bottom + top)、half = (f·span·0.5)·0.5；rect = {W·d − half, W·d + half, cy − half, cy + half}，经 0x14434EAF0 夹进屏幕。R = (x1 − x0)/3（0x140708E7D..0x140708E87），静态原点 = 它的中心。",
+        "[实测] r01-002：W = 2560、H = 1495（客户区 2560×1494）、a = 1、b = 0、d = 0.15、e = 0.55、f = 1 → [10.25, 757.75] × [448.5, 1196]，R = 249.1667，中心 (384, 822.25)。0x286/0x287/0x288 的注册名未核。",
+        "见 docs/notes/stick-joystick-12651.md §2.3。"
+      ]
+    },
+    "@touch_joystick_area_stored": {
+      "strategy": [
+        "TouchMoveAndTurnInteractControl +0x40 的 std::function _Do_call",
+        "live r01-002：读回矩形"
+      ],
+      "address": "0x14436C860",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] mArea() 的 lambda：*out = 捕获对象 +0x98 处的 16 字节矩形。动态模式的接管半区（0x140708C71..0x140708E79）与 Move 态的指针 containment（0x140708F51..0x140708FA9）用它。写入者未定位。",
+        "[实测] r01-002：[0, 2560, 0, 1494]（整屏）。见 docs/notes/stick-joystick-12651.md §2.3。"
+      ]
+    },
+    "@rectangle_area_fit_screen": {
+      "strategy": [
+        "默认摇杆区 lambda 与 D-pad 外框 lambda 的共同被调用者",
+        "live r01-002：入口采样 hook（第三参指向的 16 字节）"
+      ],
+      "address": "0x14434EAF0",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] 接收 {x0, x1, y0, y1}：取 GuiData 宽高与选项 0x0FE / 0x101 算屏幕可用区，把矩形夹进去（越界时平移，不改大小）。",
+        "[实测] r01-002：入口读到 [10.25, 757.75, 448.5, 1196.0]。见 docs/notes/stick-joystick-12651.md §2.3。"
+      ]
+    },
+    "@client_get_gui_data": {
+      "strategy": [
+        "默认摇杆区 lambda 里的虚调用（IClientInstance 槽）",
+        "live r01-002：返回对象的 +0x48 / +0x4C"
+      ],
+      "address": "0x145DC5760",
+      "status": "resolved",
+      "confidence": "code+live",
+      "evidence": [
+        "[代码] ClientInstance::getGuiData：返回 [client+0x650]；GuiData 的 float +0x48 / +0x4C 是宽 / 高。",
+        "[实测] r01-002：2560.0 / 1495.0（客户区 2560×1494，多出的 1 来源未定位）。见 docs/notes/stick-joystick-12651.md §2.3。"
+      ]
     }
   }
 }

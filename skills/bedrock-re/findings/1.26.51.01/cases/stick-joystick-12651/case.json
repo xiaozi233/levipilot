@@ -1,0 +1,10 @@
+{
+  "case": "stick-joystick-12651",
+  "version": "1.26.51.01",
+  "goal": "静态闭合 1.26.51.01 手柄摇杆前端 GamePadMapper（左右摇杆死区、响应曲线、移动输出、视角转角公式与 key=3 灵敏度），并静态+实机闭合触屏虚拟摇杆 calibrateMoveDelta 精确闭式公式（解释 +0.3 抬升与 45° 斜向增幅）、自动疾跑保持时间阈值及动态摇杆模式",
+  "environment": "",
+  "current_round": 1,
+  "status": "closed",
+  "created_at": "2026-11-29T06:36:57Z",
+  "updated_at": "2026-11-29T08:18:43Z"
+}

@@ -2,7 +2,7 @@
 
 当前版本的角色表在 [`docs/roles/1.26.51.01.json`](../../../../docs/roles/1.26.51.01.json)。各专题公开结论正主见 [`docs/README.md`](../../../../docs/README.md)；下方列出全部 case 账本。
 
-## 已结案（21）
+## 已结案（22）
 
 - [`block-collisions-12651`](cases/block-collisions-12651/report.md) — 全游戏 1477 类 / 22091 状态方块与实体碰撞箱导出及 Wiki 校对（正主：[`docs/notes/block-collisions-12651.md`](../../../../docs/notes/block-collisions-12651.md)）
 - [`collisions-precision-12651`](cases/collisions-precision-12651/report.md) — float32 碰撞箱精度、卡墙挤出 `n̂×0.1` 与方块/实体碰撞解算（正主：[`docs/notes/collisions-precision-12651.md`](../../../../docs/notes/collisions-precision-12651.md)）
@@ -25,6 +25,7 @@
 - [`sprint-order-static`](cases/sprint-order-static/report.md) — E14 主 pass 内 `ActionSprintTrigger` 早于水阻力的静态顺序证明（正主：[`docs/notes/tick-order-12651.md`](../../../../docs/notes/tick-order-12651.md)）
 - [`spyglass-item-use-12651`](cases/spyglass-item-use-12651/report.md) — `ItemUseSlowdown` `0.35² = 0.1225` 管线与望远镜加速证伪（正主：[`docs/notes/spyglass-item-use-12651.md`](../../../../docs/notes/spyglass-item-use-12651.md)）
 - [`stepping-12651`](cases/stepping-12651/report.md) — 上台阶 `0.5625`、`ClientVariableMaxAutoStepSystem`、`ClientAcceptanceSystem`、固体 Blip 与点按 `3` tick（正主：[`docs/notes/stepping-12651.md`](../../../../docs/notes/stepping-12651.md)）
+- [`stick-joystick-12651`](cases/stick-joystick-12651/report.md) — 手柄摇杆前端与触屏摇杆整形、疾跑、动态原点：手柄死区在 `GameControllerHandler_GameCore::refresh`（`0x14008A880`；左摇杆逐轴 `0.2395398f` = `7849/32767`、右摇杆径向 `0.397763f`，死区外线性、无幂次曲线），`GamePadMapper::$tick` 每帧 `Turn(x·dt·0.45f, y·dt·0.45f)` ⇒ Δyaw = `0.135·k·x·dt`、Δpitch = `−0.0945·k·y·dt`；`k₃ = 1403.4873` 是派生选项 `0x18D` 键 3 的种子 `0.628f`（`0x1420E84FE`）而非 `curve(0.5)`，曲线回调是 `0x183` 上的观察者、按端刷新经 `Options::vtable[42]`；触屏 `calibrateMoveDelta`（`0x1407089A0`）闭式 `out = −(v·(1 − 0.3·|u_c|) + 0.3·u_c)`（62 点逐位复现）、默认摇杆区 lambda `0x14436FD00`（`R = H/6 = 249.1667`，中心 `(384, 822.25)`）、`mArea()` 整屏、原点四个写入点（动态 = 落点、静态 = 区域中心、Move 态不改写）、疾跑无保持计时（`+0x580` 无读写点）与「移动时疾跑」下抬指锁存；手柄部分为纯静态（本机无手柄）（正主：[`docs/notes/stick-joystick-12651.md`](../../../../docs/notes/stick-joystick-12651.md)；通俗版 [`docs/stick-joystick-wiki.md`](../../../../docs/stick-joystick-wiki.md)；对上面 `input-joystick-strafe` / `touch-joystick-dpad` / `touch-live-verify` 三行里「手柄前端死区 unresolved」「疾跑计时」「`R−25 = W/8`」「摇杆输出式」的更正见本行）
 
 ## 调查中（4）
 

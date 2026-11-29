@@ -162,6 +162,7 @@ return CorrectClient;
 - 搜索边界：(1) `--ecs-hash 0x70CA8F01` 的 49 处 `.text` 引用所在函数全部反汇编，对 `+0x0C` 的写入只有上面两处清零；(2) 全 `.text` 扫描「`movss/[reg+8]` 紧跟 `mov byte [reg+0xC], 1`」的 `optional<float>` 存储模式共 102 处，服务端玩家代码域（`0x1428xxxxx`–`0x142Axxxxx`、`0x148B4xxxx`）只有这一处。**未发现其它置位写入**，但经指针参数间接写入的函数不在扫描范围内。
 
 **`notifyOfExternalCorrection` 的调用者。** 调用点 `0x142EAFE1E`，在 `sub_142EAFC10(…, a3 = &cause, a4 = &EntityContext)`：先按 cause 白名单过滤（`cause − 1` 落在位图 `75497603` 的第 0/1/7/23/26 位，即 `cause ∈ {1, 2, 8, 24, 27}`；`cause 33` 另受 `qword_151DBF508 != 0` 控制），通过后取实体的 `ReplayStateComponent`，`policy->vtable[3](policy, replay->mCurrentTick)`。它的上游是 Actor 侧的两个传送类函数（名字未定）：`0x141A25D10`（`0x141A26245` 传 cause `v34`；`0x141A265E5` 在 `Actor+0x8A == 1` 且 `Level::vtable[317]() == 0` 时）与 `0x141A27A70`（`0x141A27CAC`；cause 12 直接跳过）。服务端策略实现 `0x142898830` 记下 `mLastExternalCorrection`，使之后 21 帧内 `shouldCorrectMovement` 在阈值内回 `None`（§1.1）；客户端策略是空函数 `0x140076BC0`。
+- 搜索边界：在引用 `ReplayStateComponent` 哈希 `0x9FC78512` 的全部 116 个函数（152 处命中）里扫「`mov r,[vt]` 紧跟 `mov r,[r+0x18]`，随后经 CFG 跳板 `0x14F0FBAA8` 调用」的槽 3 调用模式，只有这一处。拿到 `IReplayStatePolicy*` 作参数、因而自身不引用该哈希的调用者不在扫描内。（`pe_map.py --ecs-hash` 默认最多列 64 处命中且不提示截断，要显式 `--limit`；上面 `0x70CA8F01` 的 49 处小于 64，列表完整。）
 
 **Round 1 §3.5「一拍接受」的归因：未唯一归因，以下是实锤排除链。** 现象：客户端平移 `d = 0.05` 后，服务端在下一 recorded tick 精确等于客户端位置 `177.550003`，`mDivergenceCounter` 不增，无 161。
 

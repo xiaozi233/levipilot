@@ -110,6 +110,7 @@ struct UiSnapshot {
     bool           inWorld = false, down = false, truncated = false;
     std::uint64_t  events = 0, injectedSeen = 0, pending = 0;
     int            lastCode = -1, lastAction = -1;
+    int            windowWidth = 0, windowHeight = 0;
     char const*    error = nullptr;
 };
 struct TextQuery {

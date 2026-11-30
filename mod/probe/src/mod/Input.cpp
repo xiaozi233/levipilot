@@ -80,8 +80,34 @@ void ProbeMod::publishHeldInput() {
     mInputSession.controlHeldMask.store(mask);
 }
 
+void ProbeMod::flushRealInput() {
+    if (!mWorld.inWorld()) {
+        return;
+    }
+    // Drain Keyboard::_inputs() / MouseDevice into InputEventQueue and
+    // ClientMoveInputHandler on this tick rather than waiting for the next
+    // render-frame MinecraftGame::updateInput(). Prevents multi-tick catch-up
+    // frames from coalescing consecutive edges into 0-tick drops or 2-tick holds.
+    try {
+        guardedGameRead([&] {
+            auto client = ll::service::getClientInstance();
+            if (!client || !client->getLocalPlayer()) {
+                return;
+            }
+            auto* handler = inputHandler(*client);
+            if (handler == nullptr) {
+                return;
+            }
+            auto& mcGame = client->getMinecraftGame();
+            auto  cidMap = mcGame.retrieveCIDToClientMap();
+            handler->tick(&mcGame, *client, cidMap, true);
+        });
+    } catch (...) {}
+}
+
 bool ProbeMod::releaseRealInput() {
     bool      released        = true;
+    bool      emittedEdge     = false;
     int const codes[KeyCount] = {
         mInputSession.bindings.forward,
         mInputSession.bindings.back,
@@ -91,27 +117,34 @@ bool ProbeMod::releaseRealInput() {
         mInputSession.bindings.jump,
         mInputSession.bindings.sprint,
     };
-    InjectionScope injecting(mInputSession.injecting);
-    for (size_t i = 0; i < KeyCount; ++i) {
-        if (!mInputSession.heldKeys[i] || codes[i] == 0) {
-            continue;
+    {
+        InjectionScope injecting(mInputSession.injecting);
+        for (size_t i = 0; i < KeyCount; ++i) {
+            if (!mInputSession.heldKeys[i] || codes[i] == 0) {
+                continue;
+            }
+            emittedEdge = true;
+            if (!trackedInputEdge(mInputSession.heldKeys[i], false, [&] {
+                    return guardedControl(ControlOp::KeyUp, [&] {
+                        return hidKeyEdge(codes[i], false, true) == nullptr;
+                    });
+                }))
+                released = false;
         }
-        if (!trackedInputEdge(mInputSession.heldKeys[i], false, [&] {
-                return guardedControl(ControlOp::KeyUp, [&] { return hidKeyEdge(codes[i], false, true) == nullptr; });
-            }))
-            released = false;
-    }
-    auto releaseMouse = [&](int button, bool& held) {
-        return trackedInputEdge(held, false, [&] {
-            return guardedControl(ControlOp::MouseUp, [&] {
-                auto& device = Mouse::_instance();
-                device.feed(static_cast<char>(button), 0, device._x, device._y, 0, 0, false);
-                return true;
+        auto releaseMouse = [&](int button, bool& held) {
+            if (held) emittedEdge = true;
+            return trackedInputEdge(held, false, [&] {
+                return guardedControl(ControlOp::MouseUp, [&] {
+                    auto& device = Mouse::_instance();
+                    device.feed(static_cast<char>(button), 0, device._x, device._y, 0, 0, false);
+                    return true;
+                });
             });
-        });
-    };
-    if (!releaseMouse(1, mInputSession.heldLmb)) released = false;
-    if (!releaseMouse(2, mInputSession.heldRmb)) released = false;
+        };
+        if (!releaseMouse(1, mInputSession.heldLmb)) released = false;
+        if (!releaseMouse(2, mInputSession.heldRmb)) released = false;
+    }
+    if (emittedEdge) flushRealInput();
     if (released) mInputSession.sprintTapPhase = 0;
     mInputSession.controlCleanupPending = !released;
     publishHeldInput();
@@ -235,7 +268,7 @@ bool ProbeMod::applyRealInput(LocalPlayer&, ControlState const& state) {
     } else {
         mInputSession.sprintTapPhase = 0;
     }
-    bool const wantW = state.forward > 0.0f && (!sprintRequested || !sprintBound || mInputSession.sprintTapPhase != 2);
+    bool const wantW = state.forward > 0.0f && (!sprintRequested || sprintBound || mInputSession.sprintTapPhase != 2);
 
     bool const want[KeyCount] = {
         wantW,
@@ -255,44 +288,50 @@ bool ProbeMod::applyRealInput(LocalPlayer&, ControlState const& state) {
         mInputSession.bindings.jump,
         mInputSession.bindings.sprint,
     };
-    bool           applied = true;
-    InjectionScope injecting(mInputSession.injecting);
-    for (size_t i = 0; i < KeyCount; ++i) {
-        if (mInputSession.heldKeys[i] == want[i] || codes[i] == 0) {
-            continue;
+    bool applied     = true;
+    bool emittedEdge = false;
+    {
+        InjectionScope injecting(mInputSession.injecting);
+        for (size_t i = 0; i < KeyCount; ++i) {
+            if (mInputSession.heldKeys[i] == want[i] || codes[i] == 0) {
+                continue;
+            }
+            // Hardware is the origin a physical keyboard produces. The injection
+            // guard above keeps input_lock from dropping our own edge.
+            emittedEdge = true;
+            if (i == KeyJump && want[i]) mInputSession.jumpEdgeThisTick = true;
+            if (!trackedInputEdge(mInputSession.heldKeys[i], want[i], [&] {
+                    return guardedControl(want[i] ? ControlOp::KeyDown : ControlOp::KeyUp, [&] {
+                        return hidKeyEdge(codes[i], want[i], true) == nullptr;
+                    });
+                })) {
+                applied = false;
+                break;
+            }
         }
-        // Hardware is the origin a physical keyboard produces. The injection
-        // guard above keeps input_lock from dropping our own edge.
-        if (i == KeyJump && want[i]) mInputSession.jumpEdgeThisTick = true;
-        if (!trackedInputEdge(mInputSession.heldKeys[i], want[i], [&] {
-                return guardedControl(want[i] ? ControlOp::KeyDown : ControlOp::KeyUp, [&] {
-                    return hidKeyEdge(codes[i], want[i], true) == nullptr;
-                });
-            })) {
-            applied = false;
-            break;
+        if (!sprintBound && sprintRequested) {
+            if (mInputSession.sprintTapPhase == 1) {
+                mInputSession.sprintTapPhase = 2; // next tick release forward
+            } else if (mInputSession.sprintTapPhase == 2) {
+                mInputSession.sprintTapPhase = 3; // next tick press forward and latch sprint
+            }
         }
-    }
-    if (!sprintBound && sprintRequested) {
-        if (mInputSession.sprintTapPhase == 1) {
-            mInputSession.sprintTapPhase = 2; // next tick release forward
-        } else if (mInputSession.sprintTapPhase == 2) {
-            mInputSession.sprintTapPhase = 3; // next tick press forward and latch sprint
-        }
-    }
 
-    auto button = [this](int action, bool down, bool& held) {
-        return trackedInputEdge(held, down, [&] {
-            return guardedControl(down ? ControlOp::MouseDown : ControlOp::MouseUp, [&] {
-                auto& device = Mouse::_instance();
-                device.feed(static_cast<char>(action), down ? 1 : 0, device._x, device._y, 0, 0, false);
-                mInputSession.mouseInjected.fetch_add(1, std::memory_order_relaxed);
-                return true;
+        auto button = [&](int action, bool down, bool& held) {
+            if (held != down) emittedEdge = true;
+            return trackedInputEdge(held, down, [&] {
+                return guardedControl(down ? ControlOp::MouseDown : ControlOp::MouseUp, [&] {
+                    auto& device = Mouse::_instance();
+                    device.feed(static_cast<char>(action), down ? 1 : 0, device._x, device._y, 0, 0, false);
+                    mInputSession.mouseInjected.fetch_add(1, std::memory_order_relaxed);
+                    return true;
+                });
             });
-        });
-    };
-    if (applied) applied = button(1, state.lmb, mInputSession.heldLmb);
-    if (applied) applied = button(2, state.rmb, mInputSession.heldRmb);
+        };
+        if (applied) applied = button(1, state.lmb, mInputSession.heldLmb);
+        if (applied) applied = button(2, state.rmb, mInputSession.heldRmb);
+    }
+    if (emittedEdge) flushRealInput();
     mInputSession.controlCleanupPending = !applied;
     publishHeldInput();
     return applied;

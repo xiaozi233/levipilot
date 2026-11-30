@@ -294,6 +294,47 @@ void ProbeMod::drainInputEvents() {
                                         }
                                     }))
                                     out.error = "ui_query_fault";
+                                if (!out.error && active->query.operation == UiOperation::Screen) {
+                                    DWORD const selfPid = GetCurrentProcessId();
+                                    HWND        hwnd    = nullptr;
+                                    for (HWND candidate : {GetActiveWindow(), GetForegroundWindow()}) {
+                                        if (candidate != nullptr) {
+                                            DWORD pid = 0;
+                                            GetWindowThreadProcessId(candidate, &pid);
+                                            if (pid == selfPid) {
+                                                hwnd = candidate;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                    if (hwnd == nullptr) {
+                                        struct SearchCtx {
+                                            DWORD pid;
+                                            HWND  hwnd;
+                                        } ctx{selfPid, nullptr};
+                                        EnumWindows(
+                                            [](HWND h, LPARAM lp) -> BOOL {
+                                                auto* c   = reinterpret_cast<SearchCtx*>(lp);
+                                                DWORD pid = 0;
+                                                GetWindowThreadProcessId(h, &pid);
+                                                if (pid != c->pid) return TRUE;
+                                                if (GetWindow(h, GW_OWNER) == nullptr && IsWindowVisible(h)) {
+                                                    c->hwnd = h;
+                                                    return FALSE;
+                                                }
+                                                if (c->hwnd == nullptr && IsWindowVisible(h)) c->hwnd = h;
+                                                return TRUE;
+                                            },
+                                            reinterpret_cast<LPARAM>(&ctx)
+                                        );
+                                        hwnd = ctx.hwnd;
+                                    }
+                                    RECT rect{};
+                                    if (hwnd != nullptr && GetClientRect(hwnd, &rect)) {
+                                        out.windowWidth  = static_cast<int>(rect.right - rect.left);
+                                        out.windowHeight = static_cast<int>(rect.bottom - rect.top);
+                                    }
+                                }
                                 return InputStage::Complete;
                             });
                             wakeSpool();
@@ -319,10 +360,12 @@ void ProbeMod::drainInputEvents() {
             auto const& s = done.request->snapshot;
             if (done.request->query.operation == UiOperation::Screen)
                 out = {
-                    {"event",     "screen"      },
-                    {"name",      s.name.c_str()},
-                    {"in_world",  s.inWorld     },
-                    {"truncated", s.truncated   }
+                    {"event",         "screen"      },
+                    {"name",          s.name.c_str()},
+                    {"in_world",      s.inWorld     },
+                    {"truncated",     s.truncated   },
+                    {"window_width",  s.windowWidth },
+                    {"window_height", s.windowHeight}
                 };
             else
                 out = {

@@ -37,7 +37,7 @@
 
 ## 输入、飞行与任务
 
-默认移动、跳跃、任务和 `jump_when` 都使用当前键位对应的 Hardware HID 按键沿。直接标志、
+默认移动、跳跃、任务和 `jump_when` 都使用当前键位对应的 Hardware HID 按键沿，并在发出状态变化沿的同一游戏 tick 刷新 `InputHandler::tick()`，避免掉帧追赶的连续 tick 把按键按下与抬起合并成 0 拍丢失或 2 拍粘连（无绑定独立疾跑键时的双击 `W` 释放拍判断亦已同步修正）。直接标志、
 queue/handler 和冲量路径只在 `input_cfg force=true` 下用于 legacy 对照。
 
 事件队列固定 128 项，事件在 tick 应用与后台结果消费完成前都占有槽位。`input_event_done`
@@ -118,7 +118,7 @@ spool 每 100 ms 或 64 KB 刷盘（未刷缓冲上限 16 MiB），单文件超�
 
 ## 内存、观察点与 hook
 
-- 内存读写通过当前进程的 `ReadProcessMemory`/`WriteProcessMemory`，坏地址返回 `bad_addr`，
+- 内存读写通过当前进程的 `ReadProcessMemory`/`WriteProcessMemory`（`mem_read` 单次上限 `65536` 字节），坏地址返回 `bad_addr`，
   不靠访问违例探测。`mem_write` 默认关闭并写审计日志。
 - DR0–DR3 共四个观察点。只有装过 DR 的线程会进入命中环，其他线程事件计入 `foreign_hits`。
   `rip` 是触发后的下一条指令，`code_hex` 为其前 16 字节；`depth` 控制返回地址数量。
@@ -134,8 +134,10 @@ spool 每 100 ms 或 64 KB 刷盘（未刷缓冲上限 16 MiB），单文件超�
   `next_instruction` 分开。混合导出时顶层为 `per_hit`，以每行标记为准。执行观察不读取代码字节。
   多份快照只对当前线程暂停期间成立，不与其他线程原子同步；每命中另加至多三次内核读取，
   命中环为此预留固定存储，未请求快照时不读取这些内存。
-- 通用 VA detour 只保留四个整数参数寄存器；XMM、向量返回、隐藏返回指针和更多参数必须使用
-  typed detour。VA 校验只覆盖可执行页，不证明指令边界。
+- 通用 VA detour（共 `8` 槽，超额返回 `no_free_slot` 与 `max_slots`）在外层 detour 直接捕获
+  `_ReturnAddress()` 写入 `ret`，只保留四个整数参数寄存器；`dry_run` 检查目标函数序言前 24 字节
+  是否出现 SSE/XMM 指令（`xmm_prologue_detected`/`warning`），XMM、向量返回、隐藏返回指针和更多参数
+  仍必须使用 typed detour。VA 校验只覆盖可执行页，不证明指令边界。
 - hook/watch 命中环是进程级共享环。原始 JSON 命令省略 `since` 时从 0 读；Python
   `ModClient` 与 `Harness` 省略或传 `None` 时，使用指定 ID（未指定则该类最近一次安装）
   **安装后额外查询**所缓存的 head，缓存缺失时仍从 0 读。默认值只选择起点，不自动过滤 ID。
@@ -177,8 +179,9 @@ ECS 请求按 registry 所属线程执行。客户端 context 先核对当前客
 
 `serialize_ids` 是 `sdk_hot_path_diagnostic`：在原投递上下文同步重序列化，可能分配，不能保留
 `Packet*` 到其他线程，也不是线上原始字节。`serialize_budget_us` 默认 **1000000**（1 秒），
-0 不限；累计超预算后停止后续重序列化，记 `error=Budget` 和 `serialize_skipped`，统计暴露
-`samples/us/max_us/skipped/budget_us`。预算不能中断正在执行的 SDK 调用。
+0 不限；累计超预算后停止后续重序列化，记 `error=Budget` 和 `serialize_skipped`，`packet_stats`
+暴露 `samples/us/max_us/skipped/budget_us`，`packet_drain` 同时附带 `serialize_budget_us`/
+`serialize_us`/`serialize_remaining_us`/`serialize_skipped`。预算不能中断正在执行的 SDK 调用。
 
 ### 命令包注入
 

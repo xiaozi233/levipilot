@@ -44,10 +44,11 @@ bool ProbeMod::dispatchWorldCommand(std::string const& cmd, nlohmann::json& j) {
             auto           result = minecraft->mCommands->executeCommand(commandContext, true);
 
             nlohmann::json out;
-            out["event"]   = "command_done";
-            out["command"] = command;
-            out["success"] = static_cast<bool>(result.mSuccess);
-            out["code"]    = static_cast<int>(result.mCode);
+            out["event"]    = "command_done";
+            out["command"]  = command;
+            out["success"]  = static_cast<bool>(result.mSuccess);
+            out["code"]     = static_cast<int>(result.mCode);
+            out["category"] = static_cast<int>(result.mCategory);
             enqueue(out.dump());
         });
         return true;

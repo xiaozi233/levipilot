@@ -36,10 +36,10 @@ CI 运行 Python/native 检查及 `--cpp-format-all`（经 `LEVIPILOT_LLVM_ROOT`
 | `ping` / `status` / `state` / `diag` | 心跳、mod/生命周期状态、玩家快照、服务端可见对象诊断 |
 | `auth` | `token=...`；配置了 `pipe_token` 时在连接握手后校验访问令牌 |
 | `chat_history` | `limit=1..64`；客户端保留的聊天快照，含截断标记 |
-| `mem_read` / `mem_write` | 进程内存读写；写需 `allow_write=true`，坏地址回 `bad_addr` |
+| `mem_read` / `mem_write` | 进程内存读写（`mem_read` 单次 `1..65536` 字节）；写需 `allow_write=true`，坏地址回 `bad_addr` |
 | `probe` | 需 `addr`（取自 `blocks` 回包的地址）+ `kind=raw/block/legacy`、`len=1..64`；`addr+288` 是方块状态字 |
 | `watch_set` / `watch_clear` / `watch_list` / `watch_drain` | DR0–DR3；`depth=1..32`，拒绝 `thread=all`；`sample=true` 记录字节/QPC；`mode=x,size=1` 为执行前观察（另需 `allow_hook_va`），可配 `snapshots=[{reg:"rdx",size:32},…]`（最多三项，rcx/rdx/r8/r9 指向的 1..64 字节） |
-| `hook_install` / `hook_rm` / `hook_list` / `hook_drain` | 符号或 VA hook；VA 需 `allow_hook_va`，可选 `mem_arg` 同步快照 |
+| `hook_install` / `hook_rm` / `hook_list` / `hook_drain` | 符号或 VA hook（共 8 槽，`no_free_slot` 附 `max_slots`）；VA 需 `allow_hook_va`，可选 `mem_arg` 同步快照；`dry_run` 检查序言是否含 XMM/SSE（`xmm_prologue_detected`/`warning`），命中 `ret` 记录真实调用者返回地址 |
 | `hook_call` | 调用已支持的导出符号；当前为 `MobJump::setJumpPendingScale` |
 | `panic` / `unhook_all` | `level=hooks/tasks/all`；卸钩、清观察点、取消任务和输入，不杀进程 |
 | `diagnose` / `profile_dump` / `profile_probe` / `signature_check` | 版本、profile、锚点和签名诊断 |
@@ -74,7 +74,7 @@ Python `ModClient` / `Harness` 的 `watch_drain()`、`hook_drain()` 默认从安
 | `key_state` | 游戏键状态、LL 事件和注入计数；计数不等于游戏已收键 |
 | `mouse_event` | `move/left/right/middle/wheel/x1/x2/move_relative`；走 `MouseDevice::feed` |
 | `text_input` | 向当前输入框送字符；接受带 `input_id`，可等待 `text_input_done` |
-| `screen` / `buttons` / `mouse` / `mouse_clear` / `input_cfg` | UI/输入诊断、`mouse_clear` 清零诊断计数/锁存与 legacy 对照配置 |
+| `screen` / `buttons` / `mouse` / `mouse_clear` / `input_cfg` | UI/输入诊断（`screen` 附 `window_width`/`window_height` 客户区尺寸）、`mouse_clear` 清零诊断计数/锁存与 legacy 对照配置 |
 | `set` / `stopmove` / `jump` | `forward,strafe` 是**数值** `-1..1`（布尔会回 `bad_param`）、另外 `sprint,sneak,jump,ticks`（`0..200000` 或 `-1` 持续）；`stopmove` 清零移动请求；`jump` 触发单次起跳；默认合成当前绑定的 Hardware HID 按键 |
 | `look` | `yaw,pitch,relative,ticks`（`0..200000` 或 `-1` 持续）；`relative=false` 为绝对朝向 |
 | `click` | `button=left/right,reach`；实际破坏/放置效果须回读 |
@@ -88,7 +88,7 @@ Python `ModClient` / `Harness` 的 `watch_drain()`、`hook_drain()` 默认从安
 | 命令 | 说明 |
 | --- | --- |
 | `packet_capture` | `on,ids,sample,directions,serialize_ids,serialize_budget_us`；需 `allow_packet_capture` |
-| `packet_drain` | 定长身份记录，不含字节 |
+| `packet_drain` | 定长身份记录，不含字节；附 `serialize_budget_us`/`serialize_us`/`serialize_remaining_us`/`serialize_skipped` |
 | `packet_bytes` | 显式重序列化诊断的 `{seq,id,size,hex}`，附来源和截断 |
 | `packet_stats` | 记录、丢失、hook、锚点和重序列化预算统计 |
 | `chat_send` | 用真实命令模板发送 `CommandRequestPacket`；需 `allow_packet_inject` |
@@ -115,7 +115,7 @@ Python `ModClient` / `Harness` 的 `watch_drain()`、`hook_drain()` 默认从安
 | `equip` | 把库存栈移入 armor/offhand，附魔随栈移动 |
 | `teleport` / `reset` | 服务端权威传送；`reset` 额外清任务/输入/macro/药水效果；`ModClient.reset(..., wait_teleport=True)` 默认按 `teleport_id` 等待 `teleported`（CLI 可用 `--no-wait-teleport`） |
 | `checkpoint_save` / `checkpoint_load` / `checkpoint_list` / `checkpoint_delete` | 命名脚部坐标与朝向；load 不清药水效果 |
-| `command` | 以本地 UUID 或显式完整玩家名执行服务端命令，保留 `@s`/`~` |
+| `command` | 以本地 UUID 或显式完整玩家名执行服务端命令，保留 `@s`/`~`；`command_done` 带 `success`/`code`/`category` |
 | `worlds` / `enter_world` / `leave_world` / `signin` | 世界列表、进入、退出和登录态 |
 | `options_set` / `options_save` | 应用并保存选项；`options_set` 已包含落盘 |
 
@@ -207,7 +207,8 @@ profile、生命周期、pipe 写入超时和诊断统计。
 ### 输入、任务与传送
 
 - 默认移动/跳跃使用当前键位的 Hardware HID；`mode`/`jump_impulse` 只在 `force=true` 下做
-  legacy 对照。双击空格飞行需要 Hardware origin 且按下跨 tick。
+  legacy 对照。`applyRealInput`/`releaseRealInput` 发出按键或鼠标沿后会在同 tick 刷新
+  `InputHandler::tick()`，避免多 tick 追赶帧合并相邻按键沿。双击空格飞行需要 Hardware origin 且按下跨 tick。
 - `command` 的方块效果是 deferred，`success=false` 不代表失败；`click`、任务、封包注入的
   接受/完成回执也不代替 `blocks`/`state` 回读。
 - `interact_entity` 只转向并注入使用按钮；`mouse_event` 左右键不等于 `click`。

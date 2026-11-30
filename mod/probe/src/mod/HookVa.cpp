@@ -11,7 +11,7 @@ namespace probe::detail {
 
 namespace {
 
-constexpr std::size_t kHookSlots        = 4;
+constexpr std::size_t kHookSlots        = 8;
 constexpr std::size_t kHookRingCapacity = 1u << 12;
 constexpr std::size_t kHookMaxFrames    = 4;
 // One AABB is 24 B and a Vec3 is 12 B; 64 B also covers a small struct header.
@@ -117,7 +117,14 @@ void ensureRing() {
     }
 }
 
-void captureHit(std::size_t slot, std::uint64_t a, std::uint64_t b, std::uint64_t c, std::uint64_t d) {
+void captureHit(
+    std::size_t   slot,
+    std::uint64_t callerRet,
+    std::uint64_t a,
+    std::uint64_t b,
+    std::uint64_t c,
+    std::uint64_t d
+) {
     if (!gRing || slot >= kHookSlots) {
         return;
     }
@@ -137,7 +144,7 @@ void captureHit(std::size_t slot, std::uint64_t a, std::uint64_t b, std::uint64_
     record.b          = b;
     record.c          = c;
     record.d          = d;
-    record.ret        = reinterpret_cast<std::uint64_t>(_ReturnAddress());
+    record.ret        = callerRet;
     record.frameCount = static_cast<std::uint32_t>(
         RtlCaptureStackBackTrace(0, kHookMaxFrames, reinterpret_cast<PVOID*>(record.frames), nullptr)
     );
@@ -175,7 +182,14 @@ void detourSetJumpPendingScale(EntityContext& context, float scale) {
     // than returning a fake result. The spin is bounded and install failure
     // sets ready before removing the patch.
     waitReady(static_cast<std::size_t>(Slot));
-    captureHit(static_cast<std::size_t>(Slot), reinterpret_cast<std::uint64_t>(&context), floatBits(scale), 0, 0);
+    captureHit(
+        static_cast<std::size_t>(Slot),
+        reinterpret_cast<std::uint64_t>(_ReturnAddress()),
+        reinterpret_cast<std::uint64_t>(&context),
+        floatBits(scale),
+        0,
+        0
+    );
     if (auto origin = gSlots[Slot].originTyped.load(std::memory_order_acquire)) {
         origin(context, scale);
     }
@@ -189,8 +203,16 @@ ll::memory::FuncPtr typedDetour(std::size_t slot) {
         return ll::memory::toFuncPtr(&detourSetJumpPendingScale<1>);
     case 2:
         return ll::memory::toFuncPtr(&detourSetJumpPendingScale<2>);
-    default:
+    case 3:
         return ll::memory::toFuncPtr(&detourSetJumpPendingScale<3>);
+    case 4:
+        return ll::memory::toFuncPtr(&detourSetJumpPendingScale<4>);
+    case 5:
+        return ll::memory::toFuncPtr(&detourSetJumpPendingScale<5>);
+    case 6:
+        return ll::memory::toFuncPtr(&detourSetJumpPendingScale<6>);
+    default:
+        return ll::memory::toFuncPtr(&detourSetJumpPendingScale<7>);
     }
 }
 
@@ -198,7 +220,7 @@ template <int Slot>
 std::uint64_t detourGeneric(std::uint64_t a, std::uint64_t b, std::uint64_t c, std::uint64_t d) {
     CallbackScope callback(gCallbacks, CallbackDomain::Diagnostic);
     waitReady(static_cast<std::size_t>(Slot));
-    captureHit(static_cast<std::size_t>(Slot), a, b, c, d);
+    captureHit(static_cast<std::size_t>(Slot), reinterpret_cast<std::uint64_t>(_ReturnAddress()), a, b, c, d);
     GenericFn origin = gGenericOrigins[Slot].load(std::memory_order_acquire);
     return origin ? origin(a, b, c, d) : 0;
 }
@@ -211,9 +233,45 @@ ll::memory::FuncPtr genericDetour(std::size_t slot) {
         return ll::memory::toFuncPtr(&detourGeneric<1>);
     case 2:
         return ll::memory::toFuncPtr(&detourGeneric<2>);
-    default:
+    case 3:
         return ll::memory::toFuncPtr(&detourGeneric<3>);
+    case 4:
+        return ll::memory::toFuncPtr(&detourGeneric<4>);
+    case 5:
+        return ll::memory::toFuncPtr(&detourGeneric<5>);
+    case 6:
+        return ll::memory::toFuncPtr(&detourGeneric<6>);
+    default:
+        return ll::memory::toFuncPtr(&detourGeneric<7>);
     }
+}
+
+bool hasXmmPrologue(std::uint64_t address) {
+    std::uint8_t bytes[24]{};
+    if (!readMemory(address, bytes, sizeof(bytes))) {
+        return false;
+    }
+    for (std::size_t i = 0; i + 2 < sizeof(bytes); ++i) {
+        std::size_t p = i;
+        if (bytes[p] >= 0x40 && bytes[p] <= 0x4F) {
+            ++p;
+        }
+        if (p + 1 >= sizeof(bytes)) {
+            break;
+        }
+        if ((bytes[p] == 0xF2 || bytes[p] == 0xF3) && bytes[p + 1] == 0x0F) {
+            return true;
+        }
+        if (bytes[p] == 0x66 && p + 2 < sizeof(bytes) && bytes[p + 1] == 0x0F
+            && (bytes[p + 2] == 0x6E || bytes[p + 2] == 0x7E)) {
+            return true;
+        }
+        if (bytes[p] == 0x0F
+            && (bytes[p + 1] == 0x10 || bytes[p + 1] == 0x11 || bytes[p + 1] == 0x28 || bytes[p + 1] == 0x29)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 int findFreeSlot() {
@@ -280,13 +338,19 @@ nlohmann::json hookInstall(
 
     bool const executable = hookAddressExecutable(targetAddress);
     if (dryRun) {
+        bool const     xmmPrologue = useVa && executable && hasXmmPrologue(targetAddress);
         nlohmann::json out{
-            {"event",                "hook_dry_run"                  },
-            {"address",              targetAddress                   },
-            {"executable",           executable                      },
-            {"abi",                  useVa ? "generic4-int" : "typed"},
-            {"instruction_boundary", useVa ? "unverified" : "symbol" },
+            {"event",                 "hook_dry_run"                  },
+            {"address",               targetAddress                   },
+            {"executable",            executable                      },
+            {"abi",                   useVa ? "generic4-int" : "typed"},
+            {"instruction_boundary",  useVa ? "unverified" : "symbol" },
+            {"xmm_prologue_detected", xmmPrologue                     },
         };
+        if (xmmPrologue) {
+            out["warning"] =
+                "prologue uses XMM/SSE registers; generic4-int detour does not preserve XMM argument/return registers";
+        }
         out["symbol"] = useVa ? nlohmann::json(nullptr) : nlohmann::json(symbol);
         out["va"]     = useVa ? nlohmann::json(targetAddress) : nlohmann::json(nullptr);
         out["mem"]    = {
@@ -323,7 +387,11 @@ nlohmann::json hookInstall(
         }
         slot = findFreeSlot();
         if (slot < 0) {
-            return errorJson("no_free_slot");
+            return nlohmann::json{
+                {"event",     "error"       },
+                {"reason",    "no_free_slot"},
+                {"max_slots", kHookSlots    },
+            };
         }
         ensureRing();
 

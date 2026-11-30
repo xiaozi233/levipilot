@@ -40,6 +40,7 @@
 #include "mc/deps/core/math/Vec3.h"
 #include "mc/deps/core/utility/BinaryStream.h"
 #include "mc/deps/core/utility/MCRESULT.h"
+#include "mc/deps/input/ControllerIDtoClientMap.h"
 #include "mc/deps/input/InputEventQueue.h"
 #include "mc/deps/input/InputHandler.h"
 #include "mc/deps/input/Keyboard.h"

@@ -256,6 +256,7 @@ private:
     // input_cfg force.
     bool applyRealInput(LocalPlayer& player, ControlState const& state);
     bool releaseRealInput();
+    void flushRealInput();
     // Reads the guest's current keyboard remapping (IOptionRegistry →
     // KeyboardRemappingLayout → key.* actions). Returns true when valid.
     bool refreshBindings(bool releaseOnChange);

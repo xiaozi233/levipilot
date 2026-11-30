@@ -715,13 +715,21 @@ nlohmann::json PacketTap::drain(std::uint64_t since, std::size_t limit) {
     if (limit == 0) {
         limit = 4096;
     }
-    nlohmann::json rows  = nlohmann::json::array();
-    std::size_t    count = 0;
+    std::uint64_t const budgetUs    = mSerializeBudgetUs.load(std::memory_order_relaxed);
+    std::uint64_t const usedUs      = mSerializeUs.load(std::memory_order_relaxed);
+    std::uint64_t const remainingUs = usedUs < budgetUs ? (budgetUs - usedUs) : 0;
+    std::uint64_t const skipped     = mSerializeSkipped.load(std::memory_order_relaxed);
+    nlohmann::json      rows        = nlohmann::json::array();
+    std::size_t         count       = 0;
     if (!mRing) {
         return nlohmann::json{
-            {"event", "packet_drain"         },
-            {"hits",  nlohmann::json::array()},
-            {"count", 0                      }
+            {"event",                  "packet_drain"         },
+            {"hits",                   nlohmann::json::array()},
+            {"count",                  0                      },
+            {"serialize_budget_us",    budgetUs               },
+            {"serialize_us",           usedUs                 },
+            {"serialize_remaining_us", remainingUs            },
+            {"serialize_skipped",      skipped                },
         };
     }
     std::uint64_t cursor = start;
@@ -755,13 +763,17 @@ nlohmann::json PacketTap::drain(std::uint64_t since, std::size_t limit) {
         cursor = index + 1;
     }
     return nlohmann::json{
-        {"event", "packet_drain" },
-        {"since", since          },
-        {"next",  cursor         },
-        {"head",  head           },
-        {"lost",  lost           },
-        {"hits",  std::move(rows)},
-        {"count", count          },
+        {"event",                  "packet_drain" },
+        {"since",                  since          },
+        {"next",                   cursor         },
+        {"head",                   head           },
+        {"lost",                   lost           },
+        {"hits",                   std::move(rows)},
+        {"count",                  count          },
+        {"serialize_budget_us",    budgetUs       },
+        {"serialize_us",           usedUs         },
+        {"serialize_remaining_us", remainingUs    },
+        {"serialize_skipped",      skipped        },
     };
 }
 

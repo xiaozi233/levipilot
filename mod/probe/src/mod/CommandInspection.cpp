@@ -19,7 +19,7 @@ bool ProbeMod::dispatchInspectionCommand(std::string const& cmd, nlohmann::json&
             enqueue(out.dump());
             return true;
         }
-        std::size_t               len = std::clamp<std::size_t>(j.value("len", 16), 1, 4096);
+        std::size_t               len = std::clamp<std::size_t>(j.value("len", 16), 1, 65536);
         std::vector<std::uint8_t> bytes(len);
         out["addr"] = addr;
         out["len"]  = len;

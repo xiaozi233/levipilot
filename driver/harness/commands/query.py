@@ -36,6 +36,13 @@ class QueryCommands(PipeMixinBase):
         return self.request({"cmd": "chat_history", "limit": int(limit)}, "chat_history")
 
     def entities(self, radius: float = 16.0, limit: int = 64) -> dict[str, Any]:
+        """List nearby entities within ``radius`` blocks.
+
+        Each row exposes ``type`` (entity identifier), scalar ``x``/``y``/``z``
+        coordinates, ``runtime_id``, ``yaw``, and ``pitch`` (there is no
+        ``pos`` vector field). Teleport near distant coordinates before querying
+        so targets remain inside ``radius``.
+        """
         return self.request(
             {"cmd": "entities", "radius": float(radius), "limit": int(limit)}, "entities"
         )
@@ -43,15 +50,41 @@ class QueryCommands(PipeMixinBase):
     def blocks(self, positions: Iterable[Iterable[float]]) -> dict[str, Any]:
         return self.request({"cmd": "blocks", "positions": [list(p) for p in positions]}, "blocks")
 
+    @staticmethod
+    def _shift_aabb(box: Any, ox: float, oy: float, oz: float) -> Any:
+        if not isinstance(box, dict):
+            return box
+        bmin = box.get("min")
+        bmax = box.get("max")
+        if (
+            isinstance(bmin, list)
+            and isinstance(bmax, list)
+            and len(bmin) == 3
+            and len(bmax) == 3
+            and not box.get("empty", False)
+        ):
+            updated = dict(box)
+            updated["min"] = [float(bmin[0]) - ox, float(bmin[1]) - oy, float(bmin[2]) - oz]
+            updated["max"] = [float(bmax[0]) - ox, float(bmax[1]) - oy, float(bmax[2]) - oz]
+            return updated
+        return box
+
     def block_shapes(
         self,
         positions: Iterable[Iterable[float]],
         *,
         entity_mode: str = "none",
+        relative: bool = False,
         timeout: float | None = 10.0,
     ) -> dict[str, Any]:
-        """Inspect BlockType collision, multi-box, outline, visual, friction, and bounciness."""
-        return self.request(
+        """Inspect BlockType collision, multi-box, outline, visual, friction, and bounciness.
+
+        Note: ``collision``, ``boxes``, ``outline``, and ``visual_in_world`` are
+        returned in world coordinates by default (``visual`` is always
+        block-local). Pass ``relative=True`` to subtract each block's
+        ``pos`` ``(x, y, z)`` so boxes become block-local in ``[0, 1]``.
+        """
+        reply = self.request(
             {
                 "cmd": "block_shapes",
                 "positions": [list(p) for p in positions],
@@ -60,6 +93,33 @@ class QueryCommands(PipeMixinBase):
             "block_shapes",
             timeout=timeout,
         )
+        if not relative:
+            return reply
+        blocks = reply.get("blocks")
+        if not isinstance(blocks, list):
+            return reply
+        shifted_blocks: list[Any] = []
+        for block in blocks:
+            if not isinstance(block, dict):
+                shifted_blocks.append(block)
+                continue
+            pos = block.get("pos")
+            if not isinstance(pos, list) or len(pos) != 3:
+                shifted_blocks.append(block)
+                continue
+            ox, oy, oz = float(pos[0]), float(pos[1]), float(pos[2])
+            row = dict(block)
+            for key in ("collision", "outline", "visual_in_world"):
+                if key in row:
+                    row[key] = self._shift_aabb(row[key], ox, oy, oz)
+            if isinstance(row.get("boxes"), list):
+                row["boxes"] = [self._shift_aabb(box, ox, oy, oz) for box in row["boxes"]]
+            row["relative"] = True
+            shifted_blocks.append(row)
+        out = dict(reply)
+        out["blocks"] = shifted_blocks
+        out["relative"] = True
+        return out
 
     def dump_block_collisions(
         self,

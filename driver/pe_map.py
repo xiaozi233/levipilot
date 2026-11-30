@@ -12,7 +12,8 @@ the game binary from disk, never the running process.
     py -3.11 driver/pe_map.py --disasm 0x146667b10 -n 15
     py -3.11 driver/pe_map.py --rtti StyledWriter
 
-The binary is discovered from `MCBE_EXE`, `--exe`, or the newest
+The binary is discovered from `MCBE_EXE`, `--exe`, `LEVIPILOT_VERSION_DIR`,
+`%LOCALAPPDATA%\\LeviLauncher\\Instances\\*\\Minecraft.Windows.exe`, or legacy
 `%APPDATA%\\levilauncher.exe\\versions\\*\\Minecraft.Windows.exe`.
 """
 
@@ -29,7 +30,7 @@ from pathlib import Path
 
 import numpy as np
 from capstone import CS_ARCH_X86, CS_GRP_CALL, CS_GRP_JUMP, CS_MODE_64, Cs, CsInsn
-from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
+from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_RIP, X86_REG_RSP
 
 RUNTIME_FUNCTION = struct.Struct("<III")  # begin RVA, end RVA, unwind RVA
 IMPORT_DESCRIPTOR = struct.Struct("<IIIII")  # OFT, TimeDateStamp, Forwarder, Name, FT
@@ -138,12 +139,35 @@ class EcsComponentInfo:
 
 
 @dataclass(frozen=True)
+class DataXref:
+    slot_va: int
+    section: str
+    vtable_va: int | None = None
+    slot_index: int | None = None
+    rtti_name: str | None = None
+
+
+@dataclass(frozen=True)
+class VtableCaller:
+    insn_va: int
+    func_span: tuple[int, int] | None
+    text: str
+    call_text: str
+
+    @property
+    def func_label(self) -> str:
+        return _format_func_label(*(self.func_span or (None, None)))
+
+
+@dataclass(frozen=True)
 class _PeLayout:
     image_base: int
     sections: tuple[Section, ...]
     is_pe32_plus: bool
     import_dir_rva: int
     import_dir_size: int
+    load_config_rva: int = 0
+    load_config_size: int = 0
 
 
 def _parse_pe_layout(data: bytes | mmap.mmap) -> _PeLayout:
@@ -159,21 +183,27 @@ def _parse_pe_layout(data: bytes | mmap.mmap) -> _PeLayout:
     if magic == 0x20B:  # PE32+
         is_pe32_plus = True
         image_base = struct.unpack_from("<Q", data, optional + 24)[0]
-        num_rva_off, imp_dir_off = 108, 120
+        num_rva_off, imp_dir_off, load_cfg_off = 108, 120, 192
     elif magic == 0x10B:  # PE32
         is_pe32_plus = False
         image_base = struct.unpack_from("<I", data, optional + 28)[0]
-        num_rva_off, imp_dir_off = 92, 104
+        num_rva_off, imp_dir_off, load_cfg_off = 92, 104, 176
     else:
         raise ValueError(f"unknown optional-header magic {magic:#x}")
 
     import_dir_rva = 0
     import_dir_size = 0
+    load_config_rva = 0
+    load_config_size = 0
     if optional_size >= imp_dir_off + 8:
         num_rva = struct.unpack_from("<I", data, optional + num_rva_off)[0]
         if num_rva >= 2:
             import_dir_rva, import_dir_size = struct.unpack_from(
                 "<II", data, optional + imp_dir_off
+            )
+        if num_rva >= 11 and optional_size >= load_cfg_off + 8:
+            load_config_rva, load_config_size = struct.unpack_from(
+                "<II", data, optional + load_cfg_off
             )
 
     table = optional + optional_size
@@ -184,7 +214,15 @@ def _parse_pe_layout(data: bytes | mmap.mmap) -> _PeLayout:
         vsize, va, raw_size, raw = struct.unpack_from("<IIII", data, entry + 8)
         chars = struct.unpack_from("<I", data, entry + 36)[0]
         sections.append(Section(name, va, vsize, raw, raw_size, chars))
-    return _PeLayout(image_base, tuple(sections), is_pe32_plus, import_dir_rva, import_dir_size)
+    return _PeLayout(
+        image_base,
+        tuple(sections),
+        is_pe32_plus,
+        import_dir_rva,
+        import_dir_size,
+        load_config_rva,
+        load_config_size,
+    )
 
 
 def parse_headers(data: bytes | mmap.mmap) -> tuple[int, tuple[Section, ...]]:
@@ -413,6 +451,8 @@ class PeImage:
         self._is_pe32_plus = layout.is_pe32_plus
         self._import_dir_rva = layout.import_dir_rva
         self._import_dir_size = layout.import_dir_size
+        self._load_config_rva = layout.load_config_rva
+        self._load_config_size = layout.load_config_size
         pdata = next((s for s in self.sections if s.name == ".pdata"), None)
         blob: bytes | mmap.mmap = b""
         if pdata is not None and pdata.raw_size:
@@ -421,6 +461,8 @@ class PeImage:
         self._imports_cache: tuple[ImportEntry, ...] | None = None
         self._iat_map_cache: dict[int, ImportEntry] | None = None
         self._ecs_cache: list[EcsComponentInfo] | None = None
+        self._ecs_hash_cache: dict[int, str] | None = None
+        self._cfg_pointers_cache: dict[int, str] | None = None
         self._md_fast: Cs | None = None
         self._md_detail: Cs | None = None
 
@@ -815,11 +857,39 @@ class PeImage:
         out.sort(key=lambda item: item.insn_va)
         return out
 
+    def _cfg_pointers(self) -> dict[int, str]:
+        if self._cfg_pointers_cache is not None:
+            return self._cfg_pointers_cache
+        mapping: dict[int, str] = {}
+        if self._is_pe32_plus and self._load_config_rva:
+            lc_va = self.image_base + self._load_config_rva
+            hdr = self.read(lc_va, 4)
+            if len(hdr) == 4:
+                lc_size = struct.unpack("<I", hdr)[0]
+                if lc_size >= 0x80:
+                    raw = self.read(lc_va, 0x80)
+                    if len(raw) >= 0x80:
+                        check_va, dispatch_va = struct.unpack_from("<QQ", raw, 0x70)
+                        if check_va:
+                            mapping[check_va] = "__guard_check_icall_fptr"
+                        if dispatch_va:
+                            mapping[dispatch_va] = "__guard_dispatch_icall_fptr"
+        self._cfg_pointers_cache = mapping
+        return mapping
+
+    def _ecs_hash_map(self) -> dict[int, str]:
+        if self._ecs_hash_cache is None:
+            self._ecs_hash_cache = {info.hash_id: info.name for info in self.scan_ecs_components()}
+        return self._ecs_hash_cache
+
     # -- disassembly with annotation ---------------------------------------
     def _annotate_target(self, target: int) -> str:
         iat = self._iat_map().get(target)
         if iat is not None:
             return f"{target:#x} IAT {iat.dll}!{iat.symbol}"
+        cfg = self._cfg_pointers().get(target)
+        if cfg is not None:
+            return f"{target:#x} CFG {cfg}"
 
         section = self.section_of(target)
         if section is None:
@@ -857,6 +927,7 @@ class PeImage:
 
     def _format_disasm_insn(self, insn: CsInsn) -> str:
         target: int | None = None
+        ecs_note: str | None = None
         for op in insn.operands:
             if op.type == X86_OP_MEM and op.mem.base == X86_REG_RIP:
                 target = insn.address + insn.size + op.mem.disp
@@ -864,29 +935,60 @@ class PeImage:
             if op.type == X86_OP_IMM and insn.mnemonic in ("call", "jmp"):
                 target = int(op.imm)
                 break
+        if insn.mnemonic in ("mov", "cmp", "test", "push"):
+            for op in insn.operands:
+                if op.type == X86_OP_IMM:
+                    imm32 = int(op.imm) & 0xFFFFFFFF
+                    if imm32 >= 0x01000000:
+                        ecs_name = self._ecs_hash_map().get(imm32)
+                        if ecs_name is not None:
+                            ecs_note = f"ECS {ecs_name} ({imm32:#010x})"
+                            break
         line = _format_insn(insn.address, insn.mnemonic, insn.op_str)
+        notes: list[str] = []
         if target is not None:
-            line = f"{line}  ; {self._annotate_target(target)}"
+            notes.append(self._annotate_target(target))
+        if ecs_note is not None:
+            notes.append(ecs_note)
+        if notes:
+            line = f"{line}  ; {' | '.join(notes)}"
         return line
 
     def disassemble(self, va: int, count: int = 40) -> list[str]:
         """Disassemble ``count`` instructions from ``va`` with target annotations."""
         if count <= 0:
             return []
-        code = self.read(va, count * 15)
+        warning: str | None = None
+        decode_va = va
+        span = self.function_at(va)
+        if span is not None and span[0] < va < span[1]:
+            prefix = self.read(span[0], (va - span[0]) + 15)
+            if prefix:
+                for insn in self._disasm_fast().disasm(prefix, span[0]):
+                    if insn.address == va:
+                        break
+                    if insn.address < va < insn.address + insn.size:
+                        warning = (
+                            f"; WARNING: {va:#x} is not on an instruction boundary "
+                            f"(inside {insn.address:#x}; realigning to {insn.address:#x})"
+                        )
+                        decode_va = insn.address
+                        break
+
+        code = self.read(decode_va, count * 15)
         if not code:
             return []
 
         md = self._disasm_detail()
         lines: list[str] = []
-        for idx, insn in enumerate(md.disasm(code, va)):
+        for idx, insn in enumerate(md.disasm(code, decode_va)):
             if idx >= count:
                 break
             lines.append(self._format_disasm_insn(insn))
-        if not lines:
-            span = self.function_at(va)
-            if span is not None and span[0] < va < span[1]:
-                return self.disassemble_function(va, max_insns=count, from_va=va)
+        if warning is not None:
+            return [warning, *lines]
+        if not lines and span is not None and span[0] < va < span[1]:
+            return self.disassemble_function(va, max_insns=count, from_va=va)
         return lines
 
     def disassemble_function(
@@ -896,8 +998,8 @@ class PeImage:
         max_insns: int = 2000,
         from_va: int | None = None,
     ) -> list[str]:
-        """Disassemble the ``.pdata`` function containing ``va`` (optionally from ``from_va``)."""
-        if max_insns <= 0:
+        """Disassemble the ``.pdata`` function containing ``va`` (``max_insns=0`` for unlimited)."""
+        if max_insns < 0:
             return []
         span = self.function_at(va)
         if span is None:
@@ -910,7 +1012,9 @@ class PeImage:
         md = self._disasm_detail()
         lines: list[str] = []
         for insn in md.disasm(code, begin):
-            if insn.address >= end or len(lines) >= max_insns:
+            if insn.address >= end:
+                break
+            if max_insns > 0 and len(lines) >= max_insns:
                 break
             if from_va is not None and insn.address + insn.size <= from_va:
                 continue
@@ -965,6 +1069,165 @@ class PeImage:
     ) -> list[tuple[int, tuple[int, int] | None]]:
         """Scan for IEEE-754 little-endian float32 ``value``."""
         return self.find_bytes(struct.pack("<f", float(value)), section=section, limit=limit)
+
+    def find_u64(
+        self,
+        value: int,
+        *,
+        section: str | None = None,
+        limit: int = 64,
+    ) -> list[tuple[int, tuple[int, int] | None]]:
+        """Scan for little-endian 64-bit unsigned integer ``value`` (across .rdata/.data/.text)."""
+        pattern = struct.pack("<Q", value & 0xFFFFFFFFFFFFFFFF)
+        if section is not None:
+            return self.find_bytes(pattern, section=section, limit=limit)
+        hits: list[tuple[int, tuple[int, int] | None]] = []
+        for sec_name in (".rdata", ".data", ".text"):
+            if len(hits) >= limit:
+                break
+            hits.extend(self.find_bytes(pattern, section=sec_name, limit=limit - len(hits)))
+        return hits[:limit]
+
+    def find_data_xrefs(self, target_va: int, *, limit: int = 64) -> list[DataXref]:
+        """Scan ``.rdata`` and ``.data`` for qword pointers to ``target_va`` and candidate vtables."""
+        pattern = struct.pack("<Q", target_va & 0xFFFFFFFFFFFFFFFF)
+        hits: list[DataXref] = []
+        for sec_name in (".rdata", ".data"):
+            sec = next((s for s in self.sections if s.name == sec_name), None)
+            if sec is None or sec.raw_size < 8:
+                continue
+            sec_va_base = self.image_base + sec.va
+            for va, _ in self.find_bytes(
+                pattern, section=sec_name, limit=max(limit - len(hits), 0)
+            ):
+                vtable_va: int | None = None
+                slot_index: int | None = None
+                rtti_name: str | None = None
+                if sec_name == ".rdata" and (va - sec_va_base) % 8 == 0:
+                    cur = va
+                    for _ in range(512):
+                        prev = cur - 8
+                        raw_prev = self.read(prev, 8)
+                        if len(raw_prev) < 8:
+                            break
+                        q_prev = struct.unpack("<Q", raw_prev)[0]
+                        prev_sec = self.section_of(q_prev)
+                        if prev_sec is not None and prev_sec.is_executable:
+                            cur = prev
+                            continue
+                        break
+                    vtable_va = cur
+                    slot_index = (va - vtable_va) // 8
+                    rtti = self._find_rtti_by_vtable(vtable_va)
+                    if rtti:
+                        rtti_name = rtti[0].name
+                hits.append(
+                    DataXref(
+                        slot_va=va,
+                        section=sec_name,
+                        vtable_va=vtable_va,
+                        slot_index=slot_index,
+                        rtti_name=rtti_name,
+                    )
+                )
+                if len(hits) >= limit:
+                    return hits
+        return hits
+
+    def find_vtable_callers(self, slot_offset: int, *, limit: int = 64) -> list[VtableCaller]:
+        """Find ``.text`` virtual-slot loads/calls at ``slot_offset`` followed by indirect calls."""
+        if slot_offset < 0 or limit <= 0:
+            return []
+        text = next((s for s in self.sections if s.name == ".text"), None)
+        if text is None or text.raw_size < 8:
+            return []
+        raw = self._data[text.raw : text.raw + text.raw_size]
+        text_va_base = self.image_base + text.va
+
+        # Build fast regex prefilters matching [reg + slot_offset] encodings:
+        # 1) disp32 ModRM (mod=10 => 0x80..0xBF, excluding SIB rm=4 check is relaxed; Capstone verifies)
+        disp32 = re.escape(struct.pack("<i", slot_offset))
+        patterns = [re.compile(rb"[\x80-\xbf](?:[\x00-\xff])?" + disp32)]
+        # 2) disp8 ModRM (mod=01 => 0x40..0x7F) when representable in int8
+        if -128 <= slot_offset <= 127:
+            disp8 = re.escape(struct.pack("<b", slot_offset))
+            patterns.append(
+                re.compile(
+                    rb"(?:\xff[\x50-\x53\x55-\x57]|[\x8b\x8a\x89\x4c\x48][\x40-\x7f])" + disp8
+                )
+            )
+
+        candidate_offs: set[int] = set()
+        for pat in patterns:
+            for m in pat.finditer(raw):
+                candidate_offs.add(m.start())
+
+        md = self._disasm_detail()
+        cfg = self._cfg_pointers()
+        results: list[VtableCaller] = []
+        seen_insns: set[int] = set()
+        for off in sorted(candidate_offs):
+            starts: list[int] = []
+            if off > 0 and 0x40 <= raw[off - 1] <= 0x4F:
+                starts.append(off - 1)
+            starts.append(off)
+            for start_off in starts:
+                win_va = text_va_base + start_off
+                chunk = raw[start_off : off + 36]
+                insns = list(md.disasm(bytes(chunk), win_va))
+                if not insns:
+                    continue
+                first = insns[0]
+                if first.address in seen_insns:
+                    continue
+                matched_mem = False
+                for op in first.operands:
+                    if (
+                        op.type == X86_OP_MEM
+                        and op.mem.base not in (0, X86_REG_RIP, X86_REG_RSP)
+                        and op.mem.disp == slot_offset
+                    ):
+                        matched_mem = True
+                        break
+                if not matched_mem:
+                    continue
+                is_direct_vcall = first.mnemonic in ("call", "jmp")
+                call_text = ""
+                if is_direct_vcall:
+                    call_text = _format_insn(first.address, first.mnemonic, first.op_str)
+                elif first.mnemonic.startswith("mov"):
+                    for nxt in insns[1:]:
+                        if nxt.address - first.address > 24:
+                            break
+                        is_ind_call = nxt.mnemonic in ("call", "jmp") and (
+                            any(op.type in (X86_OP_REG, X86_OP_MEM) for op in nxt.operands)
+                        )
+                        is_cfg_call = False
+                        if nxt.mnemonic in ("call", "jmp"):
+                            for op in nxt.operands:
+                                if op.type == X86_OP_MEM and op.mem.base == X86_REG_RIP:
+                                    t = nxt.address + nxt.size + op.mem.disp
+                                    if t in cfg:
+                                        is_cfg_call = True
+                                        break
+                        if is_ind_call or is_cfg_call:
+                            call_text = _format_insn(nxt.address, nxt.mnemonic, nxt.op_str)
+                            break
+                if not is_direct_vcall and not call_text:
+                    continue
+                seen_insns.add(first.address)
+                results.append(
+                    VtableCaller(
+                        insn_va=first.address,
+                        func_span=self.function_at(first.address),
+                        text=_format_insn(first.address, first.mnemonic, first.op_str),
+                        call_text=call_text,
+                    )
+                )
+                if len(results) >= limit:
+                    return results
+                break
+        return results
 
     def find_string(
         self,
@@ -1249,15 +1512,30 @@ class PeImage:
 
 
 def default_exe() -> Path:
-    """Newest ``Minecraft.Windows.exe`` under the launcher's versions directory."""
-    explicit = os.environ.get("MCBE_EXE")
+    """Locate ``Minecraft.Windows.exe`` via env overrides, LeviLauncher Instances, or legacy versions."""
+    explicit = os.environ.get("MCBE_EXE", "").strip()
     if explicit:
-        return Path(explicit)
-    appdata = os.environ.get("APPDATA")
-    root = Path(appdata) / "levilauncher.exe" / "versions" if appdata else None
-    candidates = sorted(root.glob("*/Minecraft.Windows.exe")) if root else []
+        return Path(explicit).expanduser()
+    ver_dir = os.environ.get("LEVIPILOT_VERSION_DIR", "").strip()
+    if ver_dir:
+        candidate = Path(ver_dir).expanduser() / "Minecraft.Windows.exe"
+        if candidate.is_file():
+            return candidate
+    roots: list[Path] = []
+    local_app = os.environ.get("LOCALAPPDATA", "").strip()
+    if local_app:
+        roots.append(Path(local_app) / "LeviLauncher" / "Instances")
+    appdata = os.environ.get("APPDATA", "").strip()
+    if appdata:
+        roots.append(Path(appdata) / "levilauncher.exe" / "versions")
+    candidates: list[Path] = []
+    for root in roots:
+        if root.is_dir():
+            candidates.extend(sorted(root.glob("*/Minecraft.Windows.exe")))
     if not candidates:
-        raise FileNotFoundError("no Minecraft.Windows.exe found; pass --exe or set MCBE_EXE")
+        raise FileNotFoundError(
+            "no Minecraft.Windows.exe found; pass --exe, set MCBE_EXE, or set LEVIPILOT_VERSION_DIR"
+        )
     return max(candidates, key=lambda path: path.stat().st_mtime)
 
 
@@ -1328,7 +1606,14 @@ def _print_disasm(image: PeImage, va: int, count: int) -> int:
     return 0
 
 
-def _print_func(image: PeImage, va: int, max_insns: int, *, from_va: int | None = None) -> int:
+def _print_func(
+    image: PeImage,
+    va: int,
+    max_insns: int,
+    *,
+    from_va: int | None = None,
+    grep: str | None = None,
+) -> int:
     span = image.function_at(va)
     if span is None:
         print(f"no .pdata function covering {va:#x}")
@@ -1336,6 +1621,14 @@ def _print_func(image: PeImage, va: int, max_insns: int, *, from_va: int | None 
     begin, end = span
     lines = image.disassemble_function(va, max_insns=max_insns, from_va=from_va)
     suffix = f" from {from_va:#x}" if from_va is not None else ""
+    if grep:
+        try:
+            rx = re.compile(grep, re.IGNORECASE)
+            lines = [line for line in lines if rx.search(line)]
+        except re.error:
+            needle = grep.lower()
+            lines = [line for line in lines if needle in line.lower()]
+        suffix += f", grep={grep!r}"
     print(f"function {begin:#x}..{end:#x} (size {end - begin:#x}, {len(lines)} insn(s){suffix}):")
     if lines:
         print("\n".join(lines))
@@ -1359,6 +1652,7 @@ def _print_find_hits(
         image._scan_rip_xrefs(sorted({va for va, _ in hits})) if (with_xrefs and hits) else {}
     )
     filtered: list[tuple[int, tuple[int, int] | None, list[RipXref]]] = []
+    truncated = False
     for va, span in hits:
         xrefs = xrefs_map.get(va, [])
         if in_func_span is not None:
@@ -1368,11 +1662,16 @@ def _print_find_hits(
                     continue
             elif not _in_span(va, in_func_span):
                 continue
-        filtered.append((va, span, xrefs))
         if len(filtered) >= limit:
+            truncated = True
             break
+        filtered.append((va, span, xrefs))
 
     print(f"{label}: {len(filtered)} hit(s)")
+    if truncated:
+        print(
+            f"TRUNCATED: showing {len(filtered)}+ hit(s) at limit={limit} (pass --limit N for more)"
+        )
     for va, span, xrefs in filtered:
         sec = image.section_of(va)
         sec_name = sec.name if sec is not None else "?"
@@ -1393,23 +1692,29 @@ def _print_find_strings(
     with_xrefs: bool = False,
     in_func_span: tuple[int, int] | None = None,
 ) -> int:
-    scan_limit = max(limit, 1024) if (in_func_span is not None and with_xrefs) else limit
+    scan_limit = max(limit + 1, 1025) if (in_func_span is not None and with_xrefs) else limit + 1
     hits = image.find_string(query, ignore_case=ignore_case, limit=scan_limit)
     xrefs_map = (
         image._scan_rip_xrefs(sorted({va for va, _ in hits})) if (with_xrefs and hits) else {}
     )
     filtered: list[tuple[int, str, list[RipXref]]] = []
+    truncated = False
     for va, text in hits:
         xrefs = xrefs_map.get(va, [])
         if in_func_span is not None and with_xrefs:
             xrefs = [x for x in xrefs if _in_span(x.insn_va, in_func_span)]
             if not xrefs:
                 continue
-        filtered.append((va, text, xrefs))
         if len(filtered) >= limit:
+            truncated = True
             break
+        filtered.append((va, text, xrefs))
 
     print(f"strings matching {query!r}: {len(filtered)} hit(s)")
+    if truncated:
+        print(
+            f"TRUNCATED: showing {len(filtered)}+ hit(s) at limit={limit} (pass --limit N for more)"
+        )
     for va, text, xrefs in filtered:
         print(f"  {va:#x}  {text!r}")
         if with_xrefs:
@@ -1481,7 +1786,7 @@ def _print_ecs_hash(
         print(
             f"ECS hash {val:#010x}: {info.name}  (descriptor {info.desc_va:#x}, {info.func_label})"
         )
-    scan_limit = max(limit, 1024) if in_func_span is not None else limit
+    scan_limit = max(limit + 1, 1025) if in_func_span is not None else limit + 1
     hits = image.find_u32(val, section=".text", limit=scan_limit)
     return _print_find_hits(
         image,
@@ -1503,12 +1808,79 @@ def _print_ecs_find(
     matches = image.find_ecs_by_name(query)
     shown = matches[: max(0, limit)]
     print(f"ECS components matching {query!r}: {len(matches)} match(es)")
+    if len(matches) > len(shown):
+        print(
+            f"TRUNCATED: showing {len(shown)} of {len(matches)} match(es) (pass --limit N for more)"
+        )
     for idx, info in enumerate(shown):
         print(f"  {info.hash_id:#010x}  {info.name:42s}  desc {info.desc_va:#x}  {info.func_label}")
         if with_xrefs and idx < 10:
             for va, span in image.find_u32(info.hash_id, section=".text", limit=10):
                 func_label = _format_func_label(*span) if span is not None else ".text"
                 print(f"    use  {va:#x}  {func_label}")
+    return 0
+
+
+def _print_read(image: PeImage, va: int, length: int, fmt: str) -> int:
+    if length <= 0:
+        print("length must be positive")
+        return 1
+    raw = image.read(va, length)
+    if not raw:
+        print(f"{va:#x}: unreadable or outside mapped section")
+        return 1
+    if fmt == "str":
+        text = raw.split(b"\x00", 1)[0].decode("utf-8", "replace")
+        print(f"{va:#x} ({len(raw)} B): {text!r}")
+        return 0
+    if fmt in ("u32", "f32"):
+        elem = "<I" if fmt == "u32" else "<f"
+        vals = [struct.unpack_from(elem, raw, off)[0] for off in range(0, len(raw) - 3, 4)]
+        rendered = ", ".join(f"{v:#010x}" if fmt == "u32" else f"{v:.9g}" for v in vals)
+        print(f"{va:#x} [{fmt} x{len(vals)}]: {rendered}")
+        return 0
+    if fmt in ("u64", "f64"):
+        elem = "<Q" if fmt == "u64" else "<d"
+        vals = [struct.unpack_from(elem, raw, off)[0] for off in range(0, len(raw) - 7, 8)]
+        rendered = ", ".join(f"{v:#018x}" if fmt == "u64" else f"{v:.12g}" for v in vals)
+        print(f"{va:#x} [{fmt} x{len(vals)}]: {rendered}")
+        return 0
+    for off in range(0, len(raw), 16):
+        chunk = raw[off : off + 16]
+        hex_part = " ".join(f"{b:02x}" for b in chunk)
+        ascii_part = "".join(chr(b) if 0x20 <= b < 0x7F else "." for b in chunk)
+        print(f"  {va + off:#x}: {hex_part:<47s}  |{ascii_part}|")
+    return 0
+
+
+def _print_data_xrefs(image: PeImage, target_va: int, *, limit: int = 64) -> int:
+    hits = image.find_data_xrefs(target_va, limit=limit + 1)
+    truncated = len(hits) > limit
+    shown = hits[:limit]
+    print(f"data xrefs to {target_va:#x}: {len(shown)} hit(s)")
+    if truncated:
+        print(f"TRUNCATED: showing {len(shown)}+ hit(s) at limit={limit} (pass --limit N for more)")
+    for hit in shown:
+        detail = f"[{hit.section}]"
+        if hit.vtable_va is not None and hit.slot_index is not None:
+            detail += f"  vtable~{hit.vtable_va:#x}[{hit.slot_index}]"
+        if hit.rtti_name:
+            detail += f"  ({hit.rtti_name})"
+        print(f"  {hit.slot_va:#x}  {detail}")
+    return 0
+
+
+def _print_vtcallers(image: PeImage, slot_offset: int, *, limit: int = 64) -> int:
+    hits = image.find_vtable_callers(slot_offset, limit=limit + 1)
+    truncated = len(hits) > limit
+    shown = hits[:limit]
+    slot_idx = f"slot {slot_offset // 8}" if slot_offset % 8 == 0 else "unaligned"
+    print(f"vtable callers at +0x{slot_offset:x} ({slot_idx}): {len(shown)} hit(s)")
+    if truncated:
+        print(f"TRUNCATED: showing {len(shown)}+ hit(s) at limit={limit} (pass --limit N for more)")
+    for hit in shown:
+        suffix = f"  -> {hit.call_text}" if hit.call_text and hit.call_text != hit.text else ""
+        print(f"  {hit.insn_va:#x}  {hit.func_label:34s}  {hit.text}{suffix}")
     return 0
 
 
@@ -1521,6 +1893,19 @@ def main() -> int:
     )
     parser.add_argument(
         "--from", dest="from_va", metavar="VA", default=None, help="start VA for --func"
+    )
+    parser.add_argument(
+        "--grep",
+        dest="grep_pat",
+        metavar="PATTERN",
+        default=None,
+        help="filter --func output by case-insensitive regex/substring",
+    )
+    parser.add_argument(
+        "--fmt",
+        choices=("hex", "u32", "u64", "f32", "f64", "str"),
+        default="hex",
+        help="display format for --read",
     )
     parser.add_argument("--section", default=None, help="section filter for --find-u32/--find-f32")
     parser.add_argument("--limit", type=int, default=64, help="max results for --find-* scans")
@@ -1542,18 +1927,30 @@ def main() -> int:
     mode.add_argument("--sections", action="store_true", help="print the section table")
     mode.add_argument("--xrefs", metavar="VA", help="find .text RIP-relative xrefs to VA")
     mode.add_argument(
+        "--data-xrefs",
+        metavar="VA",
+        help="find .rdata/.data qword pointers to VA and candidate vtable slots",
+    )
+    mode.add_argument(
         "--iat", nargs="?", const="", default=None, metavar="FILTER", help="list IAT imports"
     )
     mode.add_argument("--import-xrefs", metavar="SYMBOL", help="find .text xrefs to IAT import")
     mode.add_argument("--disasm", metavar="VA", help="disassemble with annotations from VA")
-    mode.add_argument("--func", metavar="VA", help="disassemble entire .pdata function covering VA")
+    mode.add_argument("--func", metavar="VA", help="disassemble .pdata function (-n 0 for all)")
+    mode.add_argument("--read", nargs=2, metavar=("VA", "LEN"), help="read bytes from VA")
     mode.add_argument("--find-u32", metavar="INT", help="find little-endian uint32 constant")
+    mode.add_argument("--find-u64", metavar="INT", help="find little-endian uint64 constant")
     mode.add_argument("--find-f32", metavar="FLOAT", help="find little-endian float32 constant")
     mode.add_argument("--find-str", metavar="TEXT", help="find printable UTF-8/ASCII strings")
     mode.add_argument("--ecs-hash", metavar="HASH", help="resolve EnTT ECS component hash and uses")
     mode.add_argument("--ecs-find", metavar="NAME", help="search EnTT ECS components by name")
     mode.add_argument(
         "--vtable-slot", type=int, metavar="SLOT", help="group RTTI classes by vtable[SLOT]"
+    )
+    mode.add_argument(
+        "--vtcallers",
+        metavar="OFFSET",
+        help="find .text vtable callers at byte offset (e.g. 0xD8)",
     )
     mode.add_argument("--rtti", metavar="VA_OR_NAME", help="inspect MSVC RTTI by vtable VA or name")
     args = parser.parse_args()
@@ -1562,16 +1959,20 @@ def main() -> int:
         [
             args.sections,
             args.xrefs is not None,
+            args.data_xrefs is not None,
             args.iat is not None,
             args.import_xrefs is not None,
             args.disasm is not None,
             args.func is not None,
+            args.read is not None,
             args.find_u32 is not None,
+            args.find_u64 is not None,
             args.find_f32 is not None,
             args.find_str is not None,
             args.ecs_hash is not None,
             args.ecs_find is not None,
             args.vtable_slot is not None,
+            args.vtcallers is not None,
             args.rtti is not None,
         ]
     )
@@ -1597,6 +1998,8 @@ def main() -> int:
             return 0
         if args.xrefs is not None:
             return _print_xrefs(image, int(args.xrefs, 0))
+        if args.data_xrefs is not None:
+            return _print_data_xrefs(image, int(args.data_xrefs, 0), limit=args.limit)
         if args.iat is not None:
             return _print_iat(image, args.iat)
         if args.import_xrefs is not None:
@@ -1605,10 +2008,19 @@ def main() -> int:
             return _print_disasm(image, int(args.disasm, 0), args.count or 40)
         if args.func is not None:
             from_va = int(args.from_va, 0) if args.from_va is not None else None
-            return _print_func(image, int(args.func, 0), args.count or 2000, from_va=from_va)
+            max_insns = args.count if args.count is not None else 2000
+            return _print_func(
+                image,
+                int(args.func, 0),
+                max_insns,
+                from_va=from_va,
+                grep=args.grep_pat,
+            )
+        if args.read is not None:
+            return _print_read(image, int(args.read[0], 0), int(args.read[1], 0), args.fmt)
         if args.find_u32 is not None:
             val = int(args.find_u32, 0) & 0xFFFFFFFF
-            scan_limit = max(args.limit, 1024) if in_func_span is not None else args.limit
+            scan_limit = max(args.limit + 1, 1025) if in_func_span is not None else args.limit + 1
             hits = image.find_u32(val, section=args.section, limit=scan_limit)
             return _print_find_hits(
                 image,
@@ -1618,10 +2030,22 @@ def main() -> int:
                 in_func_span=in_func_span,
                 limit=args.limit,
             )
+        if args.find_u64 is not None:
+            val64 = int(args.find_u64, 0) & 0xFFFFFFFFFFFFFFFF
+            scan_limit = max(args.limit + 1, 1025) if in_func_span is not None else args.limit + 1
+            hits = image.find_u64(val64, section=args.section, limit=scan_limit)
+            return _print_find_hits(
+                image,
+                f"u64 {val64:#018x}",
+                hits,
+                with_xrefs=args.with_xrefs,
+                in_func_span=in_func_span,
+                limit=args.limit,
+            )
         if args.find_f32 is not None:
             val_f = float(args.find_f32)
             bits = struct.unpack("<I", struct.pack("<f", val_f))[0]
-            scan_limit = max(args.limit, 1024) if in_func_span is not None else args.limit
+            scan_limit = max(args.limit + 1, 1025) if in_func_span is not None else args.limit + 1
             hits = image.find_f32(val_f, section=args.section, limit=scan_limit)
             return _print_find_hits(
                 image,
@@ -1656,6 +2080,8 @@ def main() -> int:
             )
         if args.vtable_slot is not None:
             return _print_vtable_slot(image, args.vtable_slot, args.filter)
+        if args.vtcallers is not None:
+            return _print_vtcallers(image, int(args.vtcallers, 0), limit=args.limit)
         if args.rtti is not None:
             return _print_rtti(image, args.rtti)
         if args.address is None:

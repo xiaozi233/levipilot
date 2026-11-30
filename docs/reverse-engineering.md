@@ -64,27 +64,32 @@
 
 ### 2.1 离线 PE 静态分析（`driver/pe_map.py`）
 
-不启动游戏或 IDA 即可直接对磁盘上的 `Minecraft.Windows.exe`（默认发现 `%APPDATA%\levilauncher.exe\versions\*\Minecraft.Windows.exe`，也可传 `--exe` 或 `MCBE_EXE`）做纯离线 PE 查询：
+不启动游戏或 IDA 即可直接对磁盘上的 `Minecraft.Windows.exe`（自动探测 `MCBE_EXE`、`LEVIPILOT_VERSION_DIR`、
+`%LOCALAPPDATA%\LeviLauncher\Instances\*` 或旧 `versions\*`，也可 `--exe` 覆盖）做纯离线 PE 查询：
 
 ```bash
 # 查看区段与特定 VA 所属的 .pdata 函数边界
 py -3.11 driver/pe_map.py --sections
 py -3.11 driver/pe_map.py 0x146667b10
 
-# 1) 全 .text RIP 相对交叉引用（含所在 .pdata 函数或 <leaf> 及反汇编指令）
+# 1) 全 .text RIP 相对交叉引用与数据段 qword / vtable 槽引用
 py -3.11 driver/pe_map.py --xrefs 0x151d6973c
+py -3.11 driver/pe_map.py --data-xrefs <method_va>
+py -3.11 driver/pe_map.py --vtcallers 0xD8
 
 # 2) 解析 PE 导入表（可选子串过滤）与导入槽在 .text 的调用点
 py -3.11 driver/pe_map.py --iat sinf
 py -3.11 driver/pe_map.py --import-xrefs sinf
 
-# 3) Capstone 反汇编并自动标注 IAT、.pdata 函数范围与 .rdata/.data 常量/字符串预览；
-#    --disasm 若落在已知函数指令中间会自动从函数边界对齐；--func 支持 --from <va> 切片
+# 3) Capstone 反汇编并自动标注 IAT、CFG 跳板、ECS 哈希、.pdata 函数范围与 .rdata 预览；
+#    --disasm 非指令边界会打印 WARNING 并对齐；--func 支持 --from <va>、-n 0（不限）与 --grep
 py -3.11 driver/pe_map.py --disasm 0x146667b10 -n 15
-py -3.11 driver/pe_map.py --func 0x146667b10 [--from 0x146667b60 -n 30]
+py -3.11 driver/pe_map.py --func 0x146667b10 [--from 0x146667b60 -n 0 --grep "mulss|addss"]
+py -3.11 driver/pe_map.py --read 0x14e76d2d8 4 --fmt f32
 
-# 4) 常量、字符串、EnTT ECS 组件与虚表槽位扫描（--with-xrefs 列出 .text 交叉引用，--in-func 限定函数）
+# 4) 常量、字符串、EnTT ECS 组件与虚表槽位扫描（达 --limit 截断会打印 TRUNCATED 提示）
 py -3.11 driver/pe_map.py --find-u32 0x60fc5a9a --with-xrefs
+py -3.11 driver/pe_map.py --find-u64 0x140001000
 py -3.11 driver/pe_map.py --find-f32 0.1825 --with-xrefs --in-func <va>
 py -3.11 driver/pe_map.py --find-str SwimSpeedMultiplier --with-xrefs
 py -3.11 driver/pe_map.py --ecs-hash 0xdec6d40f
@@ -125,8 +130,8 @@ rows[-1].mem_ok       # False = 参数不是可读指针（不会崩）
 
 - **`RecordSession` 命名类型解码**：`watch` 槽支持附带可选 `"name"`、`"fmt"`（`u64`/`u32`/`i32`/`f32`/`f64`/`hex`/`bit:<N>`）、`"bits": {"flag": bit_idx}` 与 `"omit_raw": True`；`rec.decoded_watch` 与 `rec.rows` 会自动按槽位展开解码值，无需手写 `struct.unpack`。
 - **`RecordTick` 与 `mPosDelta` 1 拍相位差**：`recordTick` 在 `safeTickPost` 采样，因此同一行里的 `vx/vy/vz`（已完成位移 `mPos - mPosPrev`）反映刚刚跑完的那轮移动，而 watch 读出的 `StateVectorComponent::mPosDelta`（`+0x18..+0x20`）已经包含下一拍输入/跳跃预写入的待用位移（例如按 Space 起跳首帧会看到 `vy=0.0, mpdY=0.2`）。
-- **常用实验夹具（`driver/harness/lab.py`）**：`LabSession` 自动启用并恢复 `focus_cfg`、模式、位置与可选清理框；`heal_clean()` 瞬间回满血后立即清掉残留 `instant_health`；`clear_armor_and_wait()` 轮询 `armor` 清空并额外等待同步拍，避免脱甲 1-tick 伪影。
-- **后台会话复用与结案**：多轮调探针时先用 `py -3.11 driver/dev.py run --world "<world>" --background` 启动后台不暂停实例，之后重复运行 `py -3.11 driver/dev.py exec "py -3.11 ..."`（结束加 `--stop-after`）；`landing.py claim` 会校验 Markdown `#anchor`，定稿后可用 `landing.py end --case <slug> --close` 直接归档。
+- **常用实验夹具（`driver/harness/lab.py`）**：`LabSession` 自动启用并恢复 `focus_cfg`、模式、位置与可选清理框；`fill_verified()` 按单轴 ≤60 / 32768 体积自动切块并抽样回读重试；`ensure_ground()` 校验且必要时修补脚下方块后沉降；`teleport_settle()` 绕开同位传送 no-op；`hold()` 封装 `set_input(..., ticks=-1)` 持续态；`set_hand_verified()` 与 `summon_near()` 带回读重试；`heal_clean()` 瞬间回满血后立即清掉残留 `instant_health`；`clear_armor_and_wait()` 轮询 `armor` 清空并额外等待同步拍，避免脱甲 1-tick 伪影；`IdleInterruptGuard` 与 `OptionsBackup` 提供空闲/打断守卫与字节级 `options.txt` 备份还原。
+- **后台会话复用、IDA CLI 与结案**：多轮调探针时先用 `py -3.11 driver/dev.py run --world "<world>" --background` 启动后台不暂停实例，之后重复运行 `py -3.11 driver/dev.py exec "py -3.11 ..."`（结束加 `--stop-after`）；`driver/ida.py` 支持 `--i64`、自动跟随 `_meta.ida_mcp.download_url` 拿完整反编译、自动注解 IEEE-754 f32 字面量（可用 `--no-annotate-f32` 关闭）、错误附带工具 schema 提示及 `stop` 安全关库停掉对应 `--port` supervisor；`landing.py claim` 会校验 Markdown `#anchor`，`reopen`/`link`/`probe`（默认 1800s 超时）全部写 LF，`close` 在 `report.md` 标出已被勘误撤回的条目。
 
 ---
 
@@ -230,7 +235,7 @@ ActionSprintTrigger 注册在先 ⇒ **写位先于阻力**。旧结论撤回。
 
    深度越大，VEH 每命中一次的回溯成本越高，环形缓冲占用也越大（`65536 × (48 + 8×depth) B`，
    32 帧约 20 MB）；目前由 Python API 与管道协议暴露，CLI 暂未添加 `--depth`。
-6. **钩子只有 4 个槽**（`no_free_slot`）；先规划钩谁，必要时先 `hook_rm`。
+6. **钩子共有 8 个槽**（`no_free_slot` 附 `max_slots`）；安装前可用 `dry_run=True` 检查目标序言是否含 XMM/SSE 指令，必要时先 `hook_rm`。
 7. **VA 钩子要运行时地址**（`base + (static - 0x140000000)`），传静态 VA 会
    `not_executable`；`base` 用 Toolhelp32/psapi 枚举模块。
 8. **观察点命中同一字节的任意写**：ADF 字节经常被 bit34、脏标记、XOR 同步写碰到；

@@ -675,5 +675,58 @@ class BuildEnvTests(unittest.TestCase):
             self.assertNotIn(r"Z:\nonexistent\llvm\bin", env["PATH"])
 
 
+class VersionDirAndVoidSettleTests(unittest.TestCase):
+    def test_default_version_dir_prefers_instances_and_mcbe_exe(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            local = root / "local"
+            roaming = root / "roaming"
+            inst = local / "LeviLauncher" / "Instances" / "1.26.51.01"
+            inst.mkdir(parents=True)
+            with patch.dict(
+                os.environ,
+                {
+                    "LEVIPILOT_VERSION_DIR": "",
+                    "MCBE_EXE": "",
+                    "LEVIPILOT_VERSION": "1.26.51.01",
+                    "LOCALAPPDATA": str(local),
+                    "APPDATA": str(roaming),
+                },
+                clear=False,
+            ):
+                self.assertEqual(dev._default_version_dir(), inst)
+
+            exe = root / "custom" / "Minecraft.Windows.exe"
+            exe.parent.mkdir(parents=True)
+            exe.write_bytes(b"MZ")
+            with patch.dict(
+                os.environ,
+                {
+                    "LEVIPILOT_VERSION_DIR": "",
+                    "MCBE_EXE": str(exe),
+                },
+                clear=False,
+            ):
+                self.assertEqual(dev._default_version_dir(), exe.parent)
+
+    def test_wait_settled_rejects_void_feet_y(self) -> None:
+        client = MagicMock()
+        ticks = iter(range(1, 20))
+        client.state.side_effect = lambda: {
+            "in_world": True,
+            "tick": next(ticks),
+            "on_ground": True,
+            "vx": 0.0,
+            "vy": 0.0,
+            "vz": 0.0,
+            "feet_y": -104.0,
+        }
+        with (
+            patch.object(dev.time, "monotonic", side_effect=[0.0, 0.1, 0.2, 2.0]),
+            patch.object(dev.time, "sleep"),
+        ):
+            self.assertFalse(dev.wait_settled(client, timeout=1.0))
+
+
 if __name__ == "__main__":
     unittest.main()

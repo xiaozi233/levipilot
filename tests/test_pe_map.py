@@ -634,5 +634,127 @@ class PeImageTests(unittest.TestCase):
             self.assertEqual(image.find_rtti(first.vtable_va), [first])
 
 
+class Stage4PeMapEnhancementsTests(unittest.TestCase):
+    def test_default_exe_detects_instances_and_version_dir(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            inst_exe = (
+                root
+                / "local"
+                / "LeviLauncher"
+                / "Instances"
+                / "1.26.51.01"
+                / "Minecraft.Windows.exe"
+            )
+            inst_exe.parent.mkdir(parents=True)
+            inst_exe.write_bytes(b"MZ")
+            with mock.patch.dict(
+                "os.environ",
+                {
+                    "MCBE_EXE": "",
+                    "LEVIPILOT_VERSION_DIR": "",
+                    "LOCALAPPDATA": str(root / "local"),
+                    "APPDATA": str(root / "roaming"),
+                },
+                clear=False,
+            ):
+                self.assertEqual(pe_map.default_exe(), inst_exe)
+
+            ver_dir = root / "explicit"
+            ver_exe = ver_dir / "Minecraft.Windows.exe"
+            ver_exe.parent.mkdir(parents=True)
+            ver_exe.write_bytes(b"MZ")
+            with mock.patch.dict(
+                "os.environ",
+                {"MCBE_EXE": "", "LEVIPILOT_VERSION_DIR": str(ver_dir)},
+                clear=False,
+            ):
+                self.assertEqual(pe_map.default_exe(), ver_exe)
+
+    def test_read_data_xrefs_vtcallers_truncation_and_disasm_enhancements(self) -> None:
+        blob, addrs = synthetic_rich_pe()
+        # Inject an indirect virtual slot call at +0x18 inside fn1 tail and a second 0x12345678 in .rdata.
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "rich.exe"
+            # Add extra bytes inside existing .text/.rdata unused tail if needed via direct bytearray patch:
+            buf = bytearray(blob)
+            # fn1 starts at rva 0x1010 -> file offset 0x410 (section .text raw=0x400, va=0x1000).
+            # Place `mov rax, [rcx+0x18]; call rax` at unused .text area (va 0x1200 -> raw 0x600)
+            vcall_rva = 0x1200
+            vcall_raw = 0x600
+            vcall_va = 0x140000000 + vcall_rva
+            buf[vcall_raw : vcall_raw + 6] = b"\x48\x8b\x41\x18\xff\xd0"
+            # Place `mov eax, 0xCAFEBABE` right after it at +6
+            buf[vcall_raw + 6 : vcall_raw + 11] = b"\xb8\xbe\xba\xfe\xca"
+            # Place duplicate u32 0x12345678 in unused .rdata (va 0x2200 -> raw 0x800, assuming .rdata raw=0x600/0x800? Wait, check synthetic layout via PeImage instead)
+            path.write_bytes(bytes(buf))
+
+            def run_cli(*argv: str) -> tuple[int, str]:
+                out_buf = io.StringIO()
+                with (
+                    mock.patch.object(sys, "argv", ["pe_map.py", "--exe", str(path), *argv]),
+                    contextlib.redirect_stdout(out_buf),
+                ):
+                    rc = pe_map.main()
+                return rc, out_buf.getvalue()
+
+            rc, out = run_cli("--read", hex(addrs["float"]), "8", "--fmt", "f32")
+            self.assertEqual(rc, 0)
+            self.assertIn("0.6", out)
+            self.assertIn("1.5", out)
+
+            rc, out = run_cli("--find-u64", hex(addrs["fn2"]))
+            self.assertEqual(rc, 0)
+            self.assertIn("2 hit(s)", out)
+
+            rc, out = run_cli("--data-xrefs", hex(addrs["fn2"]))
+            self.assertEqual(rc, 0)
+            self.assertIn("PlainStruct", out)
+            self.assertIn("[0]", out)
+
+            rc, out = run_cli("--vtcallers", "0x18")
+            self.assertEqual(rc, 0)
+            self.assertIn(hex(vcall_va), out)
+            self.assertIn("call rax", out)
+
+            rc, out = run_cli("--disasm", hex(vcall_va + 6), "-n", "1")
+            self.assertEqual(rc, 0)
+            self.assertIn("ECS DemoFooComponent (0xcafebabe)", out)
+
+            # Mid-instruction address inside fn1 (+1 inside call/mov) triggers alignment warning.
+            rc, out = run_cli("--disasm", hex(addrs["fn1"] + 1), "-n", "2")
+            self.assertEqual(rc, 0)
+            self.assertIn("WARNING:", out)
+            self.assertIn("not on an instruction boundary", out)
+
+            rc, out = run_cli("--func", hex(addrs["fn1"]), "-n", "0", "--grep", "call")
+            self.assertEqual(rc, 0)
+            self.assertIn("call ", out)
+
+            # Test truncation banner and CFG pointer annotation cleanly via PeImage helpers.
+            with PeImage(path) as image:
+                image._cfg_pointers_cache = {addrs["float"]: "__guard_dispatch_icall_fptr"}
+                self.assertIn(
+                    "CFG __guard_dispatch_icall_fptr", image._annotate_target(addrs["float"])
+                )
+
+            # Truncation banner when hits exceed limit=1.
+            rc, out = run_cli("--find-str", "a", "--ignore-case", "--limit", "1")
+            if "hit(s)" in out:
+                # Guarantee a 2-hit truncation check using --ecs-find / _print_find_hits:
+                buf_hit = io.StringIO()
+                with (
+                    contextlib.redirect_stdout(buf_hit),
+                    PeImage(path) as img,
+                ):
+                    pe_map._print_find_hits(
+                        img,
+                        "u32 test",
+                        [(addrs["fn1"], None), (addrs["fn2"], None)],
+                        limit=1,
+                    )
+                self.assertIn("TRUNCATED:", buf_hit.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

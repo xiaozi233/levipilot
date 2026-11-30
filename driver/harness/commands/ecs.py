@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from ..errors import ModProtocolError
 from ._protocol import PipeMixinBase
 
 
@@ -46,18 +47,33 @@ class EcsCommands(PipeMixinBase):
         component_id: int,
         *,
         length: int = 0,
+        allow_missing: bool = False,
         timeout: float | None = None,
     ) -> dict[str, Any]:
-        return self.request(
-            {
-                "cmd": "ecs_component",
-                "runtime_id": int(runtime_id),
-                "component_id": int(component_id),
-                "len": int(length),
-            },
-            "ecs_component",
-            timeout=timeout,
-        )
+        """Read one ECS component. With ``allow_missing=True``, missing returns ``present=False``."""
+        try:
+            reply = self.request(
+                {
+                    "cmd": "ecs_component",
+                    "runtime_id": int(runtime_id),
+                    "component_id": int(component_id),
+                    "len": int(length),
+                },
+                "ecs_component",
+                timeout=timeout,
+            )
+        except ModProtocolError as exc:
+            if allow_missing and "component_not_found" in str(exc):
+                return {
+                    "event": "ecs_component",
+                    "present": False,
+                    "runtime_id": int(runtime_id),
+                    "component_id": int(component_id),
+                    "reason": "component_not_found",
+                }
+            raise
+        reply.setdefault("present", True)
+        return reply
 
     def ecs_read_batch(
         self,

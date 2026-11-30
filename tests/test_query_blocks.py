@@ -275,6 +275,58 @@ class BlockShapesPayloadTests(unittest.TestCase):
             },
         )
 
+    def test_block_shapes_relative_and_ecs_component_allow_missing(self) -> None:
+        client = FakeClient()
+        client._session.stream.lines.put(
+            {
+                "event": "block_shapes",
+                "ok": True,
+                "entity_mode": "none",
+                "blocks": [
+                    {
+                        "pos": [1400, -61, 1400],
+                        "collision": {
+                            "min": [1400.0, -61.0, 1400.0],
+                            "max": [1401.0, -60.4375, 1401.0],
+                        },
+                        "boxes": [
+                            {"min": [1400.0, -61.0, 1400.0], "max": [1401.0, -60.4375, 1401.0]}
+                        ],
+                        "outline": {
+                            "min": [1400.0, -61.0, 1400.0],
+                            "max": [1401.0, -60.4375, 1401.0],
+                        },
+                        "visual": {"min": [0.0, 0.0, 0.0], "max": [1.0, 0.5625, 1.0]},
+                        "visual_in_world": {
+                            "min": [1400.0, -61.0, 1400.0],
+                            "max": [1401.0, -60.4375, 1401.0],
+                        },
+                    }
+                ],
+            }
+        )
+        rel = client.block_shapes([(1400, -61, 1400)], relative=True)
+        blk = rel["blocks"][0]
+        self.assertEqual(blk["collision"], {"min": [0.0, 0.0, 0.0], "max": [1.0, 0.5625, 1.0]})
+        self.assertEqual(blk["boxes"], [{"min": [0.0, 0.0, 0.0], "max": [1.0, 0.5625, 1.0]}])
+        self.assertEqual(blk["visual"], {"min": [0.0, 0.0, 0.0], "max": [1.0, 0.5625, 1.0]})
+        self.assertEqual(
+            blk["visual_in_world"], {"min": [0.0, 0.0, 0.0], "max": [1.0, 0.5625, 1.0]}
+        )
+
+        client._session.stream.lines.put(
+            {"event": "error", "phase": "ecs_component", "reason": "component_not_found"}
+        )
+        missing = client.ecs_component(1, 0x1234, allow_missing=True)
+        self.assertEqual(missing["present"], False)
+        self.assertEqual(missing["reason"], "component_not_found")
+
+        client._session.stream.lines.put(
+            {"event": "error", "phase": "ecs_component", "reason": "bad_runtime_id"}
+        )
+        with self.assertRaisesRegex(ModProtocolError, "bad_runtime_id"):
+            client.ecs_component(1, 0x1234, allow_missing=True)
+
 
 if __name__ == "__main__":
     unittest.main()

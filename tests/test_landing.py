@@ -305,10 +305,6 @@ class SkillChecksTests(unittest.TestCase):
         self.assertIn("decompile", completed.stdout)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class ScrubPathsTests(unittest.TestCase):
     def test_workspace_and_profile_paths_are_dropped(self) -> None:
         home = str(Path.home())
@@ -490,3 +486,225 @@ class ScrubPathsTests(unittest.TestCase):
             # still listed under "Open / pending" for the next investigator.
             self.assertIn("- closed", resume)
             self.assertIn("measurement only", resume)
+
+    def test_lf_outputs_reopen_round_link_abandon_and_report_retraction(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src_py = root / "src_probe.py"
+            src_py.write_bytes(b"print('hi')\r\n")
+            with (
+                contextlib.redirect_stdout(io.StringIO()),
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
+                rc_begin = landing.main(
+                    ["--findings-root", str(root), "begin", "--case", "lf-case", "--goal", "g1"]
+                )
+                rc_probe = landing.main(
+                    [
+                        "--findings-root",
+                        str(root),
+                        "probe",
+                        "--case",
+                        "lf-case",
+                        "--scope",
+                        "s1",
+                        "--",
+                        sys.executable,
+                        str(src_py),
+                    ]
+                )
+            self.assertEqual(rc_begin, 0)
+            self.assertEqual(rc_probe, 0)
+            probe_copy = root / "1.26.51.01" / "cases" / "lf-case" / "probes" / "r01-001.py"
+            out_copy = root / "1.26.51.01" / "cases" / "lf-case" / "probes" / "r01-001.out"
+            self.assertNotIn(b"\r\n", probe_copy.read_bytes())
+            self.assertNotIn(b"\r\n", out_copy.read_bytes())
+
+            # Link r01-001 via decision, then claim + erratum, then close & reopen.
+            with (
+                contextlib.redirect_stdout(io.StringIO()),
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
+                rc_link = landing.main(
+                    [
+                        "--findings-root",
+                        str(root),
+                        "link",
+                        "--case",
+                        "lf-case",
+                        "--probe",
+                        "r01-001",
+                        "--reason",
+                        "used externally",
+                    ]
+                )
+                rc_c1 = landing.main(
+                    [
+                        "--findings-root",
+                        str(root),
+                        "claim",
+                        "--case",
+                        "lf-case",
+                        "--hypothesis",
+                        "old value 1.5",
+                        "--result",
+                        "confirmed",
+                        "--tier",
+                        "code",
+                        "--static-closure",
+                        "fn 0x140001000",
+                        "--evidence",
+                        "[代码] old",
+                        "--round",
+                        "2",
+                    ]
+                )
+                rc_c2 = landing.main(
+                    [
+                        "--findings-root",
+                        str(root),
+                        "claim",
+                        "--case",
+                        "lf-case",
+                        "--hypothesis",
+                        "fixed value 2.0",
+                        "--result",
+                        "confirmed",
+                        "--tier",
+                        "code",
+                        "--static-closure",
+                        "fn 0x140002000",
+                        "--evidence",
+                        "[代码] new",
+                        "--erratum-of",
+                        "r02-003",
+                        "--round",
+                        "2",
+                    ]
+                )
+                rc_close = landing.main(
+                    [
+                        "--findings-root",
+                        str(root),
+                        "close",
+                        "--case",
+                        "lf-case",
+                        "--skip-public",
+                        "--skip-tests",
+                    ]
+                )
+            self.assertEqual((rc_link, rc_c1, rc_c2, rc_close), (0, 0, 0, 0))
+            case_dir = root / "1.26.51.01" / "cases" / "lf-case"
+            report_bytes = (case_dir / "report.md").read_bytes()
+            self.assertNotIn(b"\r\n", report_bytes)
+            self.assertIn("已被 r02-004 撤回/勘误", report_bytes.decode("utf-8"))
+
+            # Reopening a closed case via begin auto-increments current_round, and abandon stays out of Open/pending.
+            with (
+                contextlib.redirect_stdout(io.StringIO()),
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
+                landing.main(["--findings-root", str(root), "begin", "--case", "lf-case"])
+                self.assertEqual(
+                    landing.read_case(root, "1.26.51.01", "lf-case")["current_round"], 2
+                )
+                landing.main(
+                    ["--findings-root", str(root), "reopen", "--case", "lf-case", "--round", "4"]
+                )
+                self.assertEqual(
+                    landing.read_case(root, "1.26.51.01", "lf-case")["current_round"], 4
+                )
+                landing.main(
+                    [
+                        "--findings-root",
+                        str(root),
+                        "probe",
+                        "--case",
+                        "lf-case",
+                        "--scope",
+                        "to abandon",
+                        "--",
+                        sys.executable,
+                        "-c",
+                        "print(1)",
+                    ]
+                )
+                landing.main(
+                    [
+                        "--findings-root",
+                        str(root),
+                        "abandon",
+                        "--case",
+                        "lf-case",
+                        "--reason",
+                        "retry",
+                    ]
+                )
+                landing.main(["--findings-root", str(root), "end", "--case", "lf-case"])
+            resume_text = (case_dir / "resume.md").read_text(encoding="utf-8")
+            open_part = resume_text.split("## Open / pending", 1)[1].split("## ", 1)[0]
+            self.assertNotIn("to abandon", open_part)
+
+    def test_lint_report_check_anchors(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            case_dir = root / "1.26.51.01" / "cases" / "anchor-bad"
+            case_dir.mkdir(parents=True)
+            record = {
+                "id": "r01-001",
+                "round": 1,
+                "seq": 1,
+                "ts": "2026-10-28T00:00:00Z",
+                "version": "1.26.51.01",
+                "case": "anchor-bad",
+                "kind": "claim",
+                "origin": "manual",
+                "hypothesis": "stale anchor",
+                "probe": None,
+                "result": "confirmed",
+                "evidence_tier": "code",
+                "static_closure": "fn 0x1000",
+                "evidence": "[代码] test",
+                "published": "docs/notes/climb-blocks-12651.md#nonexistent-anchor-xyz",
+                "roles": {},
+            }
+            (case_dir / "journal.jsonl").write_text(json.dumps(record) + "\n", encoding="utf-8")
+            lint = SKILL / "checks" / "lint_report.py"
+            without_flag = subprocess.run(
+                [
+                    sys.executable,
+                    str(lint),
+                    "--findings-root",
+                    str(root),
+                    "--version",
+                    "1.26.51.01",
+                    "--case",
+                    "anchor-bad",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(without_flag.returncode, 0, without_flag.stderr)
+            with_flag = subprocess.run(
+                [
+                    sys.executable,
+                    str(lint),
+                    "--findings-root",
+                    str(root),
+                    "--version",
+                    "1.26.51.01",
+                    "--case",
+                    "anchor-bad",
+                    "--check-anchors",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(with_flag.returncode, 1)
+            self.assertIn("published anchor not found", with_flag.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

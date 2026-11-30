@@ -37,6 +37,10 @@ class InputCommands(PipeMixinBase):
     ) -> dict[str, Any]:
         """Accept desired controls; failed application stops this desired state.
 
+        ``ticks`` defaults to ``1`` (auto-releases after 1 game tick). Pass
+        ``ticks=-1`` to hold controls continuously until the next ``set_input``
+        call (use ``set_input()`` with default zero arguments to release).
+
         The acceptance reply precedes application. New mods emit control_error
         on application failures and retry uncertain key/button releases.
         """

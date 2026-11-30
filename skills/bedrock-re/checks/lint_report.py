@@ -12,6 +12,7 @@ import argparse
 import json
 import re
 import sys
+import urllib.parse
 from pathlib import Path
 from typing import Any
 
@@ -59,13 +60,49 @@ def pending(records: list[dict[str, Any]]) -> list[str]:
     }
     closed: set[str] = set()
     for record in records:
-        if record.get("kind") in {"claim", "erratum", "abandon", "dead-end"}:
+        if record.get("kind") in {"claim", "erratum", "abandon", "dead-end", "decision"}:
             closed.update(probe_refs(record))
     return sorted(probe_ids - closed)
 
 
+def _markdown_heading_slugs(path: Path) -> set[str]:
+    counts: dict[str, int] = {}
+    slugs: set[str] = set()
+    in_fence = False
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        stripped = line.strip()
+        if stripped.startswith("```") or stripped.startswith("~~~"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        matched = re.match(r"^#{1,6}\s+(.+?)\s*$", line)
+        if not matched:
+            continue
+        title = re.sub(r"\s+#+$", "", matched.group(1)).strip()
+        title = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", title)
+        title = title.replace("`", "")
+        cleaned = []
+        for ch in title.lower():
+            if ch == " ":
+                cleaned.append("-")
+            elif ch in ("-", "_") or ch.isalnum():
+                cleaned.append(ch)
+        base = "".join(cleaned)
+        if not base:
+            continue
+        idx = counts.get(base, 0)
+        counts[base] = idx + 1
+        slugs.add(base if idx == 0 else f"{base}-{idx}")
+    return slugs
+
+
 def validate_records(
-    records: list[dict[str, Any]], case_dir: Path, root: Path
+    records: list[dict[str, Any]],
+    case_dir: Path,
+    root: Path,
+    *,
+    check_anchors: bool = False,
 ) -> list[str]:
     errors: list[str] = []
     probe_ids: set[str] = set()
@@ -126,6 +163,18 @@ def validate_records(
             missing = refs - probe_ids
             if missing:
                 errors.append(f"{ident}: unknown probe_ref {', '.join(sorted(missing))}")
+            if check_anchors and isinstance(record.get("published"), str) and record["published"]:
+                target, sep, anchor = record["published"].partition("#")
+                if target:
+                    target_path = root / target
+                    if not target_path.exists():
+                        errors.append(f"{ident}: published target does not exist: {target}")
+                    elif sep and anchor and target_path.suffix.lower() == ".md":
+                        slug = urllib.parse.unquote(anchor).lower()
+                        if slug not in _markdown_heading_slugs(target_path):
+                            errors.append(
+                                f"{ident}: published anchor not found in {target}: #{anchor}"
+                            )
             roles = record.get("roles") or {}
             if not isinstance(roles, dict):
                 errors.append(f"{ident}: roles must be an object")
@@ -146,6 +195,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version")
     parser.add_argument("--case")
     parser.add_argument("--allow-pending", action="store_true")
+    parser.add_argument(
+        "--check-anchors",
+        action="store_true",
+        help="also verify Markdown #anchor targets of published claims",
+    )
     args = parser.parse_args(argv)
     paths: list[Path] = []
     if args.case:
@@ -174,7 +228,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"MISSING {path.parent.name}: journal is empty", file=sys.stderr)
             failures += 1
             continue
-        errors = validate_records(records, path.parent, ROOT)
+        errors = validate_records(
+            records, path.parent, ROOT, check_anchors=bool(args.check_anchors)
+        )
         for error in errors:
             print(f"MISSING {path.parent.name}: {error}", file=sys.stderr)
             failures += len(errors)
@@ -182,7 +238,9 @@ def main(argv: list[str] | None = None) -> int:
             open_ids = pending(records)
             if open_ids:
                 print(
-                    f"MISSING {path.parent.name}: pending probes {', '.join(open_ids)}",
+                    f"MISSING {path.parent.name}: pending probes {', '.join(open_ids)} "
+                    "(hint: reference via claim --probe-ref, run landing.py link --probe <id> "
+                    "--reason ..., or abandon --probe <id>)",
                     file=sys.stderr,
                 )
                 failures += 1

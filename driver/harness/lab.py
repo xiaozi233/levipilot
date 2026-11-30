@@ -19,6 +19,7 @@ Analysis helpers are pure functions so they can be unit-tested offline.
 from __future__ import annotations
 
 import contextlib
+import ctypes
 import itertools
 import json
 import math
@@ -143,7 +144,15 @@ class Builder:
 
 
 class RecordSession:
-    """Binary ring session with automatic cursor (``record_start`` resets head)."""
+    """Binary ring session with automatic cursor (``record_start`` resets head).
+
+    Sampling phase (``ProbeMod::safeTickPost``): rows are recorded at the end
+    of the client player tick. ``vx/vy/vz`` are the *completed* displacement for
+    the current tick; watch samples on ``StateVectorComponent::mPosDelta``
+    (``mpd_x/y/z``) hold the *pending* friction-scaled displacement for the next
+    tick; and ``input.*`` edges enter on tick ``T`` before producing displacement
+    on tick ``T+1``.
+    """
 
     def __init__(
         self,
@@ -270,6 +279,30 @@ def move_and_wait(
     client.wait_ticks(int(ticks) + settle)
 
 
+def hold(
+    client: ModClient,
+    forward: float = 0.0,
+    strafe: float = 0.0,
+    *,
+    sprint: bool = False,
+    sneak: bool = False,
+    jump: bool = False,
+    rmb: bool = False,
+    lmb: bool = False,
+) -> dict[str, Any]:
+    """Hold desired controls continuously (``ticks=-1``) until the next ``set_input``."""
+    return client.set_input(
+        forward,
+        strafe,
+        sprint=sprint,
+        sneak=sneak,
+        jump=jump,
+        rmb=rmb,
+        lmb=lmb,
+        ticks=-1,
+    )
+
+
 def heal_clean(client: ModClient, *, settle_ticks: int = 2) -> Mapping[str, Any]:
     """Restore full health cleanly without leaving lingering instant_health effects."""
     client.command("effect @s instant_health 1 10 true")
@@ -301,6 +334,7 @@ def clear_armor_and_wait(
 
 
 FILL_VOLUME_LIMIT = 32768
+FILL_AXIS_LIMIT = 60
 
 
 def _fill_chunks(
@@ -308,17 +342,20 @@ def _fill_chunks(
     p2: tuple[int, int, int],
     *,
     max_blocks: int = FILL_VOLUME_LIMIT,
+    max_axis: int = FILL_AXIS_LIMIT,
 ) -> list[tuple[tuple[int, int, int], tuple[int, int, int]]]:
-    """Split an inclusive integer box into <= ``max_blocks`` sub-boxes for ``/fill``."""
+    """Split an inclusive box into <= ``max_blocks`` and <= ``max_axis``-span chunks."""
     if max_blocks < 1:
         raise ValueError(f"max_blocks must be >= 1, got {max_blocks}")
+    if max_axis < 1:
+        raise ValueError(f"max_axis must be >= 1, got {max_axis}")
     lo = [min(int(p1[i]), int(p2[i])) for i in range(3)]
     hi = [max(int(p1[i]), int(p2[i])) for i in range(3)]
     chunks: list[tuple[tuple[int, int, int], tuple[int, int, int]]] = []
 
     def split(a: list[int], b: list[int]) -> None:
         dims = [b[i] - a[i] + 1 for i in range(3)]
-        if dims[0] * dims[1] * dims[2] <= max_blocks:
+        if dims[0] * dims[1] * dims[2] <= max_blocks and all(d <= max_axis for d in dims):
             chunks.append(((a[0], a[1], a[2]), (b[0], b[1], b[2])))
             return
         axis = max(range(3), key=lambda i: dims[i])
@@ -332,6 +369,343 @@ def _fill_chunks(
 
     split(lo, hi)
     return chunks
+
+
+def _sample_box_points(
+    lo: tuple[int, int, int], hi: tuple[int, int, int]
+) -> list[tuple[int, int, int]]:
+    dx = hi[0] - lo[0] + 1
+    dy = hi[1] - lo[1] + 1
+    dz = hi[2] - lo[2] + 1
+    if dx * dy * dz <= 64:
+        return [
+            (x, y, z)
+            for x in range(lo[0], hi[0] + 1)
+            for y in range(lo[1], hi[1] + 1)
+            for z in range(lo[2], hi[2] + 1)
+        ]
+
+    def axis_samples(a: int, b: int) -> list[int]:
+        span = b - a + 1
+        pts = {a, (a + b) // 2, b}
+        if span > 8:
+            step = max(1, span // 4)
+            pts.update(range(a, b + 1, step))
+        return sorted(pts)
+
+    return [
+        (x, y, z)
+        for x in axis_samples(lo[0], hi[0])
+        for y in axis_samples(lo[1], hi[1])
+        for z in axis_samples(lo[2], hi[2])
+    ]
+
+
+def fill_verified(
+    client: ModClient,
+    p1: tuple[int, int, int],
+    p2: tuple[int, int, int],
+    block_expr: str,
+    *,
+    expect_name: str | None = None,
+    retries: int = 3,
+    settle_ticks: int = 4,
+    max_axis: int = FILL_AXIS_LIMIT,
+) -> list[tuple[tuple[int, int, int], tuple[int, int, int]]]:
+    """Chunk-split ``/fill``, sample interior + edge points, and retry incomplete chunks."""
+    if expect_name is None:
+        token = block_expr.strip().split()[0]
+        expect_name = token if ":" in token else f"minecraft:{token}"
+    chunks = _fill_chunks(p1, p2, max_blocks=FILL_VOLUME_LIMIT, max_axis=max_axis)
+    pending = list(chunks)
+    for attempt in range(max(1, retries)):
+        for lo, hi in pending:
+            client.command(f"fill {lo[0]} {lo[1]} {lo[2]} {hi[0]} {hi[1]} {hi[2]} {block_expr}")
+        if settle_ticks > 0:
+            client.wait_ticks(int(settle_ticks))
+        next_pending: list[tuple[tuple[int, int, int], tuple[int, int, int]]] = []
+        for lo, hi in pending:
+            pts = _sample_box_points(lo, hi)
+            reply = client.blocks(pts)
+            got = {
+                (int(b["x"]), int(b["y"]), int(b["z"])): str(b["name"])
+                for b in reply.get("blocks", [])
+            }
+            if any(got.get(pt) != expect_name for pt in pts):
+                next_pending.append((lo, hi))
+        pending = next_pending
+        if not pending:
+            return chunks
+        if attempt + 1 < retries and settle_ticks > 0:
+            client.wait_ticks(int(settle_ticks))
+    raise RuntimeError(f"fill_verified({block_expr}) incomplete for {len(pending)} chunk(s)")
+
+
+def ensure_ground(
+    client: ModClient,
+    x: float,
+    z: float,
+    ground_y: int = -61,
+    *,
+    block: str = "minecraft:grass_block",
+    radius: int = 1,
+    timeout: float = 6.0,
+) -> dict[str, Any]:
+    """Load the target pad, repair missing floor blocks, and settle safely above void."""
+    fx = math.floor(float(x))
+    fz = math.floor(float(z))
+    client.teleport(float(x), float(ground_y + 1), float(z))
+    client.wait_ticks(4)
+    pad = [
+        (px, int(ground_y), pz)
+        for px in range(fx - radius, fx + radius + 1)
+        for pz in range(fz - radius, fz + radius + 1)
+    ]
+    shapes = client.block_shapes([(fx, int(ground_y), fz)], entity_mode="none").get("blocks", [])
+    center_bad = not shapes or shapes[0].get("air") or not shapes[0].get("solid", True)
+    names = {
+        (int(b["x"]), int(b["y"]), int(b["z"])): str(b.get("name", ""))
+        for b in client.blocks(pad).get("blocks", [])
+    }
+    if center_bad or any(names.get(pt, "minecraft:air") in ("", "minecraft:air") for pt in pad):
+        fill_verified(
+            client,
+            (fx - radius, int(ground_y), fz - radius),
+            (fx + radius, int(ground_y), fz + radius),
+            block,
+        )
+        client.teleport(float(x), float(ground_y + 1), float(z))
+    res = settle(client, min_feet_y=float(ground_y) + 0.5, timeout=timeout)
+    if not res.get("ok"):
+        raise RuntimeError(f"ensure_ground failed to settle at ({x}, {ground_y + 1}, {z}): {res}")
+    return res
+
+
+def teleport_settle(
+    client: ModClient,
+    x: float,
+    y: float,
+    z: float,
+    *,
+    yaw: float = 0.0,
+    pitch: float = 0.0,
+    jitter: float = 0.25,
+    min_feet_y: float | None = -64.0,
+    timeout: float = 6.0,
+) -> dict[str, Any]:
+    """Teleport (breaking same-coordinate no-ops so yaw/pitch update) and wait until settled."""
+    st = client.state()
+    if (
+        abs(float(st.get("feet_x", 1e9)) - float(x)) < 1e-3
+        and abs(float(st.get("feet_y", 1e9)) - float(y)) < 1e-3
+        and abs(float(st.get("feet_z", 1e9)) - float(z)) < 1e-3
+    ):
+        client.teleport(float(x) + float(jitter), float(y), float(z), yaw=yaw, pitch=pitch)
+        client.wait_ticks(1)
+    client.teleport(float(x), float(y), float(z), yaw=yaw, pitch=pitch)
+    return settle(client, min_feet_y=min_feet_y, timeout=timeout)
+
+
+def set_hand_verified(
+    client: ModClient,
+    item: str | None,
+    *,
+    slot: int = 0,
+    count: int = 1,
+    aux: int = 0,
+    damage: int | None = None,
+    flight: int | None = None,
+    keep_armor: bool = True,
+    retries: int = 4,
+    wait_ticks: int = 2,
+) -> dict[str, Any]:
+    """Select ``slot``, set ``item``, and read back ``inventory()`` until matched."""
+    if not keep_armor:
+        clear_armor_and_wait(client)
+    expected = item if item is None or ":" in item else f"minecraft:{item}"
+    for _ in range(max(1, retries)):
+        client.select_slot(int(slot))
+        if item is None:
+            client.set_item(int(slot), "minecraft:air", count=0)
+        else:
+            client.set_item(
+                int(slot),
+                item,
+                count=int(count),
+                aux=int(aux),
+                damage=damage,
+                flight=flight,
+            )
+        if wait_ticks > 0:
+            client.wait_ticks(int(wait_ticks))
+        inv = client.inventory()
+        slots = list(inv.get("slots", []))
+        entry = next(
+            (row for row in slots if isinstance(row, dict) and row.get("slot") == int(slot)),
+            slots[int(slot)] if 0 <= int(slot) < len(slots) else None,
+        )
+        if isinstance(entry, dict):
+            current = entry.get("item")
+            if expected is None and current is None:
+                return entry
+            if expected is not None and (
+                (isinstance(current, dict) and current.get("type") == expected)
+                or current == expected
+            ):
+                return entry
+    raise RuntimeError(f"set_hand_verified({item!r}, slot={slot}) failed after {retries} attempts")
+
+
+def summon_near(
+    client: ModClient,
+    entity_type: str,
+    x: float,
+    y: float,
+    z: float,
+    *,
+    radius: float = 16.0,
+    wait_ticks: int = 2,
+    retries: int = 3,
+) -> dict[str, Any]:
+    """Ensure player is inside ``radius``, run ``/summon``, and return the spawned entity."""
+    st = client.state()
+    dx = float(st.get("feet_x", 0.0)) - float(x)
+    dy = float(st.get("feet_y", 0.0)) - float(y)
+    dz = float(st.get("feet_z", 0.0)) - float(z)
+    if (dx * dx + dy * dy + dz * dz) ** 0.5 > max(4.0, float(radius) - 4.0):
+        client.teleport(float(x), float(y), float(z))
+        client.wait_ticks(2)
+    short_name = entity_type.removeprefix("minecraft:")
+    for _ in range(max(1, retries)):
+        client.command(f"/summon {entity_type} {x:g} {y:g} {z:g}")
+        if wait_ticks > 0:
+            client.wait_ticks(int(wait_ticks))
+        rows = list(client.entities(radius=float(radius)).get("entities", []))
+        matches = [
+            row for row in rows if str(row.get("type", "")).removeprefix("minecraft:") == short_name
+        ]
+        if matches:
+            return min(
+                matches,
+                key=lambda r: (
+                    (float(r.get("x", 0.0)) - x) ** 2
+                    + (float(r.get("y", 0.0)) - y) ** 2
+                    + (float(r.get("z", 0.0)) - z) ** 2
+                ),
+            )
+    raise RuntimeError(f"summon_near({entity_type!r}) not observed within radius {radius}")
+
+
+class _LastInputInfo(ctypes.Structure):
+    _fields_ = [("cbSize", ctypes.c_uint), ("dwTime", ctypes.c_uint)]
+
+
+class IdleInterruptGuard:
+    """Wait for user input idleness before a phase and detect physical interference."""
+
+    def __init__(self, *, stop_file: str | Path | None = None) -> None:
+        self.stop_file = Path(stop_file) if stop_file is not None else None
+        self._baseline_input_ms: int | None = None
+
+    @staticmethod
+    def _last_input_tick_ms() -> int | None:
+        windll = getattr(ctypes, "windll", None)
+        if windll is None:
+            return None
+        info = _LastInputInfo()
+        info.cbSize = ctypes.sizeof(_LastInputInfo)
+        if not windll.user32.GetLastInputInfo(ctypes.byref(info)):
+            return None
+        return int(info.dwTime)
+
+    @staticmethod
+    def idle_seconds() -> float | None:
+        windll = getattr(ctypes, "windll", None)
+        last_ms = IdleInterruptGuard._last_input_tick_ms()
+        if windll is None or last_ms is None:
+            return None
+        now_ms = int(windll.kernel32.GetTickCount())
+        return float((now_ms - last_ms) & 0xFFFFFFFF) / 1000.0
+
+    def arm(self) -> None:
+        """Record current OS last-input timestamp so subsequent physical input triggers interrupt."""
+        self._baseline_input_ms = self._last_input_tick_ms()
+
+    def interrupted(self) -> str | None:
+        """Return a reason string if a stop file appeared or real user input occurred."""
+        if self.stop_file is not None and self.stop_file.exists():
+            return f"stop_file:{self.stop_file}"
+        current = self._last_input_tick_ms()
+        if (
+            self._baseline_input_ms is not None
+            and current is not None
+            and current != self._baseline_input_ms
+        ):
+            return "user_input"
+        return None
+
+    def wait_idle(
+        self,
+        idle_s: float = 8.0,
+        *,
+        max_wait_s: float = 1800.0,
+        poll_s: float = 0.25,
+    ) -> bool:
+        """Block until the desktop has been idle for ``idle_s`` (arms tracker on success)."""
+        deadline = time.monotonic() + float(max_wait_s)
+        while True:
+            if self.stop_file is not None and self.stop_file.exists():
+                return False
+            idle = self.idle_seconds()
+            if idle is None or idle >= float(idle_s):
+                self.arm()
+                return True
+            if time.monotonic() >= deadline:
+                return False
+            time.sleep(float(poll_s))
+
+
+class OptionsBackup:
+    """Byte-exact backup/restore context manager for Bedrock ``options.txt``."""
+
+    def __init__(
+        self,
+        options_path: str | Path,
+        updates: Mapping[str, str] | None = None,
+    ) -> None:
+        self.path = Path(options_path)
+        self.updates = dict(updates or {})
+        self.original_bytes: bytes | None = None
+        self.existed = False
+
+    def __enter__(self) -> OptionsBackup:
+        self.existed = self.path.exists()
+        self.original_bytes = self.path.read_bytes() if self.existed else None
+        if self.updates:
+            lines = (
+                self.original_bytes.decode("utf-8", errors="replace").splitlines()
+                if self.original_bytes is not None
+                else []
+            )
+            remaining = dict(self.updates)
+            out_lines: list[str] = []
+            for line in lines:
+                key, sep, _ = line.partition(":")
+                if sep and key in remaining:
+                    out_lines.append(f"{key}:{remaining.pop(key)}")
+                else:
+                    out_lines.append(line)
+            for key, value in remaining.items():
+                out_lines.append(f"{key}:{value}")
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.path.write_bytes(("\n".join(out_lines) + "\n").encode("utf-8"))
+        return self
+
+    def __exit__(self, *exc: Any) -> None:
+        if self.existed and self.original_bytes is not None:
+            self.path.write_bytes(self.original_bytes)
+        elif not self.existed and self.path.exists():
+            self.path.unlink()
 
 
 class LabSession:
@@ -738,6 +1112,7 @@ def settle(
     in_lava: bool | None = None,
     sprinting: bool | None = None,
     input_sprint: bool | None = None,
+    min_feet_y: float | None = -64.0,
     clear_input: bool = True,
 ) -> dict[str, Any]:
     """Release inputs, then require the requested state for N consecutive ticks.
@@ -794,6 +1169,8 @@ def settle(
         if input_sprint is not None:
             inputs = state.get("input")
             ok = ok and isinstance(inputs, dict) and bool(inputs.get("sprint")) == input_sprint
+        if min_feet_y is not None and "feet_y" in state:
+            ok = ok and float(state["feet_y"]) >= float(min_feet_y)
         streak = streak + 1 if ok else 0
         if streak >= ticks:
             break

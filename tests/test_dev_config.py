@@ -84,6 +84,7 @@ class AutoConfigTests(unittest.TestCase):
     def test_empty_update_clears_stale_launch_actions_and_can_restore(self) -> None:
         previous = {
             "auto_enter": "旧世界",
+            "lock_input": True,
             "options": {"gfx_gamma": "1.2"},
             "suppress_cursor_grab": True,
             "suppress_focus_pause": True,
@@ -92,6 +93,7 @@ class AutoConfigTests(unittest.TestCase):
         self.path.write_text(json.dumps(previous), encoding="utf-8")
         dev.write_auto_config(self.dir, None, {})
         self.assertNotIn("auto_enter", self.read())
+        self.assertNotIn("lock_input", self.read())
         self.assertNotIn("options", self.read())
         self.assertNotIn("suppress_cursor_grab", self.read())
         self.assertNotIn("suppress_focus_pause", self.read())

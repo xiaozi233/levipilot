@@ -40,8 +40,33 @@ def _default_version_dir() -> Path:
     override = os.environ.get("LEVIPILOT_VERSION_DIR", "").strip()
     if override:
         return Path(override).expanduser()
+    mcbe_exe = os.environ.get("MCBE_EXE", "").strip()
+    if mcbe_exe:
+        exe_path = Path(mcbe_exe).expanduser()
+        if exe_path.is_file():
+            return exe_path.parent
     version = os.environ.get("LEVIPILOT_VERSION", "").strip() or "1.26.51.01"
-    return Path(os.environ.get("APPDATA", "")) / "levilauncher.exe" / "versions" / version
+    local_app = os.environ.get("LOCALAPPDATA", "").strip()
+    if local_app:
+        instances_root = Path(local_app) / "LeviLauncher" / "Instances"
+        inst_dir = instances_root / version
+        if inst_dir.is_dir():
+            return inst_dir
+        if instances_root.is_dir():
+            candidates = sorted(
+                (p.parent for p in instances_root.glob("*/Minecraft.Windows.exe")),
+                key=lambda p: p.stat().st_mtime,
+                reverse=True,
+            )
+            if candidates:
+                return candidates[0]
+    app_data = os.environ.get("APPDATA", "").strip()
+    legacy_dir = Path(app_data) / "levilauncher.exe" / "versions" / version
+    if legacy_dir.is_dir():
+        return legacy_dir
+    if local_app:
+        return Path(local_app) / "LeviLauncher" / "Instances" / version
+    return legacy_dir
 
 
 DEFAULT_VERSION = _default_version_dir()
@@ -189,6 +214,7 @@ def kill_game(exe: Path | None = None, *, force: bool = False) -> None:
             ) from exc
     # Recheck the executable identity immediately before stopping the selected PID.
     remaining = set(game_pids(exe))
+    stopped_pids: list[int] = []
     for pid in pids:
         if pid in remaining:
             log(f"stopping target game pid={pid}" + (" (forced)" if force else " after save"))
@@ -197,6 +223,12 @@ def kill_game(exe: Path | None = None, *, force: bool = False) -> None:
             )
             if result.returncode and pid in game_pids(exe):
                 raise SystemExit(f"无法停止目标游戏进程 {pid}")
+            stopped_pids.append(pid)
+    if stopped_pids:
+        post = set(game_pids(exe))
+        still_alive = [pid for pid in stopped_pids if pid in post]
+        if still_alive:
+            log(f"warning: target game pid(s) still present after taskkill: {still_alive}")
 
 
 def _appactivate(pid: int) -> bool:
@@ -409,8 +441,8 @@ def find_isolated_worlds(version_dir: Path, name: str) -> list[Path]:
     return found
 
 
-def wait_settled(client: ModClient, timeout: float = 15.0) -> bool:
-    """Wait until the player is in a world, on the ground and still.
+def wait_settled(client: ModClient, timeout: float = 15.0, *, min_feet_y: float = -64.0) -> bool:
+    """Wait until the player is in a world, on the ground, above the void, and still.
 
     The first selftest run right after entering a cold world used to fail a
     cluster of teleport/scan/jump checks because the baseline feet were taken
@@ -434,8 +466,11 @@ def wait_settled(client: ModClient, timeout: float = 15.0) -> bool:
             time.sleep(0.02)
             continue
         last_tick = tick
+        feet_y = state.get("feet_y")
+        above_void = feet_y is None or float(feet_y) >= min_feet_y
         still = (
-            bool(state.get("on_ground"))
+            above_void
+            and bool(state.get("on_ground"))
             and abs(float(state.get("vx", 0.0))) < 1e-3
             and abs(float(state.get("vz", 0.0))) < 1e-3
             and abs(float(state.get("vy", 0.0))) < 1e-3
@@ -457,7 +492,13 @@ def install_mod(version_dir: Path) -> None:
 
 
 _RUN_SCOPED_CONFIG_KEYS = frozenset(
-    {"auto_enter", "options", "suppress_cursor_grab", "suppress_focus_pause"}
+    {
+        "auto_enter",
+        "lock_input",
+        "options",
+        "suppress_cursor_grab",
+        "suppress_focus_pause",
+    }
 )
 
 
@@ -634,12 +675,30 @@ def _prepare_and_enter_world(
                 **state
             )
         )
+        if float(state["feet_y"]) < -64.0:
+            log(
+                f"warning: player feet_y={state['feet_y']:.2f} is below world floor (-64); "
+                "use lab.ensure_ground() or run `dev.py recover` before building"
+            )
     else:
         log("in world")
     if wait_settled(client):
         log("player settled (on ground, still)")
     else:
         log("warning: player did not settle before the timeout; selftest may be flaky")
+    yaw = getattr(args, "yaw", None)
+    if yaw is not None:
+        st = client.state()
+        if all(k in st for k in ("feet_x", "feet_y", "feet_z")):
+            client.teleport(
+                float(st["feet_x"]),
+                float(st["feet_y"]),
+                float(st["feet_z"]),
+                yaw=float(yaw),
+                pitch=0.0,
+            )
+            client.wait_ticks(2)
+            log(f"aligned initial yaw={float(yaw):.4f}")
 
 
 def run(args: argparse.Namespace) -> int:
@@ -912,6 +971,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="save and stop the game after --exec or world entry finishes",
     )
+    run_parser.add_argument(
+        "--yaw",
+        type=float,
+        default=None,
+        help="optional initial yaw (degrees) to teleport-align after settling in world",
+    )
 
     exec_parser = sub.add_parser(
         "exec",
@@ -1011,6 +1076,7 @@ def main(argv: list[str] | None = None) -> int:
                 attach=True,
                 exec=args.exec_cmd,
                 stop_after=args.stop_after,
+                yaw=None,
             )
             return run(exec_ns)
         return run(args)

@@ -749,3 +749,171 @@ class RecordWatchAndCleanupTests(unittest.TestCase):
         expected_volume = (640 - 600 + 1) * (-44 - (-60) + 1) * (660 - 600 + 1)
         self.assertEqual(total_cells, expected_volume)
         self.assertEqual(len(covered), expected_volume)
+
+
+class Stage3LabHelpersTests(unittest.TestCase):
+    def test_fill_chunks_splits_single_axis_over_60(self) -> None:
+        from driver.harness.lab import FILL_AXIS_LIMIT, _fill_chunks
+
+        chunks = _fill_chunks((0, -61, 0), (125, -61, 1))
+        self.assertGreater(len(chunks), 2)
+        for lo, hi in chunks:
+            self.assertLessEqual(hi[0] - lo[0] + 1, FILL_AXIS_LIMIT)
+            self.assertLessEqual(hi[1] - lo[1] + 1, FILL_AXIS_LIMIT)
+            self.assertLessEqual(hi[2] - lo[2] + 1, FILL_AXIS_LIMIT)
+
+    def test_fill_verified_retries_partial_chunk_and_settle_rejects_void(self) -> None:
+        from driver.harness.lab import fill_verified, settle
+
+        blocks_reply_bad = {"blocks": [{"x": 0, "y": -61, "z": 0, "name": "minecraft:air"}]}
+        blocks_reply_ok = {"blocks": [{"x": 0, "y": -61, "z": 0, "name": "minecraft:stone"}]}
+        client = FakeClient(block_replies=[blocks_reply_bad, blocks_reply_ok])
+        chunks = fill_verified(client, (0, -61, 0), (0, -61, 0), "stone", retries=2, settle_ticks=1)
+        self.assertEqual(len(chunks), 1)
+        fill_cmds = [
+            a[0] for n, a, _ in client.calls if n == "command" and a[0].startswith("fill ")
+        ]
+        self.assertEqual(len(fill_cmds), 2)
+
+        # Void feet_y=-104 must fail settle even when on_ground=True and velocities are 0.
+        class VoidClient(FakeClient):
+            def __init__(self) -> None:
+                super().__init__()
+                self._tick = 0
+
+            def state(self):
+                self._tick += 1
+                return {
+                    "tick": self._tick,
+                    "on_ground": True,
+                    "vx": 0.0,
+                    "vy": 0.0,
+                    "vz": 0.0,
+                    "feet_y": -104.0,
+                }
+
+        with (
+            patch("driver.harness.lab.time.monotonic", side_effect=[0.0, 0.1, 0.2, 2.0]),
+            patch("driver.harness.lab.time.sleep"),
+        ):
+            res = settle(VoidClient(), ticks=2, timeout=1.0, clear_input=False)
+        self.assertFalse(res["ok"])
+
+    def test_hold_teleport_settle_set_hand_and_summon_near(self) -> None:
+        from driver.harness.lab import hold, set_hand_verified, summon_near, teleport_settle
+
+        class HelperClient(FakeClient):
+            def __init__(self) -> None:
+                super().__init__()
+                self._tick = 0
+                self._inv_attempts = 0
+
+            def state(self):
+                self._tick += 1
+                return {
+                    "tick": self._tick,
+                    "on_ground": True,
+                    "vx": 0.0,
+                    "vy": 0.0,
+                    "vz": 0.0,
+                    "feet_x": 10.0,
+                    "feet_y": -60.0,
+                    "feet_z": 10.0,
+                }
+
+            def inventory(self):
+                self._inv_attempts += 1
+                item = (
+                    {"type": "minecraft:spyglass", "name": "Spyglass", "count": 1, "aux": 0}
+                    if self._inv_attempts >= 2
+                    else None
+                )
+                return {"slots": [{"slot": 0, "item": item}], "armor": [], "selected_slot": 0}
+
+            def entities(self, *, radius: float = 16.0):
+                self.calls.append(("entities", (), {"radius": radius}))
+                return {
+                    "entities": [
+                        {
+                            "type": "minecraft:horse",
+                            "x": 20.0,
+                            "y": -60.0,
+                            "z": 20.0,
+                            "runtime_id": 7,
+                        }
+                    ]
+                }
+
+        client = HelperClient()
+        hold(client, 1.0, sprint=True)
+        self.assertEqual(client.calls[-1][2]["ticks"], -1)
+
+        with patch("driver.harness.lab.time.monotonic", side_effect=[0.0] + [0.1] * 20):
+            res = teleport_settle(client, 10.0, -60.0, 10.0, yaw=90.0)
+        self.assertTrue(res["ok"])
+        tps = [c for c in client.calls if c[0] == "teleport"]
+        self.assertEqual(len(tps), 2)
+        self.assertAlmostEqual(tps[0][1][0], 10.25)
+        self.assertAlmostEqual(tps[1][1][0], 10.0)
+
+        slot_row = set_hand_verified(client, "spyglass", slot=0, keep_armor=True, wait_ticks=1)
+        self.assertEqual(slot_row["item"]["type"], "minecraft:spyglass")
+        set_item_calls = [c for c in client.calls if c[0] == "set_item"]
+        self.assertEqual(set_item_calls[0][1], (0, "spyglass"))
+
+        ent = summon_near(client, "horse", 20.0, -60.0, 20.0, radius=16.0, wait_ticks=1)
+        self.assertEqual(ent["runtime_id"], 7)
+
+    def test_ensure_ground_idle_guard_and_options_backup(self) -> None:
+        import tempfile
+
+        from driver.harness.lab import IdleInterruptGuard, OptionsBackup, ensure_ground
+
+        class GroundClient(FakeClient):
+            def __init__(self) -> None:
+                super().__init__(
+                    block_replies=[
+                        {"blocks": [{"x": 5, "y": -61, "z": 5, "name": "minecraft:air"}]},
+                        {"blocks": [{"x": 5, "y": -61, "z": 5, "name": "minecraft:grass_block"}]},
+                    ]
+                )
+                self._tick = 0
+
+            def block_shapes(self, positions, *, entity_mode="none"):
+                return {"blocks": [{"pos": [5, -61, 5], "air": True, "solid": False}]}
+
+            def state(self):
+                self._tick += 1
+                return {
+                    "tick": self._tick,
+                    "on_ground": True,
+                    "vx": 0.0,
+                    "vy": 0.0,
+                    "vz": 0.0,
+                    "feet_y": -60.0,
+                }
+
+        res = ensure_ground(GroundClient(), 5.5, 5.5, ground_y=-61, radius=0)
+        self.assertTrue(res["ok"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stop = root / "STOP"
+            guard = IdleInterruptGuard(stop_file=stop)
+            with patch.object(
+                IdleInterruptGuard, "_last_input_tick_ms", side_effect=[100, 100, 150]
+            ):
+                guard.arm()
+                self.assertIsNone(guard.interrupted())
+                self.assertEqual(guard.interrupted(), "user_input")
+            stop.write_text("x", encoding="utf-8")
+            self.assertIn("stop_file:", guard.interrupted() or "")
+
+            opt = root / "options.txt"
+            original = b"gfx_gamma:0.0\r\nctrl_sensitivity:0.5\r\n"
+            opt.write_bytes(original)
+            with OptionsBackup(opt, {"gfx_gamma": "1.0", "new_key": "2"}):
+                edited = opt.read_text(encoding="utf-8")
+                self.assertIn("gfx_gamma:1.0", edited)
+                self.assertIn("new_key:2", edited)
+            self.assertEqual(opt.read_bytes(), original)

@@ -41,8 +41,12 @@ py -3.11 driver/pe_map.py --xrefs <va>
 py -3.11 driver/pe_map.py --iat [filter]
 py -3.11 driver/pe_map.py --import-xrefs <sym>
 py -3.11 driver/pe_map.py --disasm <va> [-n N]
-py -3.11 driver/pe_map.py --func <va> [--from <va>] [-n N]
+py -3.11 driver/pe_map.py --func <va> [--from <va>] [-n N] [--grep PAT]
+py -3.11 driver/pe_map.py --read <va> <len> [--fmt hex|u32|u64|f32|f64|str]
 py -3.11 driver/pe_map.py --find-u32 <hex_or_int> [--with-xrefs] [--in-func <va>]
+py -3.11 driver/pe_map.py --find-u64 <hex_or_int> [--with-xrefs] [--in-func <va>]
+py -3.11 driver/pe_map.py --data-xrefs <va>
+py -3.11 driver/pe_map.py --vtcallers <byte_offset>
 py -3.11 driver/pe_map.py --find-f32 <float> [--with-xrefs] [--in-func <va>]
 py -3.11 driver/pe_map.py --find-str <text> [--ignore-case] [--with-xrefs] [--in-func <va>]
 py -3.11 driver/pe_map.py --ecs-hash <hex_or_int> [--in-func <va>]
@@ -180,8 +184,7 @@ SKIP 仍保留在分母中。`--violation-only` 只验证合成记录，不是�
 
 - 版本锚点可能是 `jmp [rip+0]` thunk；先跟 thunk 再取签名。role 是静态 VA，运行期地址为
   `diag.module_base + (role_va - image_base)`。
-- 通用 VA detour 只保留 rcx/rdx/r8/r9；XMM、向量返回、隐藏返回指针或更多参数必须 typed
-  detour。VA 只校验可执行页，指令边界由 IDA 确认。
+- 通用 VA detour（8 槽）只保留 rcx/rdx/r8/r9（`dry_run` 会对 SSE/XMM 序言发出警告，`ret` 记录外层调用者返回地址）；XMM、向量返回、隐藏返回指针或更多参数必须 typed detour。VA 只校验可执行页，指令边界由 IDA 或 `pe_map.py --disasm` `.pdata` 对齐检查确认。
 - `allow_version_mismatch` 只用于移植，不校验 profile，日常保持关闭。改 offsets 后必须重新
   生成 `GeneratedProfiles.h`。
 - 硬件观察点只记录装过 DR 的线程，其他线程事件进入 `foreign_hits`；玩家 StateVector 观察用

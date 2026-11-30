@@ -75,9 +75,14 @@ def journal_path(findings_root: Path, version: str, case: str) -> Path:
     return case_dir(findings_root, version, case) / "journal.jsonl"
 
 
-def write_json(path: Path, data: Any) -> None:
+def write_lf(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text.replace("\r\n", "\n"))
+
+
+def write_json(path: Path, data: Any) -> None:
+    write_lf(path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
 def read_case(findings_root: Path, version: str, case: str) -> dict[str, Any]:
@@ -120,7 +125,7 @@ def append_record(
     existing = {item.get("id") for item in read_journal(findings_root, version, case)}
     if record.get("id") in existing:
         raise LandingError(f"duplicate journal id: {record.get('id')}")
-    with path.open("a", encoding="utf-8") as handle:
+    with path.open("a", encoding="utf-8", newline="\n") as handle:
         handle.write(json.dumps(record, ensure_ascii=False) + "\n")
     return record
 
@@ -151,7 +156,7 @@ def pending_probes(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     }
     closed: set[str] = set()
     for record in records:
-        if record.get("kind") in {"claim", "erratum", "abandon", "dead-end"}:
+        if record.get("kind") in {"claim", "erratum", "abandon", "dead-end", "decision"}:
             closed.update(probe_refs(record))
     return [probe for ident, probe in probes.items() if ident not in closed]
 
@@ -213,8 +218,9 @@ def generate_facts(findings_root: Path, version: str, case: str) -> Path:
                 lines.append(f"- probes: {', '.join(sorted(probe_refs(record))) or '-'}")
                 lines.append("")
                 continue
-            result = record.get("result", "inconclusive")
-            lines.append(f"### {ident} {kind} — {result}")
+            result = record.get("result")
+            heading_suffix = f" — {result}" if result else ""
+            lines.append(f"### {ident} {kind}{heading_suffix}")
             lines.append("")
             if record.get("hypothesis"):
                 lines.append(f"- hypothesis: {record['hypothesis']}")
@@ -247,7 +253,7 @@ def generate_facts(findings_root: Path, version: str, case: str) -> Path:
     else:
         lines.append("- none")
     lines.append("")
-    path.write_text("\n".join(lines), encoding="utf-8")
+    write_lf(path, "\n".join(lines))
     return path
 
 
@@ -270,7 +276,7 @@ def generate_resume(findings_root: Path, version: str, case: str) -> Path:
         item
         for item in records
         if item.get("result") in {"inconclusive", "live-only"}
-        and item.get("kind") != "probe"
+        and item.get("kind") not in {"probe", "abandon"}
         and str(item.get("id")) not in retracted_by
     ]
     pending = pending_probes(records)
@@ -350,7 +356,7 @@ def generate_resume(findings_root: Path, version: str, case: str) -> Path:
     text = "\n".join(lines)
     if len(text.splitlines()) > MAX_RESUME_LINES:
         text = "\n".join(text.splitlines()[:MAX_RESUME_LINES]) + "\n"
-    path.write_text(text, encoding="utf-8")
+    write_lf(path, text)
     return path
 
 
@@ -413,7 +419,7 @@ def search_old_ledger(findings_root: Path, version: str, case: str, goal: str) -
     lines += ["", "## git log", ""]
     lines.extend(git_lines or ["- no match"])
     lines.append("")
-    path.write_text("\n".join(lines), encoding="utf-8")
+    write_lf(path, "\n".join(lines))
     return path
 
 
@@ -430,39 +436,90 @@ def begin(args: argparse.Namespace) -> int:
         raise LandingError(f"previous round has pending probes ({ids}); claim/abandon first")
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "probes").mkdir(exist_ok=True)
+    req_round = getattr(args, "round", None)
     if not case_file.exists():
+        current_round = int(req_round) if req_round is not None else 1
+        effective_goal = args.goal
         write_json(
             case_file,
             {
                 "case": args.case,
                 "version": version,
-                "goal": args.goal,
+                "goal": effective_goal,
                 "environment": args.environment,
-                "current_round": 1,
+                "current_round": current_round,
                 "status": "open",
                 "created_at": now(),
                 "updated_at": now(),
             },
         )
     else:
+        existing = read_case(args.findings_root, version, args.case)
+        prev_round = int(existing.get("current_round", 1))
+        if req_round is not None:
+            current_round = int(req_round)
+        elif existing.get("status") == "closed":
+            current_round = prev_round + 1
+        else:
+            current_round = prev_round
+        effective_goal = args.goal or existing.get("goal", "")
+        effective_env = args.environment or existing.get("environment", "")
         update_case(
             args.findings_root,
             version,
             args.case,
-            goal=args.goal or read_case(args.findings_root, version, args.case).get("goal", ""),
+            goal=effective_goal,
+            environment=effective_env,
+            current_round=current_round,
             status="open",
         )
     facts = generate_facts(args.findings_root, version, args.case)
     resume = generate_resume(args.findings_root, version, args.case)
-    old_account = search_old_ledger(args.findings_root, version, args.case, args.goal)
+    old_account = search_old_ledger(args.findings_root, version, args.case, effective_goal)
     print(
         json.dumps(
             {
                 "event": "begin",
                 "case": args.case,
+                "current_round": current_round,
                 "facts": str(facts),
                 "resume": str(resume),
                 "old_account": str(old_account),
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0
+
+
+def reopen(args: argparse.Namespace) -> int:
+    existing = read_case(args.findings_root, args.version, args.case)
+    records = read_journal(args.findings_root, args.version, args.case)
+    pending = pending_probes(records)
+    if pending and not args.force:
+        ids = ", ".join(str(item.get("id")) for item in pending)
+        raise LandingError(f"previous round has pending probes ({ids}); claim/abandon/link first")
+    prev_round = int(existing.get("current_round", 1))
+    current_round = int(args.round) if args.round is not None else prev_round + 1
+    effective_goal = args.goal or existing.get("goal", "")
+    update_case(
+        args.findings_root,
+        args.version,
+        args.case,
+        goal=effective_goal,
+        current_round=current_round,
+        status="open",
+    )
+    facts = generate_facts(args.findings_root, args.version, args.case)
+    resume = generate_resume(args.findings_root, args.version, args.case)
+    print(
+        json.dumps(
+            {
+                "event": "reopen",
+                "case": args.case,
+                "current_round": current_round,
+                "facts": str(facts),
+                "resume": str(resume),
             },
             ensure_ascii=False,
         )
@@ -474,13 +531,13 @@ def write_probe_files(directory: Path, ident: str, command: list[str]) -> tuple[
     probes = directory / "probes"
     probes.mkdir(parents=True, exist_ok=True)
     cmd_path = probes / f"{ident}.cmd"
-    cmd_path.write_text(subprocess.list2cmdline(command) + "\n", encoding="utf-8")
+    write_lf(cmd_path, subprocess.list2cmdline(command) + "\n")
     script_path: Path | None = None
     for item in command:
         candidate = Path(item)
         if candidate.suffix == ".py" and candidate.is_file():
             script_path = probes / f"{ident}.py"
-            script_path.write_text(candidate.read_text(encoding="utf-8"), encoding="utf-8")
+            write_lf(script_path, candidate.read_text(encoding="utf-8"))
             break
     return cmd_path, script_path
 
@@ -520,13 +577,18 @@ def probe(args: argparse.Namespace) -> int:
         stderr = completed.stderr
     except subprocess.TimeoutExpired as exc:
         stdout = str(exc.stdout or "")
-        stderr = str(exc.stderr or "") + f"\n[landing] timeout after {args.timeout}s\n"
+        stderr = (
+            str(exc.stderr or "")
+            + f"\n[landing] timeout after {args.timeout}s "
+            + "(hint: pass --timeout <seconds> for long runs)\n"
+        )
     # Probe .out files are committed to a public repo, so a traceback from a failed
     # run would otherwise publish the workspace path (lint_public rejects it).
     stdout = scrub_paths(stdout)
     stderr = scrub_paths(stderr)
     out_path = directory / "probes" / f"{ident}.out"
-    out_path.write_text(
+    write_lf(
+        out_path,
         "\n".join(
             [
                 f"# command: {subprocess.list2cmdline(command)}",
@@ -540,7 +602,6 @@ def probe(args: argparse.Namespace) -> int:
                 "",
             ]
         ),
-        encoding="utf-8",
     )
     params = {}
     for item in args.param or []:
@@ -585,6 +646,10 @@ def probe(args: argparse.Namespace) -> int:
             {"event": "probe", "id": ident, "exit": exit_code, "output": str(out_path)},
             ensure_ascii=False,
         )
+    )
+    print(
+        f"next: reference {ident} via probe_ref in a claim, run link, or abandon it",
+        file=sys.stderr,
     )
     return 0 if exit_code == 0 else 1
 
@@ -741,6 +806,11 @@ def claim(args: argparse.Namespace) -> int:
             inline_item["published"] = args.published
         if getattr(args, "erratum_of", None) is not None:
             inline_item["erratum_of"] = args.erratum_of
+        probe_ref_arg = getattr(args, "probe_ref", None)
+        if probe_ref_arg:
+            inline_item["probe_ref"] = (
+                probe_ref_arg[0] if len(probe_ref_arg) == 1 else list(probe_ref_arg)
+            )
         items = [inline_item]
     if not items:
         raise LandingError("claims input is empty")
@@ -748,9 +818,10 @@ def claim(args: argparse.Namespace) -> int:
     known_ids = {str(item.get("id")) for item in records}
     for item in items:
         validate_claim(item, known_ids)
+    round_override = getattr(args, "round", None)
     count = 0
     for item in items:
-        round_no = int(item.get("round") or data.get("current_round", 1))
+        round_no = int(item.get("round") or round_override or data.get("current_round", 1))
         seq = next_seq(records)
         ident = record_id(round_no, seq)
         record = {
@@ -849,6 +920,48 @@ def abandon(args: argparse.Namespace) -> int:
     return 0
 
 
+def link(args: argparse.Namespace) -> int:
+    data = read_case(args.findings_root, args.version, args.case)
+    if data.get("status") != "open":
+        raise LandingError(f"case is not open: {args.case}")
+    records = read_journal(args.findings_root, args.version, args.case)
+    known_probes = {
+        str(item.get("id")) for item in records if item.get("kind") == "probe" and item.get("id")
+    }
+    targets = list(dict.fromkeys(args.probe))
+    missing = [ident for ident in targets if ident not in known_probes]
+    if missing:
+        raise LandingError(f"unknown probe id(s): {', '.join(missing)}")
+    round_no = int(getattr(args, "round", None) or data.get("current_round", 1))
+    seq = next_seq(records)
+    ident = record_id(round_no, seq)
+    record = {
+        "id": ident,
+        "round": round_no,
+        "seq": seq,
+        "ts": now(),
+        "version": args.version,
+        "case": args.case,
+        "session": f"landing-{os.getpid()}",
+        "kind": "decision",
+        "origin": "manual",
+        "hypothesis": args.reason,
+        "probe": None,
+        "result": None,
+        "evidence_tier": "inference",
+        "static_closure": None,
+        "evidence": args.reason,
+        "roles": {},
+        "next": None,
+        "erratum_of": None,
+        "probe_ref": targets[0] if len(targets) == 1 else targets,
+    }
+    append_record(args.findings_root, args.version, args.case, record)
+    update_case(args.findings_root, args.version, args.case)
+    print(json.dumps({"event": "link", "id": ident, "probes": targets}, ensure_ascii=False))
+    return 0
+
+
 def run_check(command: list[str]) -> tuple[int, str]:
     completed = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
     output = (completed.stdout + completed.stderr).strip()
@@ -917,9 +1030,16 @@ def close(args: argparse.Namespace) -> int:
         "## A. 静态结论（confirmed）",
         "",
     ]
+    retracted_by: dict[str, list[str]] = {}
+    for item in records:
+        target = item.get("erratum_of")
+        if target and item.get("kind") == "erratum":
+            retracted_by.setdefault(str(target), []).append(str(item.get("id")))
     if confirmed:
         for item in confirmed:
-            lines.append(f"### {item.get('id')} — {item.get('hypothesis', '')}")
+            superseded = retracted_by.get(str(item.get("id")))
+            note = f"（已被 {', '.join(superseded)} 撤回/勘误）" if superseded else ""
+            lines.append(f"### {item.get('id')} — {item.get('hypothesis', '')}{note}")
             lines.append("")
             lines.append(f"- tier: `{item.get('evidence_tier')}`")
             lines.append(f"- static closure: {item.get('static_closure')}")
@@ -946,7 +1066,7 @@ def close(args: argparse.Namespace) -> int:
             f"script=`{probe_data.get('script')}` output=`{probe_data.get('output')}`"
         )
     lines.append("")
-    report.write_text("\n".join(lines), encoding="utf-8")
+    write_lf(report, "\n".join(lines))
     failures = [name for name, code, _ in checks if code != 0]
     if failures:
         print(
@@ -973,12 +1093,20 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", default=DEFAULT_VERSION)
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_begin = sub.add_parser("begin", help="start a case")
+    p_begin = sub.add_parser("begin", help="start or resume a case")
     p_begin.add_argument("--case", required=True)
     p_begin.add_argument("--goal", default="")
     p_begin.add_argument("--environment", default="")
+    p_begin.add_argument("--round", type=int, default=None, help="override current_round")
     p_begin.add_argument("--force", action="store_true")
     p_begin.set_defaults(func=begin)
+
+    p_reopen = sub.add_parser("reopen", help="reopen a case and advance the round")
+    p_reopen.add_argument("--case", required=True)
+    p_reopen.add_argument("--round", type=int, default=None, help="set current_round explicitly")
+    p_reopen.add_argument("--goal", default="")
+    p_reopen.add_argument("--force", action="store_true")
+    p_reopen.set_defaults(func=reopen)
 
     p_probe = sub.add_parser("probe", help="run a probe and journal it")
     p_probe.add_argument("--case", required=True)
@@ -987,7 +1115,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_probe.add_argument("--round", type=int)
     p_probe.add_argument("--param", action="append", help="key=value")
     p_probe.add_argument("--limit", type=int, default=200)
-    p_probe.add_argument("--timeout", type=float, default=600.0)
+    p_probe.add_argument("--timeout", type=float, default=1800.0)
     p_probe.add_argument("command", nargs=argparse.REMAINDER)
     p_probe.set_defaults(func=probe)
 
@@ -1002,7 +1130,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_claim.add_argument("--evidence", default=None)
     p_claim.add_argument("--published", default=None)
     p_claim.add_argument("--erratum-of", default=None)
+    p_claim.add_argument("--round", type=int, default=None, help="override claim round")
+    p_claim.add_argument(
+        "--probe-ref",
+        action="append",
+        default=None,
+        help="probe id(s) linked to an inline claim",
+    )
     p_claim.set_defaults(func=claim)
+
+    p_link = sub.add_parser("link", help="close probe(s) cleanly via a decision record")
+    p_link.add_argument("--case", required=True)
+    p_link.add_argument("--probe", action="append", required=True, help="probe id to link")
+    p_link.add_argument("--reason", required=True, help="explanation for linking/closing the probe")
+    p_link.add_argument("--round", type=int, default=None)
+    p_link.set_defaults(func=link)
 
     p_end = sub.add_parser("end", help="regenerate facts/resume and advance the round")
     p_end.add_argument("--case", required=True)

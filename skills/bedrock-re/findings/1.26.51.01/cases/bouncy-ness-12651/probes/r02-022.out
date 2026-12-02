@@ -1,0 +1,17 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r02-b.py
+# cwd: <repo>
+# started: 2026-12-01T17:06:45Z
+# exit: 1
+# --- stdout ---
+{"bounciness_has_value": 1, "bounciness_value": 0.0, "kind": "player_movement_attributes"}
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-b.py", line 273, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-b.py", line 150, in main
+    assert movement_attrs[0x3C] == 0, movement_attrs.hex()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: cdcccc3d010000000ad7a33c010000000ad7a33c0100000000000000000000000000a041010000000000a041010000000000803f010000000000000001000000
+

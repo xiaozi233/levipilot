@@ -1,0 +1,10 @@
+{
+  "case": "bouncy-ness-12651",
+  "version": "1.26.51.01",
+  "goal": "静态闭合与实机核验弹性方块（Slime/Bed/Shelf Mushroom）四阶段反弹公式、边界收缩与贴墙 Glitch",
+  "environment": "",
+  "current_round": 3,
+  "status": "closed",
+  "created_at": "2026-12-01T14:30:05Z",
+  "updated_at": "2026-12-02T08:36:07Z"
+}

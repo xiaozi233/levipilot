@@ -1,0 +1,21 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r02-a.py
+# cwd: <repo>
+# started: 2026-12-02T03:24:45Z
+# exit: 1
+# --- stdout ---
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 313, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 291, in main
+    fixture = build_standard(client)
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 49, in build_standard
+    boxes = collision_boxes(client, (400, -60, 401))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\bouncy_common.py", line 254, in collision_boxes
+    raise RuntimeError(f"empty collision shape for {tuple(position)}: {blocks[0]}")
+RuntimeError: empty collision shape for (400, -60, 401): {'add_ret': False, 'air': True, 'block_solid': False, 'bounciness': 0.0, 'boxes': [], 'collision': {'empty': True, 'max': [0.0, 0.0, 0.0], 'min': [0.0, 0.0, 0.0]}, 'data': 0, 'flags': {'block_entity_type': 0, 'chest': False, 'fence': False, 'slab': False, 'thin_fence': False, 'wall': False}, 'friction': 0.8999999761581421, 'name': 'minecraft:air', 'outline': {'empty': True, 'max': [0.0, 0.0, 0.0], 'min': [0.0, 0.0, 0.0]}, 'pos': [400, -60, 401], 'random_offset': [0.0, 0.0, 0.0], 'runtime_id': 3690217760, 'solid': False, 'states': {}, 'visual': {'empty': True, 'max': [0.0, 0.0, 0.0], 'min': [0.0, 0.0, 0.0]}, 'visual_in_world': {'empty': True, 'max': [0.0, 0.0, 0.0], 'min': [0.0, 0.0, 0.0]}}
+

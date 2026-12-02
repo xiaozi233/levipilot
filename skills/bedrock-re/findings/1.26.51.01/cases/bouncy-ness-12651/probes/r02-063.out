@@ -1,0 +1,28 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r02-a.py
+# cwd: <repo>
+# started: 2026-12-02T03:26:01Z
+# exit: 1
+# --- stdout ---
+{"box": [400.0, -60.0, 401.0, 401.0, -59.817501068115234, 402.0], "direction": 0, "kind": "fixture", "top": -59.817501068115234}
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 313, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 293, in main
+    wall = standard_trials(client, fixture)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 94, in standard_trials
+    shape_hook_id = install_resolver_shape_hook(client)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\bouncy_common.py", line 174, in install_resolver_shape_hook
+    hook = client.hook_install(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "driver\harness\commands\hooks.py", line 93, in hook_install
+    reply = self.request(message, ("hook_installed", "hook_dry_run"), timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "driver\harness\connection.py", line 496, in request
+    raise ModProtocolError(
+driver.harness.errors.ModProtocolError: hook_install: hook_duplicate
+

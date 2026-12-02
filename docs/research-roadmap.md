@@ -11,9 +11,10 @@
 
 ## 一、当前待研究的核心课题（尚未闭合）
 
-### 1. Tap 起跳实机基准表与汇总空页（`Pages/tapping.md` 等）
+### 1. Tap 起跳实机基准表、弹性反弹页与汇总空页（`Pages/tapping.md` / `Pages/bouncy-ness.md` 等）
 
 - **`Pages/tapping.md`（0 行）**：已立项并结案，见 [`notes/tapping-12651.md`](notes/tapping-12651.md)（地面 1 拍点按全矩阵、空中逐拍点按与 A7、`N` 拍点按、材质对照均已逐位实测；旧表 12 行里 6 行 blocking 用了 Java 的 `0.20`，勘误见该文 §3.2）。可直接回填的速查表在 [`tapping-wiki.md`](tapping-wiki.md)；剩余尾巴见第二节的收尾表。
+- **`Pages/bouncy-ness.md`**：Round 2 已闭合完整 float32 公式、`ResetVerticalVelocity`/E14 顺序、三轴严格重叠与贴墙候选链；Round 3 修复 A/D 夹具并补齐真贴墙覆盖矩阵、0.3/0.6 边界收缩与逐拍同拍跳跃，见 [`notes/bouncy-ness-12651.md`](notes/bouncy-ness-12651.md)。回填稿见 [`bouncy-ness-wiki.md`](bouncy-ness-wiki.md)。
 - **汇总类空页**：`Pages/movement_formulas.md`、`Pages/patched_glitches.md`、`Pages/strategies.md` 均为 0 行，待上述单项机制收齐后再做统一汇编。
 
 ### 2. 跳出当前 Wiki 目录的全新研究方向（零覆盖领域）
@@ -34,7 +35,7 @@
 | --- | --- | --- |
 | 正弦表与半角 | 长矛突刺 / 激流三叉戟 / 坐骑冲刺的逐 tick 位移拟合，以及自定义 `PlayerAuthInputPacket` `mRot` 实机回包验证（疾跑跳 `+0.2` 已另于 `sprint-12651` 闭合） | [`notes/sin-table-12651.md`](notes/sin-table-12651.md)、[`angles-wiki.md`](angles-wiki.md) |
 | 方块碰撞箱 | 双箱（Double Chest）实机配对与潜影盒（Shulker Box）开盒动态 `1.5` 态采样 | [`notes/block-collisions-12651.md`](notes/block-collisions-12651.md) |
-| 创造飞行 | `a = flySpeed × 0.98f` 乘法指令与 `0.375f` 在横向速度公式内的消费点静态定案 | [`notes/creative-flying-12651.md`](notes/creative-flying-12651.md) |
+| 创造飞行 | 非键鼠输入模式（`0.75` 横向/竖直覆盖值与 `+0.05 / -0.15` 叠加档）实测，以及输入结构位与 `[rdx+0x24/+0x28]` 模拟量的符号化对齐（`a = flySpeed × 0.98f` 与 `0.375f` 消费链均已静态闭合） | [`notes/creative-flying-12651.md`](notes/creative-flying-12651.md) |
 | 上台阶与固体 Blip | `mControlledValue = 1.0625` 骑乘实测、鞘翅/水中游泳/载具乘客对照，以及 `ClientAcceptanceSystem` 形参映射定案 | [`notes/stepping-12651.md`](notes/stepping-12651.md) |
 | 移动输入与视角灵敏度 | D-pad 按钮名→`MoveInputState` 位的注册点（角键=对角位仍为推断）；OptionID `0x185`→`InputMapping::invertYAxis` 的写入者；slot 14 尾部段（`0x187` 为假进入的转头逻辑）的组件名与意图；望远镜阻尼分子 `0.05f` 的虚函数实现（触屏摇杆疾跑计时、内联整形与手柄摇杆前端死区已由 `stick-joystick-12651` 闭合，见下一行） | [`notes/touch-joystick-dpad-12651.md`](notes/touch-joystick-dpad-12651.md)、[`notes/touch-input-turn-12651.md`](notes/touch-input-turn-12651.md)、[`notes/input-joystick-strafe-12651.md`](notes/input-joystick-strafe-12651.md) |
 | 手柄摇杆前端与触屏摇杆整形 | 右摇杆死区字面量 `0.397763` 的来源；GameInput 摇杆轴向约定与手柄「反转 Y」消费点的实测；手柄读取层 `refresh` 的轮询线程与周期；`Options::vtable[42]`（`0x140FB4E70`）的调用者，以及真实手柄接入后键 3 是否按曲线刷新为 `curve(0.5)`；`mArea()` 整屏矩形的写入者；`GuiData` 高比客户区多 1 的来源；`OptionID 0x286/0x287/0x288` 的注册名；「移动时疾跑」抬指后疾跑键锁存的实际影响 | [`notes/stick-joystick-12651.md`](notes/stick-joystick-12651.md) |
@@ -42,7 +43,7 @@
 | 使用物品与望远镜加速 | 刷子实机使用窗口与倍率、山羊角/弩提前结束使用的静态原因、盾牌格挡 ECS 判定、`ItemStack vtable[9]`/`VanillaClientGameplay` 之外与 FOV/载具/飞行/多人边界 | [`notes/spyglass-item-use-12651.md`](notes/spyglass-item-use-12651.md) |
 | 服务端权威移动与 Rewind | 客户端平移「一拍接受」的分支未唯一归因（已排除纠偏/劝服/接受圈/`None`，候选只剩传送接受分支或缺置位来源、或 144 服务端处理器 `0x147F83EC0` 里未读到的位置采用）；重模拟类别里约 20 个无邻近名字的系统与各登记点的客户端/服务端门控；延后任务接收者（`ILevel` 槽 195 返回对象的 `vtable[17]`）的名字；`Actor+0x269` 标志与未命名组件 `0xCC68CD1C` 的含义；`tickMovementCatchup` 的调用点与 144 的服务端模拟路径；144 的 legacy 线上字节顺序；`ILevel::setPlayerMovementSettings` 的具体调用者与专服/第三方服务器的运行期取值；载具（`PredictionType::Vehicle`）与 strict 模式的实机对照；`CopyCollisionShapesRewindSystem` / `LendReplayStateSystem` / `CorrectionInterpolation` 与 `PublishHistory` 系统体只确认了注册或未展开 | [`notes/movement-rewind-12651.md`](notes/movement-rewind-12651.md) |
 | 帧率限制、VSync、帧步调与触屏视角 Σg | `FrameBuilder::updateVSync` 在呈现层的落点与自适应（2）的含义；`updateFramePacing(true)` 的调用者与启动配置；其它图形模式下设置界面显示哪一个帧率滑条；`options.txt` 加载器调用滑条选项 vtable 槽 4/10 的调用点；平台覆盖与 `this->vtable[24]()`；`fps ≤ 0` 时全局服务 `0x151D1EBF0` 的身份；限帧门控字段 `+0x2C8/+0x2CC/+0x2D4` 的语义；触屏按下何时开始「使用」望远镜（`this+0x730` 记录的 `+0x22/+0x23`）；120 Hz 以外刷新率下的 VSync 帧节奏 | [`notes/touch-fps-limit-12651.md`](notes/touch-fps-limit-12651.md) |
-| Tap 点按微调与 A7 | 45° 斜按两轴与带 `(0.6/slip)³` 缩放材质的首拍加速度相对理想乘积差 `1~4` ULP 的运算次序；玩家 ECS 移动链的摩擦/加速度乘法点（本文只反汇编了 Actor 旧路径 `ApplyFriction`）；`key_0_sprint`（前进 + 疾跑与起跳同拍）偶发的服务端纠偏为何时有时无；被门闸拦下的输入异常（按键 2 拍 / 0 拍 / 起跳丢失）与操作者使用机器相关的成因；管道两发请求的相位抖动只有开发期记录、未做成账本探针；未覆盖非 45° 斜向角、迅捷潜行的空中点按、蜂蜜块顶面、潜行时黏液是否免粘滞、联机与专用服务器 | [`notes/tapping-12651.md`](notes/tapping-12651.md) |
+| Tap 点按微调与 A7 | `key_0_sprint`（前进 + 疾跑与起跳同拍）偶发的服务端纠偏为何时有时无；开发期管道两发请求相位抖动未入账；未覆盖非 45° 斜向角、迅捷潜行的空中点按、蜂蜜块顶面、潜行时黏液是否免粘滞、联机与专用服务器（玩家 ECS 摩擦 `0x142DF9DA0`/`0x142DE2010` 与 `0.98×speed×(0.54600006/slip)^3` 三级加速度链已静态闭合） | [`notes/tapping-12651.md`](notes/tapping-12651.md) |
 
 ---
 
@@ -57,6 +58,7 @@
 | **鞘翅滑翔与烟花助推** | 需新建条目 | 每刻 6 步递推、创造 `+0.1` 微升、缓降门控、`0.6×0.6` 碰撞箱、撞墙整数扣血与耐久 | [`elytra-wiki.md`](elytra-wiki.md) / [`elytra-movement.md`](elytra-movement.md) |
 | **正弦表与半角可达性** | `README.md` / `general_movement.md` | 65536 项 `SIN_TABLE`、5 处 Pattern A/B 加速筛选、相机 `fmodf` 折回锁死与大小半角极值 | [`angles-wiki.md`](angles-wiki.md) / [`notes/sin-table-12651.md`](notes/sin-table-12651.md) |
 | **全游戏方块碰撞箱** | `Pages/blocks_collisions.md` / `bouncy-ness.md` | `1477` 类 / `22091` 状态导出；`Hopper` 7 盒、`Happy Ghast` `4³`、`Shelf Mushroom` 反弹 `0.75`、`Trapdoor`/`Door` `0.1825` 与旧表勘误 | [`notes/block-collisions-12651.md`](notes/block-collisions-12651.md) |
+| **弹性方块反弹与贴墙 Glitch** | `Pages/bouncy-ness.md` | 完整 float32 公式 `0.98·(b|R|−G(1−t))`、`hit` 只用于 `t`、`ResetVerticalVelocity` 清零、类别调度与逐拍同拍跳跃、三轴严格重叠；Slime/Bed/Shelf 实机拟合、真贴墙覆盖矩阵、0.3/0.6 边界收缩与水平门槛 | [`bouncy-ness-wiki.md`](bouncy-ness-wiki.md) / [`notes/bouncy-ness-12651.md`](notes/bouncy-ness-12651.md) |
 | **攀爬方块** | `Pages/climb_blocks.md` | 全库 7 种 `Climbable\|CanHaltWhenClimbing` 方块、`isOnLadder()` vs `BlockClimberSystem`、开活板门不可爬、脚手架免摔、细雪+皮革靴 `1.5×` | [`climb-blocks-wiki.md`](climb-blocks-wiki.md) / [`notes/climb-blocks-12651.md`](notes/climb-blocks-12651.md) |
 | **减速方块、冰冻与灵魂沙** | `Pages/cobweb_slowing_blocks.md` | 蜘蛛网/甜浆果/细雪 `minss` 与 `0.998³` 盒、细雪 `1.5f` 与 `2.5f` 下沉 VA、冰冻 `+1/140`/`-2/140`、灵魂沙 `(1/1.225)³` 与 `+0.1` 地毯对照 | [`slowing-blocks-wiki.md`](slowing-blocks-wiki.md) / [`notes/slowing-blocks-12651.md`](notes/slowing-blocks-12651.md) |
 | **蜂蜜块** | `Pages/slime_honey_block.md` | `0.875×1.0×0.875` 盒、无条件 `0.4^n` 水平乘数与 `-0.12` 垂直钳位、顶面与黏液一致、起跳 `0.6×`（`0.252`）、摔伤 `×0.5`、`WasInWater` 排除 | [`honey-block-wiki.md`](honey-block-wiki.md) / [`notes/honey-block-12651.md`](notes/honey-block-12651.md) |

@@ -1,0 +1,9 @@
+# command: py -3.11 -I out/bouncy-static-validate.py
+# cwd: <repo>
+# started: 2026-12-01T16:10:35Z
+# exit: 0
+# --- stdout ---
+validated 12 static evidence anchors
+
+# --- stderr ---
+

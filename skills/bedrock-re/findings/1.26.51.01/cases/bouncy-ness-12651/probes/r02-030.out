@@ -1,0 +1,21 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r02-b.py
+# cwd: <repo>
+# started: 2026-12-02T02:33:28Z
+# exit: 1
+# --- stdout ---
+{"bounciness_has_value": 1, "bounciness_value": 0.0, "kind": "player_movement_attributes"}
+{"actual": -0.049999237060546875, "bounced": false, "drop": 0.05, "final_mpd": -0.07840000092983246, "kind": "threshold", "req": -0.07840000092983246, "threshold": 0.08000011742115021}
+{"actual": -0.07799911499023438, "bounced": false, "drop": 0.078, "final_mpd": -0.07840000092983246, "kind": "threshold", "req": -0.07840000092983246, "threshold": 0.08000011742115021}
+{"actual": -0.000598907470703125, "bounced": true, "drop": 0.079, "final_mpd": 0.07402954250574112, "kind": "threshold", "req": -0.1552319973707199, "threshold": 0.08000011742115021}
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-b.py", line 277, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-b.py", line 172, in main
+    check_interrupt(guard)
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\bouncy_common.py", line 345, in check_interrupt
+    raise RuntimeError(f"live bounce probe interrupted: {reason}")
+RuntimeError: live bounce probe interrupted: user_input
+

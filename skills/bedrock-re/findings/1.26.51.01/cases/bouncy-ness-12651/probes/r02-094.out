@@ -1,0 +1,22 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r02-a.py
+# cwd: <repo>
+# started: 2026-12-02T04:04:25Z
+# exit: 1
+# --- stdout ---
+{"box": [400.0, -60.0, 401.0, 401.0, -59.817501068115234, 402.0], "direction": 0, "kind": "fixture", "top": -59.817501068115234}
+{"bounced": false, "drop": 1.0, "final_mpd": -0.07840000092983246, "horizontal_displacement": 0.0, "kind": "wall", "label": "still", "resolver_count": 3, "snapshot": {"applied": [0.0, -0.09648895263671875, 0.0], "cache": [400.20001220703125, -61.1959342956543, 401.20001220703125, 400.79998779296875, -57.35851287841797, 401.79998779296875], "count": 3, "feet_y": -59.817501068115234, "on_ground": true, "requested": [0.0, -1.274922490119934, 0.0], "shapes": [], "tick": 43109, "vy": -0.09648895263671875}, "snapshot_has_slime": false, "yaw": 0.0}
+{"bounced": true, "drop": 1.0, "final_mpd": 1.1769434213638306, "horizontal_displacement": 0.825531005859375, "kind": "wall", "label": "toward_slime", "resolver_count": 5, "snapshot": {"applied": [0.0, -0.09648895263671875, 0.0510941743850708], "cache": [400.20001220703125, -61.1959342956543, 401.7212219238281, 400.79998779296875, -57.35851287841797, 402.3722839355469], "count": 5, "feet_y": -59.817501068115234, "on_ground": true, "requested": [0.0, -1.274922490119934, 0.0510941743850708], "shapes": [], "tick": 43171, "vy": -0.09648895263671875}, "snapshot_has_slime": false, "yaw": 0.0}
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 334, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 314, in main
+    wall = standard_trials(client, fixture)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 100, in standard_trials
+    assert rested["ok"], rested
+           ~~~~~~^^^^^^
+AssertionError: {'event': 'settle', 'ok': False, 'ticks': 0, 'state': {'alive': True, 'bindings': {'back': 83, 'forward': 87, 'jump': 32, 'left': 65, 'right': 68, 'sneak': 16, 'sprint': 82}, 'block_above': 'minecraft:air', 'block_below': 'minecraft:slime', 'block_feet': 'minecraft:air', 'block_head': 'minecraft:air', 'context': 1838477879704, 'dimension': 0, 'effects': [], 'event': 'state', 'exhaustion': 3.657609462738037, 'feet_x': 400.5, 'feet_y': -59.55738067626953, 'feet_z': 402.39678955078125, 'flying': False, 'gamemode': 1, 'head_x': 400.5, 'head_y': -57.93737030029297, 'head_z': 402.39678955078125, 'health': 20.0, 'hunger': 20.0, 'in_water': False, 'in_world': True, 'input': {'a': False, 'action_sprint': False, 'd': False, 'jump': False, 'locked': True, 'move_x': 0.0, 'move_y': 0.0, 's': False, 'sneak': False, 'sprint': False, 'w': False}, 'item': None, 'item_use_ticks': 0, 'max_health': 20.0, 'mayfly': True, 'name': 'xiaozi07219234', 'ok': True, 'on_ground': False, 'partial': False, 'pitch': 0.0, 'pos_delta_x': 0.0, 'pos_delta_y': 0.09748762845993042, 'pos_delta_z': 0.0, 'prev_pitch': 0.0, 'prev_yaw': -1.52587890625e-05, 'req_id': 388, 'runtime_id': 1, 'sample_us': 109, 'saturation': 0.0, 'selected_slot': 2, 'sneaking': False, 'sprinting': False, 'swimming': False, 'tick': 43360, 'truncated': False, 'uuid': '8cd9d200-f514-31cd-8fd9-39e590045747', 'vx': 0.0, 'vy': 0.17947769165039062, 'vz': 0.0, 'x': 400.5, 'xp_level': 0.0, 'xp_progress': 0.0, 'y': -57.93737030029297, 'yaw': -1.52587890625e-05, 'z': 402.39678955078125}}
+

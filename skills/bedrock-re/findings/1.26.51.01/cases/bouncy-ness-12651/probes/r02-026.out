@@ -1,0 +1,22 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r02-b.py
+# cwd: <repo>
+# started: 2026-12-02T02:29:35Z
+# exit: 1
+# --- stdout ---
+{"bounciness_has_value": 1, "bounciness_value": 0.0, "kind": "player_movement_attributes"}
+{"actual": -0.049999237060546875, "bounced": false, "drop": 0.05, "final_mpd": -0.07840000092983246, "kind": "threshold", "req": -0.07840000092983246, "threshold": 0.08000011742115021}
+{"actual": -0.07799911499023438, "bounced": false, "drop": 0.078, "final_mpd": -0.07840000092983246, "kind": "threshold", "req": -0.07840000092983246, "threshold": 0.08000011742115021}
+{"actual": -0.000598907470703125, "bounced": true, "drop": 0.079, "final_mpd": 0.07402954250574112, "kind": "threshold", "req": -0.1552319973707199, "threshold": 0.08000011742115021}
+{"actual": -0.1416015625, "b_implied": 1.0, "b_implied_residual": 0.0, "completed_next": 0.1334991455078125, "drop": 0.22, "final_mpd": 0.13350042700767517, "hit": 0.21622492372989655, "kind": "phase", "predicted": 0.13350042700767517, "req": -0.1552319973707199, "residual": 0.0, "t": 0.7624115943908691, "tick": 2160, "trajectory": {"max_abs_residual": 0.37712884694337845, "max_ulp": 59034145, "median_ulp": 1.0, "samples": 4}, "ulp": 0, "wiki": 0.19327349960803986, "wiki_residual": -0.059773072600364685, "wiki_ulp": 4011303}
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-b.py", line 275, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-b.py", line 204, in main
+    check_interrupt(guard)
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\bouncy_common.py", line 345, in check_interrupt
+    raise RuntimeError(f"live bounce probe interrupted: {reason}")
+RuntimeError: live bounce probe interrupted: user_input
+

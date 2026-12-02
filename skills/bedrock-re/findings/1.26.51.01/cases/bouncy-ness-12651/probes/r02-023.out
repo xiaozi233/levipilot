@@ -1,0 +1,20 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r02-b.py
+# cwd: <repo>
+# started: 2026-12-02T02:28:15Z
+# exit: 1
+# --- stdout ---
+{"bounciness_has_value": 1, "bounciness_value": 0.0, "kind": "player_movement_attributes"}
+{"actual": -0.049999237060546875, "bounced": false, "drop": 0.05, "final_mpd": -0.07840000092983246, "kind": "threshold", "req": -0.07840000092983246, "threshold": 0.08000011742115021}
+{"actual": -0.02159881591796875, "bounced": true, "drop": 0.1, "final_mpd": 0.08427050709724426, "kind": "threshold", "req": -0.1552319973707199, "threshold": 0.08000011742115021}
+{"actual": -0.07160186767578125, "bounced": true, "drop": 0.15, "final_mpd": 0.10638464987277985, "kind": "threshold", "req": -0.1552319973707199, "threshold": 0.08000011742115021}
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-b.py", line 275, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-b.py", line 174, in main
+    assert not threshold[1]["bounced"], threshold
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [{'drop': 0.05, 'req': -0.07840000092983246, 'actual': -0.049999237060546875, 'final_mpd': -0.07840000092983246, 'bounced': False, 'threshold': 0.08000011742115021}, {'drop': 0.1, 'req': -0.1552319973707199, 'actual': -0.02159881591796875, 'final_mpd': 0.08427050709724426, 'bounced': True, 'threshold': 0.08000011742115021}, {'drop': 0.15, 'req': -0.1552319973707199, 'actual': -0.07160186767578125, 'final_mpd': 0.10638464987277985, 'bounced': True, 'threshold': 0.08000011742115021}]
+

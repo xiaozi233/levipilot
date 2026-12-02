@@ -1,0 +1,9 @@
+# command: py -3.11 -I skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r02-static.py
+# cwd: <repo>
+# started: 2026-12-01T16:55:06Z
+# exit: 0
+# --- stdout ---
+validated 12 Round 2 static evidence anchors
+
+# --- stderr ---
+

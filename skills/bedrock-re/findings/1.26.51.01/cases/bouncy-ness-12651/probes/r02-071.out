@@ -1,0 +1,22 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r02-a.py
+# cwd: <repo>
+# started: 2026-12-02T03:32:10Z
+# exit: 1
+# --- stdout ---
+{"box": [400.0, -60.0, 401.0, 401.0, -59.817501068115234, 402.0], "direction": 0, "kind": "fixture", "top": -59.817501068115234}
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 318, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 298, in main
+    wall = standard_trials(client, fixture)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 104, in standard_trials
+    rows, _ = record_drop(
+              ^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\bouncy_common.py", line 355, in record_drop
+    raise RuntimeError("recording contains no airborne row at the target")
+RuntimeError: recording contains no airborne row at the target
+

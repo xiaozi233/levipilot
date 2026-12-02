@@ -1,0 +1,24 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r02-a.py
+# cwd: <repo>
+# started: 2026-12-02T04:06:47Z
+# exit: 1
+# --- stdout ---
+{"box": [400.0, -60.0, 401.0, 401.0, -59.817501068115234, 402.0], "direction": 0, "kind": "fixture", "top": -59.817501068115234}
+{"bounced": false, "drop": 1.0, "final_mpd": -0.07840000092983246, "horizontal_displacement": 0.0, "kind": "wall", "label": "still", "resolver_count": 3, "snapshot": {"applied": [0.0, -0.09648895263671875, 0.0], "cache": [400.20001220703125, -61.1959342956543, 401.20001220703125, 400.79998779296875, -57.35851287841797, 401.79998779296875], "count": 3, "feet_y": -59.817501068115234, "on_ground": true, "requested": [0.0, -1.274922490119934, 0.0], "shapes": [], "tick": 45236, "vy": -0.09648895263671875}, "snapshot_has_slime": false, "yaw": 0.0}
+{"bounced": true, "drop": 1.0, "final_mpd": 1.1769434213638306, "horizontal_displacement": 0.799468994140625, "kind": "wall", "label": "toward_slime", "resolver_count": 5, "snapshot": {"applied": [0.0, -0.09648895263671875, 0.056147441267967224], "cache": [400.20001220703125, -61.1959342956543, 401.6650695800781, 400.79998779296875, -57.35851287841797, 402.3211975097656], "count": 5, "feet_y": -59.817501068115234, "on_ground": true, "requested": [0.0, -1.274922490119934, 0.056147441267967224], "shapes": [], "tick": 45298, "vy": -0.09648895263671875}, "snapshot_has_slime": false, "yaw": 0.0}
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 333, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 314, in main
+    covers = covering_matrix(client)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 218, in covering_matrix
+    rows, _ = record_drop(
+              ^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\bouncy_common.py", line 334, in record_drop
+    raise RuntimeError(f"record_drop could not establish a resting start: {rested}")
+RuntimeError: record_drop could not establish a resting start: {'event': 'settle', 'ok': False, 'ticks': 0, 'state': {'alive': True, 'bindings': {'back': 83, 'forward': 87, 'jump': 32, 'left': 65, 'right': 68, 'sneak': 16, 'sprint': 82}, 'block_above': 'minecraft:air', 'block_below': 'minecraft:slime', 'block_feet': 'minecraft:air', 'block_head': 'minecraft:air', 'context': 1838477879704, 'dimension': 0, 'effects': [], 'event': 'state', 'exhaustion': 3.657609462738037, 'feet_x': 400.5, 'feet_y': -59.7711296081543, 'feet_z': 402.37774658203125, 'flying': False, 'gamemode': 1, 'head_x': 400.5, 'head_y': -58.151119232177734, 'head_z': 402.37774658203125, 'health': 20.0, 'hunger': 20.0, 'in_water': False, 'in_world': True, 'input': {'a': False, 'action_sprint': False, 'd': False, 'jump': False, 'locked': True, 'move_x': 0.0, 'move_y': 0.0, 's': False, 'sneak': False, 'sprint': False, 'w': False}, 'item': None, 'item_use_ticks': 0, 'max_health': 20.0, 'mayfly': True, 'name': 'xiaozi07219234', 'ok': True, 'on_ground': False, 'partial': False, 'pitch': 0.0, 'pos_delta_x': 0.0, 'pos_delta_y': -0.23426181077957153, 'pos_delta_z': 0.0, 'prev_pitch': 0.0, 'prev_yaw': -1.52587890625e-05, 'req_id': 401, 'runtime_id': 1, 'sample_us': 107, 'saturation': 0.0, 'selected_slot': 2, 'sneaking': False, 'sprinting': False, 'swimming': False, 'tick': 45499, 'truncated': False, 'uuid': '8cd9d200-f514-31cd-8fd9-39e590045747', 'vx': 0.0, 'vy': -0.1590423583984375, 'vz': 0.0, 'x': 400.5, 'xp_level': 0.0, 'xp_progress': 0.0, 'y': -58.151119232177734, 'yaw': -1.52587890625e-05, 'z': 402.37774658203125}}
+

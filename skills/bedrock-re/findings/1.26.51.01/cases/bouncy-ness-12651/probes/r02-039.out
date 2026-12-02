@@ -1,0 +1,29 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r02-b.py
+# cwd: <repo>
+# started: 2026-12-02T02:51:47Z
+# exit: 1
+# --- stdout ---
+{"bounciness_has_value": 1, "bounciness_value": 0.0, "kind": "player_movement_attributes"}
+{"actual": -0.049999237060546875, "bounced": false, "drop": 0.05, "final_mpd": -0.07840000092983246, "kind": "threshold", "req": -0.07840000092983246, "threshold": 0.08000011742115021}
+{"actual": -0.07799911499023438, "bounced": false, "drop": 0.078, "final_mpd": -0.07840000092983246, "kind": "threshold", "req": -0.07840000092983246, "threshold": 0.08000011742115021}
+{"actual": -0.000598907470703125, "bounced": true, "drop": 0.079, "final_mpd": 0.07402954250574112, "kind": "threshold", "req": -0.1552319973707199, "threshold": 0.08000011742115021}
+{"actual": -0.1416015625, "b_implied": 1.0, "b_implied_residual": 0.0, "completed_next": 0.1334991455078125, "drop": 0.22, "final_mpd": 0.13350042700767517, "hit": 0.21622492372989655, "kind": "phase", "predicted": 0.13350042700767517, "req": -0.1552319973707199, "residual": 0.0, "t": 0.7624115943908691, "tick": 7482, "trajectory": {"max_abs_residual": 1.6391277313232422e-06, "max_ulp": 220, "median_ulp": 62, "samples": 3}, "ulp": 0, "wiki": 0.19327349960803986, "wiki_residual": -0.059773072600364685, "wiki_ulp": 4011303}
+{"actual": -0.0763702392578125, "b_implied": 1.0, "b_implied_residual": 0.0, "completed_next": 0.17214584350585938, "drop": 0.31, "final_mpd": 0.17214691638946533, "hit": 0.25566011667251587, "kind": "phase", "predicted": 0.17214691638946533, "req": -0.2305273562669754, "residual": 0.0, "t": 0.3141595125198364, "tick": 7595, "trajectory": {"max_abs_residual": 0.062448009848594666, "max_ulp": 13942974, "median_ulp": 9568285.0, "samples": 2}, "ulp": 0, "wiki": 0.19677701592445374, "wiki_residual": -0.024630099534988403, "wiki_ulp": 1652898}
+{"actual": -0.0058441162109375, "b_implied": 1.0, "b_implied_residual": 1.4901161193847656e-08, "completed_next": 0.20000076293945312, "drop": 0.47, "final_mpd": 0.22133231163024902, "hit": 0.3058492839336395, "kind": "phase", "predicted": 0.22133229672908783, "req": -0.30431681871414185, "residual": 1.4901161193847656e-08, "t": 0.01915581524372101, "tick": 7706, "trajectory": {"max_abs_residual": 0.19600040465593338, "max_ulp": 74356566, "median_ulp": 74356566, "samples": 1}, "ulp": 1, "wiki": 0.22283411026000977, "wiki_residual": -0.0015017986297607422, "wiki_ulp": 100784}
+{"actual": -0.21584320068359375, "drop": 0.68, "final_mpd": -0.07840000092983246, "hit": 0.35657206177711487, "kind": "no_bounce_phase", "req": -0.30431681871414185, "t": 0.653190553188324}
+{"actual": -0.16152572631835938, "b_implied": 1.0, "b_implied_residual": 0.0, "completed_next": 0.20000076293945312, "drop": 0.93, "final_mpd": 0.3229152262210846, "hit": 0.40950533747673035, "kind": "phase", "predicted": 0.3229152262210846, "req": -0.3766304850578308, "residual": 0.0, "t": 0.4109356701374054, "tick": 7930, "trajectory": {"max_abs_residual": 0.19600040465593338, "max_ulp": 74356566, "median_ulp": 74356566, "samples": 1}, "ulp": 0, "wiki": 0.3551325798034668, "wiki_residual": -0.0322173535823822, "wiki_ulp": 1081035}
+{"actual": -0.09489822387695312, "b_implied": 1.0000000665976847, "b_implied_residual": -5.960464477539063e-08, "completed_next": 0.20000076293945312, "drop": 1.24, "final_mpd": 0.37646999955177307, "hit": 0.4641530513763428, "kind": "phase", "predicted": 0.37646999955177307, "req": -0.4474978744983673, "residual": 0.0, "t": 0.2081897109746933, "tick": 8043, "trajectory": {"max_abs_residual": 0.19600040465593338, "max_ulp": 74356566, "median_ulp": 74356566, "samples": 1}, "ulp": 0, "wiki": 0.3927920460700989, "wiki_residual": -0.016322046518325806, "wiki_ulp": 547677}
+{"actual": -0.017398834228515625, "b_implied": 1.0, "b_implied_residual": 0.0, "completed_next": 0.20000076293945312, "drop": 1.61, "final_mpd": 0.4308408200740814, "hit": 0.5196334719657898, "kind": "phase", "predicted": 0.4308408200740814, "req": -0.5169479250907898, "residual": 0.0, "t": 0.0335693359375, "tick": 8155, "trajectory": {"max_abs_residual": 0.19600040465593338, "max_ulp": 74356566, "median_ulp": 74356566, "samples": 1}, "ulp": 0, "wiki": 0.4334726631641388, "wiki_residual": -0.002631843090057373, "wiki_ulp": 88310}
+{"actual": -0.4874000549316406, "drop": 2.08, "final_mpd": -0.07840000092983246, "hit": 0.5875535607337952, "kind": "no_bounce_phase", "req": -0.5169479250907898, "t": 0.8825704455375671}
+{"actual": -0.025440216064453125, "b_implied": 1.0, "b_implied_residual": 0.0, "completed_next": 0.20000076293945312, "drop": 2.72, "final_mpd": 0.5633277893066406, "hit": 0.6548242568969727, "kind": "phase", "predicted": 0.5633277893066406, "req": -0.6517087817192078, "residual": 0.0, "t": 0.03894343972206116, "tick": 8380, "trajectory": {"max_abs_residual": 0.19600040465593338, "max_ulp": 74356566, "median_ulp": 74356566, "samples": 1}, "ulp": 0, "wiki": 0.5663809776306152, "wiki_residual": -0.0030531883239746094, "wiki_ulp": 51224}
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-b.py", line 290, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-b.py", line 181, in main
+    assert landings, f"drop {drop} did not land"
+           ^^^^^^^^
+AssertionError: drop 3.41 did not land
+

@@ -1,0 +1,22 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r02-d.py
+# cwd: <repo>
+# started: 2026-12-02T05:11:54Z
+# exit: 1
+# --- stdout ---
+{"bounce_count": 11, "first_bounce": 400.5, "kind": "boundary", "label": "isolated", "last_bounce": 401.0, "top": -60.0, "transitions": [[{"actual_x": 401.0, "bounced": true, "final_mpd": 0.33610010147094727, "requested_x": 401.0}, {"actual_x": 401.04998779296875, "bounced": false, "final_mpd": -0.07840000092983246, "requested_x": 401.05}]]}
+{"bounce_count": 11, "first_bounce": 400.5, "kind": "boundary", "label": "adjacent_full", "last_bounce": 401.0, "top": -60.0, "transitions": [[{"actual_x": 401.0, "bounced": true, "final_mpd": 0.33610010147094727, "requested_x": 401.0}, {"actual_x": 401.04998779296875, "bounced": false, "final_mpd": -0.07840000092983246, "requested_x": 401.05}]]}
+{"bounce_count": 5, "first_bounce": 400.5, "kind": "boundary", "label": "adjacent_top_slab", "last_bounce": 400.70001220703125, "top": -60.0, "transitions": [[{"actual_x": 400.70001220703125, "bounced": true, "final_mpd": 0.33610010147094727, "requested_x": 400.7}, {"actual_x": 400.75, "bounced": false, "final_mpd": -0.07840000092983246, "requested_x": 400.75}]]}
+{"bounced": true, "drop": 0.5, "final_mpd": 1.3034425973892212, "kind": "moving_snow", "max_abs_vx": 0.13427734375, "residual": 0.0, "static_prediction": 1.3034425973892212, "top": -59.625}
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-d.py", line 276, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-d.py", line 267, in main
+    repeat_bounce(client)
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-d.py", line 160, in repeat_bounce
+    assert len(landings) >= 2, f"expected two bounce landings, got {len(landings)}"
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: expected two bounce landings, got 0
+

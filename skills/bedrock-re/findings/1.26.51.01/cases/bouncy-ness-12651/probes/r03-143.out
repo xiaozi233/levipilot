@@ -1,0 +1,22 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r03-a.py
+# cwd: <repo>
+# started: 2026-12-02T08:09:07Z
+# exit: 1
+# --- stdout ---
+{"boxes": [[401.0, -59.182498931884766, 400.0, 402.0, -59.0, 401.0]], "kind": "fixture", "top": -59.0, "trapdoor": true}
+{"actual": -0.23152542114257812, "bounced": false, "feet_y": -59.0, "final_mpd": -0.07840000092983246, "index": 8, "kind": "wall", "label": "still", "min_x": 401.29998779296875, "req": -0.3766304850578308, "resolver": {"applied": [0.0, -0.23153, 0.0], "count": 1, "pre": [401.0, -58.7685, 400.2, 401.6, -56.9685, 400.8], "requested": [0.0, -0.37663, 0.0], "shapes": [], "slime_shape": false, "tick": 7003}, "static_prediction": 0.33610010147094727, "tick": 7004, "ulp": 62085761, "x": 401.29998779296875}
+{"actual": -0.23152542114257812, "bounced": true, "feet_y": -59.0, "final_mpd": 0.33610010147094727, "index": 9, "kind": "wall", "label": "moving", "min_x": 401.29998779296875, "req": -0.3766304850578308, "resolver": {"applied": [0.0, -0.09931, 0.0], "count": 1, "pre": [401.0, -58.9007, 400.2, 401.6, -57.1007, 400.8], "requested": [0.0, -0.37149, 0.0], "shapes": [], "slime_shape": false, "tick": 7046}, "static_prediction": 0.33610010147094727, "tick": 7037, "ulp": 0, "x": 401.29998779296875}
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r03-a.py", line 376, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r03-a.py", line 356, in main
+    wall = standard_trials(client, hook_id, head)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r03-a.py", line 217, in standard_trials
+    assert moving["resolver"]["requested"][0] < -0.001, results
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'still': {'tick': 7004, 'index': 8, 'req': -0.3766304850578308, 'actual': -0.23152542114257812, 'final_mpd': -0.07840000092983246, 'bounced': False, 'static_prediction': 0.33610010147094727, 'ulp': 62085761, 'feet_y': -59.0, 'x': 401.29998779296875, 'min_x': 401.29998779296875, 'resolver': {'tick': 7003, 'pre': [401.0, -58.7685, 400.2, 401.6, -56.9685, 400.8], 'requested': [0.0, -0.37663, 0.0], 'applied': [0.0, -0.23153, 0.0], 'count': 1, 'shapes': [], 'slime_shape': False}}, 'moving': {'tick': 7037, 'index': 9, 'req': -0.3766304850578308, 'actual': -0.23152542114257812, 'final_mpd': 0.33610010147094727, 'bounced': True, 'static_prediction': 0.33610010147094727, 'ulp': 0, 'feet_y': -59.0, 'x': 401.29998779296875, 'min_x': 401.29998779296875, 'resolver': {'tick': 7046, 'pre': [401.0, -58.9007, 400.2, 401.6, -57.1007, 400.8], 'requested': [0.0, -0.37149, 0.0], 'applied': [0.0, -0.09931, 0.0], 'count': 1, 'shapes': [], 'slime_shape': False}}}
+

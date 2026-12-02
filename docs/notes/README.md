@@ -12,6 +12,7 @@
 | [`re-fluid-12651.md`](re-fluid-12651.md) | 流体与移动 | 流体、疾跑和泳姿的函数、偏移、公式及静态证据 |
 | [`tick-order-12651.md`](tick-order-12651.md) | tick 顺序与 ECS | ECS 调度顺序、注册链和调用栈证据 |
 | [`bounce-12651.md`](bounce-12651.md) | 黏液反弹 | 黏液反弹覆盖高度、落差与逐 tick 证据 |
+| [`bouncy-ness-12651.md`](bouncy-ness-12651.md) | 弹性方块与贴墙 Glitch | 完整 float32 反弹公式、`ResetVerticalVelocity`/类别调度与逐拍同拍跳跃、三轴严格重叠、Slime/Bed/Shelf 实机拟合、真贴墙覆盖矩阵与 0.3/0.6 边界收缩（Round 3） |
 | [`sin-table-12651.md`](sin-table-12651.md) | 正弦表与三角函数 | `65536` 项 `SIN_TABLE`、Pattern A/B 加速筛选、大小半角极值及 `fmodf` 锁死与发包透传 |
 | [`block-collisions-12651.md`](block-collisions-12651.md) | 方块与实体碰撞箱 | `1477` 类 / `22091` 状态导出、`Hopper`/`Happy Ghast`/`Shelf Mushroom` 补全与 Wiki 勘误 |
 | [`dolphins-grace-12651.md`](dolphins-grace-12651.md) | 海豚的恩惠 | `DolphinBoostSystem`（`±5.0` 盒/60t/`SWIMMING`）、`SwimSpeedMultiplier=2.0` 与迅捷反协同实测 |

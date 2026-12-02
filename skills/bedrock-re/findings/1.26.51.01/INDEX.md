@@ -2,7 +2,7 @@
 
 当前版本的角色表在 [`docs/roles/1.26.51.01.json`](../../../../docs/roles/1.26.51.01.json)。各专题公开结论正主见 [`docs/README.md`](../../../../docs/README.md)；下方列出全部 case 账本。
 
-## 已结案（24）
+## 已结案（29）
 
 - [`block-collisions-12651`](cases/block-collisions-12651/report.md) — 全游戏 1477 类 / 22091 状态方块与实体碰撞箱导出及 Wiki 校对（正主：[`docs/notes/block-collisions-12651.md`](../../../../docs/notes/block-collisions-12651.md)）
 - [`collisions-precision-12651`](cases/collisions-precision-12651/report.md) — float32 碰撞箱精度、卡墙挤出 `n̂×0.1` 与方块/实体碰撞解算（正主：[`docs/notes/collisions-precision-12651.md`](../../../../docs/notes/collisions-precision-12651.md)）
@@ -16,7 +16,11 @@
 - [`touch-live-verify-12651`](cases/touch-live-verify-12651/report.md) — Win32 触摸注入（合成指针设备或 `InitializeTouchInjection` + `InjectTouchInput` → `WM_POINTER*` → `0x140098990` → `Multitouch`）、`InputHandler::tick` 的输入模式规则、现行布局的转视角分支 `0x140709A32`（`x = 4·dx/W`、`y = −f·2·dy/H`）与逐级实机对质（位移比 `2^1.2`、灵敏度比 `2.1121580`、窄窗比 `2.2973967`、反转 Y、`hotbar_only_touch` 俯仰/偏航 `0.7000`、每拍 `Σg`）、静态摇杆中心/死区/`+0.3` 抬升/`R−25 = W/8`/疾跑环/双指；经典 D-pad 双指未实测（正主：[`docs/notes/touch-live-verify-12651.md`](../../../../docs/notes/touch-live-verify-12651.md)；通俗版 [`docs/touch-live-verify-wiki.md`](../../../../docs/touch-live-verify-wiki.md)）
 - [`touch-fps-limit-12651`](cases/touch-fps-limit-12651/report.md) — 帧率限制、Timer 与触屏视角 Σg：滑条档位表 `[30..60,0]` 与表外值取最近档（`0x140921F90`）、图形模式 2 下限帧器读 `gfx_max_framerate_advanced`（滑条写的键不生效）、`MinecraftGame::update` 尾部限帧器与 `Timer::advanceTime` 的整数毫秒时钟/1/60 s 帧步长对齐（`0.02` 粒度来源）、VSync/帧步调观察者、11 会话实测（限帧精度、单拍 Σg、连续拖动在非整数帧/拍时少转及其「累加窗口一长一短」成因）、`LocalPlayer::turn` 的望远镜阻尼门控（正主：[`docs/notes/touch-fps-limit-12651.md`](../../../../docs/notes/touch-fps-limit-12651.md)；通俗版 [`docs/touch-fps-limit-wiki.md`](../../../../docs/touch-fps-limit-wiki.md)）
 - [`lava-dim-fire-depth`](cases/lava-dim-fire-depth/report.md) — 岩浆扩散维度 `drop-off`、深度与抗火无关性（正主：[`docs/fluid-movement.md`](../../../../docs/fluid-movement.md)）
+- [`liquid-blip`](cases/liquid-blip/report.md) — 液体退出弹跳（Liquid Blip）与水体边界行为（正主：[`docs/fluid-movement.md`](../../../../docs/fluid-movement.md)）
+- [`liquid-effect-box-depth`](cases/liquid-effect-box-depth/report.md) — 液体判定盒与液面/液位高度关系（正主：[`docs/fluid-movement.md`](../../../../docs/fluid-movement.md)）
 - [`liquid-falling-push`](cases/liquid-falling-push/report.md) — 下落水竖直流推邻接实心面条件（正主：[`docs/fluid-movement.md`](../../../../docs/fluid-movement.md)）
+- [`position-y-offset`](cases/position-y-offset/report.md) — `StateVector` Y 基准相对脚部 `1.6200101` 偏移与头部偏移（正主：[`docs/fluid-movement.md`](../../../../docs/fluid-movement.md)）
+- [`swim-jump-sneak`](cases/swim-jump-sneak/report.md) — 泳姿下跳跃/潜行对竖直速度的影响（正主：[`docs/fluid-movement.md`](../../../../docs/fluid-movement.md)）
 - [`slime-bounce-coverage`](cases/slime-bounce-coverage/report.md) — 黏液块反弹与上层覆盖落差判据（正主：[`docs/notes/bounce-12651.md`](../../../../docs/notes/bounce-12651.md)）
 - [`slowing-blocks-12651`](cases/slowing-blocks-12651/report.md) — 蜘蛛网/甜浆果/细雪/冰冻与灵魂沙减速闭环（正主：[`docs/notes/slowing-blocks-12651.md`](../../../../docs/notes/slowing-blocks-12651.md)）
 - [`sneaking-crawling-12651`](cases/sneaking-crawling-12651/report.md) — 潜行/爬行 `1.79/1.48/0.59` 门槛、`0.6` 写链、Swift Sneak 与 `0.025` 防跌落（正主：[`docs/notes/sneaking-crawling-12651.md`](../../../../docs/notes/sneaking-crawling-12651.md)）
@@ -29,9 +33,8 @@
 - [`movement-rewind-12651`](cases/movement-rewind-12651/report.md) — 服务端权威移动校验与客户端 Rewind：`ServerCorrectionPolicy::shouldCorrectMovement`（`0x142898270`）的 `Mode` / 冷却 / `MaxCorrectionDelay` / 三档阈值（都与距离平方比较）判定树、`TickServerPlayerMovementCorrection` worker（`0x148B49880`）的接受写 `mPosDelta` 与 `CorrectPlayerMovePredictionPacket` 组包/线上顺序（`writeWithSerializationMode` `0x143901AE0`）、`PlayerMovementSettings` 的 context 组件存法与 `INVALID()`（全 0 即 `Off`）、`ActorHistory` 的 96 B 布局/`addFrame` 队首裁剪、客户端 `tryGetReplayStateComponentForCorrection` 过滤与 `applyFrameCorrection` 三分支、`MovePlayerPacket` 的 `16` 格清史、`ClientReplayStatePolicy` 恒不判定；两个后台会话（客户端平移 11 档、服务端平移 14 档 + 行走中横推）读出单机 `Threshold` 模式与 `0.5 / 2.5e-5 / 0.005`、延迟 `5/10`、历史 40，拉回边界落在 `0.7036 / 0.7106`（`√0.5`）两侧、劝服步长 `sₙ₊₁ = 0.005 + 0.546·sₙ`、拉回点 = 服务端位置 + 待执行位移（正主：[`docs/notes/movement-rewind-12651.md`](../../../../docs/notes/movement-rewind-12651.md)；通俗版 [`docs/movement-rewind-wiki.md`](../../../../docs/movement-rewind-wiki.md)；Round 2 静态闭合了重模拟驱动循环（`LocalPlayerRewindSystem` → `0x1433DD810`，临时实体上逐帧 `tickMovementCorrectionReplay`，单帧上限即窗口长度）、默认值构造点（`Level::Level`）与下船接受半径/外部纠偏通知；客户端平移「一拍接受」的分支、重模拟类别的完整系统名单、联机/专服取值与载具/strict 分支仍为 `unresolved` 或未实测）
 - [`tapping-12651`](cases/tapping-12651/report.md) — Tap 点按微调位移基准表与 A7：宏回放逐拍注入（Hardware HID 按键沿）+ 4 槽硬件观察点逐 tick 录制，每次点按硬校验「方向键恰好被采样 1 拍」；`mPosDelta` 每拍 =（上拍待执行位移 + `0.98×速度×倍率`）×摩擦、`|d| < FLT_EPSILON` 在摩擦之前归零（`ApplyFriction` `0x142DE2010` 的 eps 分支 `0x142DE2024..0x142DE206B`）、摩擦与加速度族跟随**上一拍**的接地状态（`PostAIUpdateSystem` `0x149015B50` 维护 `WasOnGroundFlagComponent`）；地面 1 拍：走 `0.21585798`（24 拍停）、潜行 `0.06475782`、迅捷潜行 I/II/III `0.09713602/0.12951565/0.16189480`（潜行须已保持）、疾跑 `0.28061676`（两种按法相同）、使用物品 `0.02644205`（`ItemUseSlowdown` 默认 `0.35f` 的平方点 `0x14C60F080`，不是 Java 的 `0.20`）、潜行 + 使用 `0.00793314`、迅捷潜行 III + 使用 `0.01983023`、请求疾跑 + 使用 = `0.02644205`（疾跑位全程 0）、持盾与不持盾逐位相同、45° 斜按无加成；空中拍表：A7 `0.05888462`（潜行 `0.01766443`、疾跑 `0.07655191`、使用 `0.00721312`）、起跳后第 1 拍 `0.15590286`、疾跑跳 `+0.2` 的 `test byte [rbx],8` 门控（`0x1495E940C`）、2 格净空 2 拍；`N=1..5` 拍点按恰为 `N` 倍；材质：灵魂沙 `0.11742496`、黏液 `0.05928421`（12 拍停，另乘 `0.4+0.2|dy|`）、冰/浮冰 `0.20785999`（108 拍）、蓝冰 `0.21879816`（117 拍）；社区旧表 12 行里 6 行 blocking 用了 `0.20`（偏大 `1.633×`/`2.122×`）（正主：[`docs/notes/tapping-12651.md`](../../../../docs/notes/tapping-12651.md)；通俗版 [`docs/tapping-wiki.md`](../../../../docs/tapping-wiki.md)；未覆盖非 45° 斜向角、迅捷潜行/蜂蜜块/潜行黏液的点按、首拍加速度乘子的运算次序（多序同值）、联机与专用服务器）
 
-## 调查中（4）
+- [`bouncy-ness-12651`](cases/bouncy-ness-12651/report.md) — 弹性方块完整 float32 反弹公式、`ResetVerticalVelocity` 清零、类别调度与逐拍同拍跳跃、贴墙 Glitch：`D3=0.98·(b|R|−G(1−t))`、`hit` 只用于 `t`、Slime/Bed/Shelf 实机拟合、真贴墙覆盖矩阵、边界收缩 0.3/0.6 与水平门槛（正主：[`docs/notes/bouncy-ness-12651.md`](../../../../docs/notes/bouncy-ness-12651.md)；通俗版 [`docs/bouncy-ness-wiki.md`](../../../../docs/bouncy-ness-wiki.md)）
 
-- [`liquid-blip`](cases/liquid-blip/facts.md) — 液体退出弹跳（Liquid Blip）与水体边界行为（关联：[`docs/fluid-movement.md`](../../../../docs/fluid-movement.md)）
-- [`liquid-effect-box-depth`](cases/liquid-effect-box-depth/facts.md) — 液体判定盒与液面/液位高度关系
-- [`position-y-offset`](cases/position-y-offset/facts.md) — `StateVector` Y 基准相对脚部 `1.6200101` 偏移与头部偏移
-- [`swim-jump-sneak`](cases/swim-jump-sneak/facts.md) — 泳姿下跳跃/潜行对竖直速度的影响
+## 调查中（0）
+
+- 无

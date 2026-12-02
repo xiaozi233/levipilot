@@ -204,10 +204,11 @@ MoveRequest(152) / ActorDataFlag(24) / VerticalCollisionFlag。客户端与服�
 ```text
 bottom = min(preY − 0.5681, preY + δy − 0.2)
 top    = preY + 1.8 + 0.5625          // 台阶盒上扩；+0.08 的上界项被它盖住
-X/Z    = preAABB 的 X/Z（水平不扩）
+X/Z    = preAABB 的 X/Z 与按 δx/δz 符号单向外扩后的扫掠盒之并集（非零水平位移时会外扩）
 ```
 
-`preY` = 移动前脚底，`δy` = 请求位移的竖直分量。
+`preY` = 移动前脚底，`δy` = 请求位移的竖直分量。水平单向外扩与缓存早返的逐指令证明见
+[`bouncy-ness-12651.md`](bouncy-ness-12651.md)。
 
 ### 3.4 缓存语义
 

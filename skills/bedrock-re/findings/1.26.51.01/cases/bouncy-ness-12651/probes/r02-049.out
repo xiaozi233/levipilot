@@ -1,0 +1,22 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r02-c.py
+# cwd: <repo>
+# started: 2026-12-02T03:12:49Z
+# exit: 1
+# --- stdout ---
+{"block": "minecraft:slime", "bounced": true, "drop": 2.0, "fitted_b": 1.0, "fitted_b_error": 0.0, "kind": "block", "label": "slime", "metadata": {"air": false, "bounciness": 1.0, "boxes": [{"empty": false, "max": [401.0, -60.0, 401.0], "min": [400.0, -61.0, 400.0]}], "collision": {"empty": false, "max": [401.0, -60.0, 401.0], "min": [400.0, -61.0, 400.0]}, "name": "minecraft:slime", "solid": true}, "static": {"actual": -0.43094635009765625, "completed_next": 0.5422134399414062, "final_mpd": 0.5422127842903137, "predicted": 0.5422127842903137, "req": -0.5762724876403809, "residual": 0.0, "tick": 31840, "ulp": 0, "wiki": 0.5980784893035889, "wiki_residual": -0.055865705013275146, "wiki_ulp": 937271}, "top": -60.0, "wiki_residual": -0.055865705013275146, "wiki_ulp": 937271}
+{"block": "minecraft:bed", "bounced": true, "drop": 2.0, "fitted_b": 0.7500000277866946, "fitted_b_error": 2.7786694611897644e-08, "kind": "block", "label": "bed", "metadata": {"air": false, "bounciness": 0.75, "boxes": [{"empty": false, "max": [401.0, -60.4375, 401.0], "min": [400.0, -61.0, 400.0]}], "collision": {"empty": false, "max": [401.0, -60.4375, 401.0], "min": [400.0, -61.0, 400.0]}, "name": "minecraft:bed", "solid": false}, "static": {"actual": -0.16366958618164062, "completed_next": 0.2996025085449219, "final_mpd": 0.29960155487060547, "predicted": 0.29960155487060547, "req": -0.47881218791007996, "residual": 0.0, "tick": 32006, "ulp": 0, "wiki": 0.3191574811935425, "wiki_residual": -0.01955592632293701, "wiki_ulp": 656188}, "top": -60.4375, "wiki_residual": -0.01955592632293701, "wiki_ulp": 656188}
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-c.py", line 200, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-c.py", line 185, in main
+    block_trial(client, "straw_bed", "minecraft:straw_bed", 0.0)
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-c.py", line 61, in block_trial
+    rows, _ = record_drop(
+              ^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\bouncy_common.py", line 333, in record_drop
+    raise RuntimeError("recording contains no airborne row at the target")
+RuntimeError: recording contains no airborne row at the target
+

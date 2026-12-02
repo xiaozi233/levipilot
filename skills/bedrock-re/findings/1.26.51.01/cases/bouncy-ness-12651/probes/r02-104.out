@@ -1,0 +1,23 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r02-a.py
+# cwd: <repo>
+# started: 2026-12-02T04:11:30Z
+# exit: 1
+# --- stdout ---
+{"box": [400.0, -60.0, 401.0, 401.0, -59.817501068115234, 402.0], "direction": 0, "kind": "fixture", "top": -59.817501068115234}
+{"bounced": false, "drop": 1.0, "final_mpd": -0.07840000092983246, "horizontal_displacement": 0.0, "kind": "wall", "label": "still", "resolver_count": 3, "snapshot": {"applied": [0.0, -0.09648895263671875, 0.0], "cache": [400.20001220703125, -61.1959342956543, 401.20001220703125, 400.79998779296875, -57.35851287841797, 401.79998779296875], "count": 3, "feet_y": -59.817501068115234, "on_ground": true, "requested": [0.0, -1.274922490119934, 0.0], "shapes": [], "tick": 51277, "vy": -0.09648895263671875}, "snapshot_has_slime": false, "yaw": 0.0}
+{"bounced": false, "drop": 1.0, "final_mpd": -0.07840000092983246, "horizontal_displacement": 0.5377197265625, "kind": "wall", "label": "toward_slime", "resolver_count": 3, "snapshot": {"applied": [0.0, -0.9984016418457031, 0.0617004819214344], "cache": [400.20001220703125, -60.26866912841797, 401.6033630371094, 400.79998779296875, -56.456600189208984, 402.2650451660156], "count": 3, "feet_y": -59.817501068115234, "on_ground": true, "requested": [0.0, -1.2495683431625366, 0.0617004819214344], "shapes": [], "tick": 51339, "vy": -0.9984016418457031}, "snapshot_has_slime": false, "yaw": 0.0}
+{"block": "enchanting_table", "bounced": false, "boxes": [[401.0, -60.0, 400.0, 402.0, -59.25, 401.0]], "expected": true, "final_mpd": -0.07840000092983246, "horizontal_displacement": 0.6747253417968864, "kind": "cover", "label": "enchanting_table", "position": [401, -60, 400], "top": -59.25}
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 335, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 316, in main
+    covers = covering_matrix(client)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 252, in covering_matrix
+    assert result["bounced"] == expected, result
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'kind': 'cover', 'label': 'enchanting_table', 'block': 'enchanting_table', 'position': [401, -60, 400], 'boxes': [(401.0, -60.0, 400.0, 402.0, -59.25, 401.0)], 'top': -59.25, 'final_mpd': -0.07840000092983246, 'bounced': False, 'expected': True, 'horizontal_displacement': 0.6747253417968864}
+

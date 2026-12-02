@@ -1,0 +1,52 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r02-a.py
+# cwd: <repo>
+# started: 2026-12-02T03:28:29Z
+# exit: 1
+# --- stdout ---
+{"box": [400.0, -60.0, 401.0, 401.0, -59.817501068115234, 402.0], "direction": 0, "kind": "fixture", "top": -59.817501068115234}
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 109, in standard_trials
+    rows, _ = record_drop(
+              ^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\bouncy_common.py", line 339, in record_drop
+    client.wait_ticks(pre_roll_ticks)
+  File "driver\harness\commands\session.py", line 73, in wait_ticks
+    current = int(self.status().get("tick", 0))
+                  ^^^^^^^^^^^^^
+  File "driver\harness\commands\session.py", line 36, in status
+    return self.request({"cmd": "status"}, "status")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "driver\harness\connection.py", line 479, in request
+    reply = self._next_line(remaining)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "driver\harness\connection.py", line 305, in _next_line
+    raise ModDisconnected(stream.failure)
+driver.harness.errors.ModDisconnected: pipe 已关闭（游戏退出或 mod 被卸载）
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 315, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 295, in main
+    wall = standard_trials(client, fixture)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 170, in standard_trials
+    client.hook_rm(hook_id)
+  File "driver\harness\commands\hooks.py", line 99, in hook_rm
+    return self.request({"cmd": "hook_rm", "id": int(hook_id)}, "hook_removed")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "driver\harness\connection.py", line 471, in request
+    self.send(outgoing)
+  File "driver\harness\connection.py", line 355, in send
+    raise ModDisconnected("尚未连接")
+driver.harness.errors.ModDisconnected: 尚未连接
+lab cleanup failed: 尚未连接
+lab cleanup failed: 尚未连接
+lab cleanup failed: 尚未连接
+lab cleanup failed: 尚未连接
+lab cleanup failed: 尚未连接
+

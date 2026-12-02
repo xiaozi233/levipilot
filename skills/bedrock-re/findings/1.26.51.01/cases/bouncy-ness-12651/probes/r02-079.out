@@ -1,0 +1,23 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r02-a.py
+# cwd: <repo>
+# started: 2026-12-02T03:40:25Z
+# exit: 1
+# --- stdout ---
+{"box": [400.0, -60.0, 401.0, 401.0, -59.817501068115234, 402.0], "direction": 0, "kind": "fixture", "top": -59.817501068115234}
+{"bounced": false, "drop": 1.0, "final_mpd": -0.07840000092983246, "horizontal_displacement": 7.32421875682121e-06, "kind": "wall", "label": "still", "resolver_count": 2, "snapshot": {"applied": [0.0, -0.41564178466796875, 0.0], "cache": [400.20001220703125, -60.684574127197266, 401.02001953125, 400.79998779296875, -57.03936004638672, 401.6199951171875], "count": 2, "feet_y": -59.817501068115234, "on_ground": true, "requested": [0.0, -1.082713007926941, 0.0], "shapes": [], "tick": 12384, "vy": -0.41564178466796875}, "snapshot_has_slime": false, "yaw": 0.0}
+{"bounced": false, "drop": 1.0, "final_mpd": -0.07840000092983246, "horizontal_displacement": 2.878150634765632, "kind": "wall", "label": "toward_slime", "resolver_count": 2, "snapshot": {"applied": [0.0, -0.645233154296875, 0.0], "cache": [400.20001220703125, -60.424564361572266, 401.02001953125, 400.79998779296875, -56.80976867675781, 401.6199951171875], "count": 2, "feet_y": -59.817501068115234, "on_ground": true, "requested": [0.0, -1.0522972345352173, 0.0], "shapes": [], "tick": 12450, "vy": -0.645233154296875}, "snapshot_has_slime": false, "yaw": 0.0}
+{"bounced": false, "drop": 1.0, "final_mpd": -0.07840000092983246, "horizontal_displacement": 0.02001220703124318, "kind": "wall", "label": "into_wall", "resolver_count": 2, "snapshot": {"applied": [0.0, -0.41564178466796875, 0.0], "cache": [400.20001220703125, -60.684574127197266, 401.02001953125, 400.79998779296875, -57.03936004638672, 401.6199951171875], "count": 2, "feet_y": -59.817501068115234, "on_ground": true, "requested": [0.0, -1.082713007926941, 0.0], "shapes": [], "tick": 12516, "vy": -0.41564178466796875}, "snapshot_has_slime": false, "yaw": 180.0}
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 325, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 305, in main
+    wall = standard_trials(client, fixture)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 181, in standard_trials
+    assert any(result["bounced"] for result in results[1:]), results
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [{'kind': 'wall', 'label': 'still', 'yaw': 0.0, 'drop': 1.0, 'final_mpd': -0.07840000092983246, 'bounced': False, 'resolver_count': 2, 'snapshot': {'tick': 12384, 'feet_y': -59.817501068115234, 'vy': -0.41564178466796875, 'on_ground': True, 'count': 2, 'cache': (400.20001220703125, -60.684574127197266, 401.02001953125, 400.79998779296875, -57.03936004638672, 401.6199951171875), 'requested': (0.0, -1.082713007926941, 0.0), 'applied': (0.0, -0.41564178466796875, 0.0), 'shapes': []}, 'snapshot_has_slime': False, 'horizontal_displacement': 7.32421875682121e-06}, {'kind': 'wall', 'label': 'toward_slime', 'yaw': 0.0, 'drop': 1.0, 'final_mpd': -0.07840000092983246, 'bounced': False, 'resolver_count': 2, 'snapshot': {'tick': 12450, 'feet_y': -59.817501068115234, 'vy': -0.645233154296875, 'on_ground': True, 'count': 2, 'cache': (400.20001220703125, -60.424564361572266, 401.02001953125, 400.79998779296875, -56.80976867675781, 401.6199951171875), 'requested': (0.0, -1.0522972345352173, 0.0), 'applied': (0.0, -0.645233154296875, 0.0), 'shapes': []}, 'snapshot_has_slime': False, 'horizontal_displacement': 2.878150634765632}, {'kind': 'wall', 'label': 'into_wall', 'yaw': 180.0, 'drop': 1.0, 'final_mpd': -0.07840000092983246, 'bounced': False, 'resolver_count': 2, 'snapshot': {'tick': 12516, 'feet_y': -59.817501068115234, 'vy': -0.41564178466796875, 'on_ground': True, 'count': 2, 'cache': (400.20001220703125, -60.684574127197266, 401.02001953125, 400.79998779296875, -57.03936004638672, 401.6199951171875), 'requested': (0.0, -1.082713007926941, 0.0), 'applied': (0.0, -0.41564178466796875, 0.0), 'shapes': []}, 'snapshot_has_slime': False, 'horizontal_displacement': 0.02001220703124318}]
+

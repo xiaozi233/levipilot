@@ -584,7 +584,114 @@
       "status": "resolved",
       "confidence": "code",
       "evidence": [
-        "[代码] 读 vy 0x148B5DB39、0.080000117f@0x14EA350B0、call 0x141E144A0、vtable+0x3E8、写 ApplyRestitution[1]；见 docs/notes/bounce-12651.md §1"
+        "[代码] 读 vy 0x148B5DB39、0.080000117f@0x14EA350B0、call 0x141E144A0、vtable+0x3E8、写 ApplyRestitution[1]；flag 来自 ActorDataFlagComponent+0x00 的 bit1（Sneaking），写入者 @sneak_flag_writer；见 docs/notes/bounce-12651.md §1 与 docs/notes/bouncy-ness-12651.md"
+      ]
+    },
+    "@reset_vertical_velocity": {
+      "strategy": [
+        "ResetVerticalVelocitySystem view hashes 0x4C8F7288/0xC6A02A9A/0x1B5D5238",
+        "capstone:0x147CD7160"
+      ],
+      "address": "0x147CD7160",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] ResetHorizontal/ResetVertical 注册宿主 0x147CB7270 在 0x14681B83D 被调用，位于 FinalizeMove/restitution host 与 ApplyRestitution 之间；reset 视图 0x147CD701D/7071 要求 MoveRequest+VerticalCollisionFlag+StateVector，叶函数 0x147CD7160 写 StateVector+0x1C=0；FinalizeMove 0x1463B3D1D 在请求/实际 Y 位移不同时 emplace VerticalCollisionFlag；见 docs/notes/bouncy-ness-12651.md"
+      ]
+    },
+    "@apply_restitution_consumer": {
+      "strategy": [
+        "ApplyRestitutionSystem name xref 0x1490251CD",
+        "vtable 0x14EA50770 slot +0x30"
+      ],
+      "address": "0x149042AF0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 0x149042C49..C7D 对 StateVector+0x18/+0x1C/+0x20 各做一次 addss(StateVector, ApplyRestitution)，没有 sqrt/乘法/hit 重算；叶函数 0x1490426E0..0x14904270C 同算术；vtable 0x14EA50770 slot[5]=0x149042800 (tick) / slot[6]=0x149042AF0 (singleTick)；见 docs/notes/bouncy-ness-12651.md"
+      ]
+    },
+    "@jump_velocity_max": {
+      "strategy": [
+        "maxss StateVector+0x1C in jump worker",
+        "capstone:0x1495E93F6"
+      ],
+      "address": "0x1495E9200",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 0x1495E936F..9392 形成跳跃候选（普通 0.42f；sprint-jump 分支 0.2f*0.6f），0x1495E93F6 maxss 与 0x1495E9405 movss 写 StateVector+0x1C；函数内没有 0.98 乘法。0x101 是 EntitySystemTickingMode{mNormalTick=1,mSingleTick=1} 位掩码，不是相位编号；跳跃系统注册到 5 个 SystemCategory、drag 到 2 个（A/D）。同拍入口 hook 显示该 max 的末次执行在 drag 之后，低反弹 + 同拍跳跃 final=0.42f（未乘 0.98），见 docs/notes/bouncy-ness-12651.md §4.4/§9.1。"
+      ]
+    },
+    "@sneak_flag_writer": {
+      "strategy": [
+        "PlayerAction bits 0x800/0x1000 set/clear ActorDataFlagComponent[0] bit1"
+      ],
+      "address": "0x14B190950",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 0x14B190A30..A37: PlayerAction 0x800 -> ADF[0]|=2；0x14B190A5A..A68: PlayerAction 0x1000 -> ADF[0]&=~2；SDK ActorDataComponentBase::mValue+0x00 与 ActorFlags::Sneaking=1；见 docs/notes/bouncy-ness-12651.md"
+      ]
+    },
+    "@compute_restitution_core": {
+      "strategy": [
+        "component ids 0x7DF54114/0xC6A02A9A/0xD5EE0BD8/0xC67426F3",
+        "capstone:0x148B69440"
+      ],
+      "address": "0x148B69440",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 公共门：MovementAttributes.mBounciness.has_value(+0x3C)==1、|value(+0x38)|>eps、MoveRequest.mCollisionShapes.mNearUnloadedChunk(+0x88)==0；X/Z 分别读 HorizontalCollisionFlag.mCollidedOnXAxis(+0)/mCollidedOnZAxis(+1)，Y 只检查 VerticalCollisionFlag tag 是否存在；out=(-posDelta.x*bounciness, -posDelta.y*bounciness, -posDelta.z*bounciness)，负 dy 仍需 |dy|>=0.080000117f；Sneaking bit1 直接返回；[实测] 普通玩家 optional has_value=1 但 value=0.0f，故被 |value|>eps 门排除；见 docs/notes/bouncy-ness-12651.md"
+      ]
+    },
+    "@bounce_gravity_request": {
+      "strategy": [
+        "component ids 0x7F176DF4/0x7DF54114",
+        "capstone:0x148B6D660"
+      ],
+      "address": "0x148B6D660",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] |ApplyRestitution.y|<=eps 或 |MoveRequest+0x40|<=eps 时返回；否则 ensure BounceGravityCorrectionComponent，写 corr[0]=MoveRequest+0x34、corr[1]=MoveRequest+0x40（0x148B6D761..D770）；见 docs/notes/bouncy-ness-12651.md"
+      ]
+    },
+    "@bounce_gravity_correction": {
+      "strategy": [
+        "string ApplyGravityWithBounceCorrection xref 0x142DE45AB",
+        "capstone:0x142E0BE70"
+      ],
+      "address": "0x142E0BE70",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] hit=sqrt(req^2+2|g||actual|) 只用于求 t=||req|-hit|/|g|，从未写回速度或乘 b；dv=sign(req)|g|(1-t)；g 与清 FallDistance 标志均来自 ApplyGravityComponent(0x48C5D5FE)（0x142E0C5C7→0x142E01090，0x142E010A8 查找该哈希；0x142E0C700..C725 解引用 view slot0），不是 MovementAttributesComponent；先加 StateVector+0x1C，再按 ApplyGravity[4]==1 清 FallDistance，最后擦除同一个 ApplyGravityComponent；@bounce_gravity_remove 的 vtable+0x18 清空整个 BounceGravityCorrectionComponent storage，并以 [rsi+0x28]=[rsi+0x20] 截断 removal list；见 docs/notes/bouncy-ness-12651.md"
+      ]
+    },
+    "@bounce_gravity_remove": {
+      "strategy": [
+        "string RemoveBounceGravityCorrectionComponent xref 0x142DE47EE",
+        "capstone:0x142E0CF70"
+      ],
+      "address": "0x142E0CF70",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 取 BounceGravityCorrectionComponent(0x7F176DF4) storage，vtable+0x18 清空整个 storage（0x142E0CFAA），[rsi+0x28]=[rsi+0x20] 截断 removal list；不是按单实体 erase；见 docs/notes/bouncy-ness-12651.md"
+      ]
+    },
+    "@bounce_friction_damping": {
+      "strategy": [
+        "float 0.98/0.91 select and mulss StateVector+0x1C",
+        "capstone:0x142DF1790"
+      ],
+      "address": "0x142DF1790",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 0x142DF1790..17EF 选择 0.98 或 0.91 并乘 StateVectorComponent+0x1C；由 friction tick 0x142DF22C0/0x142DF3C60 安装为回调；E14 注册序在 ApplyRestitution、gravity correction 与普通 ApplyGravity 之后；见 docs/notes/bouncy-ness-12651.md"
       ]
     },
     "@block_pos_resolver": {
@@ -600,7 +707,7 @@
     },
     "@bounce_threshold_f32": {
       "strategy": [
-        "float 0x3DA3D70B in .rdata, movss xref from @bounce_handler"
+        "float 0x3DA3D71A in .rdata, movss xref from @bounce_handler"
       ],
       "address": "0x14EA350B0",
       "status": "resolved",
@@ -618,8 +725,20 @@
       "status": "resolved",
       "confidence": "code+live",
       "evidence": [
-        "[代码] 收集盒下界 = min(preAABB.minY - 0.5625*1.01, preAABB.minY - 0.2 - |delta.y|)，上界 = maxY + 0.5625；盒缓存在 MoveRequest+0x18，被旧盒包含则直接返回；重建走 a10->vfn[+0xB0](out,&box,1,..) 再写回 +0x58",
+        "[代码] 收集盒下界 = min(preAABB.minY - 0.5625*1.01, preAABB.minY - 0.2 - |delta.y|)，上界 = maxY + 0.5625；X/Z 包含按 delta 符号单向外扩的扫掠盒（0x1431C3049..3122），delta 长度>16 时先归一化并写回 MoveRequest+0x3C..+0x44；盒缓存在 MoveRequest+0x18，被旧盒包含则直接返回；重建走 a10->vfn[+0xB0]=0x142D882D0（BlockSource vtable 0x14E8554E0）→0x142D883C0，实心块经 BlockType+0x30；Slime 0x143182E50 的 provider/fallback 都要求与外扩盒三轴严格正重叠，gather 0x1431C35EB..35FA/0x1431C3640..3678 不再裁剪直接追加 MR+0x58/+0x70；见 docs/notes/bouncy-ness-12651.md",
         "[实测] 75 个按 tick 对齐样本：盒下界逐位复现（<1e-4），候选表长度与弹否 0 反例"
+      ]
+    },
+    "@block_source_collision_fetch": {
+      "strategy": [
+        "BlockSource vtable 0x14E8554E0 slot +0xB0",
+        "capstone:0x142D882D0"
+      ],
+      "address": "0x142D882D0",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] wrapper 清空输出并调 0x142D883C0；普通实心块路径 0x142D88C88..0x142D8914D 枚举查询盒外一格边界并调 BlockType vtable+0x30；Slime vtable 0x14EAACDF0 的 +0x30=0x143182E50，provider 0x149638690 与 fallback 均要求非退化及查询盒三轴严格正重叠；见 docs/notes/bouncy-ness-12651.md"
       ]
     },
     "@collision_gather_system": {
@@ -998,7 +1117,7 @@
       "status": "resolved",
       "confidence": "code",
       "evidence": [
-        "[代码] sub_1463B39A0(StateVector* rcx, AABBShape* rdx, MoveRequest* r8, Offsets* r9, ctx, extra)：xmm3=0.5f(0x14E5C6370)；mPos.x=(AABB.min.x+AABB.max.x)*0.5；**mPos.y=Offsets.mHeightOffset(+0x00)+AABB.min.y**；mPos.z=(AABB.min.z+AABB.max.z)*0.5；分别写 StateVector+0x00/+0x04/+0x08，随后做 NaN/inf 校验，失败时经 0x1420419F0 报 assert \"2 _move_ecs\"。之后用 MoveRequest 的 mPreCollisionSpeed(+0x30) 减 mSpeed(+0x3C) 求碰撞导致的速度差。本函数不写 mPosPrev/mPosDelta（那由 @actor_set_pos_system_tick 维护）。这就是 feet_y + mHeightOffset 的写入点：AABB.min.y 即脚 Y，mHeightOffset 由 @actor_offset_set_height_offset 写入 1.62001f。"
+        "[代码] sub_1463B39A0(StateVector* rcx, AABBShape* rdx, MoveRequest* r8, Offsets* r9, ctx, extra)：xmm3=0.5f(0x14E5C6370)；mPos.x=(AABB.min.x+AABB.max.x)*0.5；**mPos.y=Offsets.mHeightOffset(+0x00)+AABB.min.y**；mPos.z=(AABB.min.z+AABB.max.z)*0.5；分别写 StateVector+0x00/+0x04/+0x08，随后做 NaN/inf 校验，失败时经 0x1420419F0 报 assert \"2 _move_ecs\"。之后用 MoveRequest 的 mPreCollisionSpeed(+0x30) 减 mSpeed(+0x3C) 求碰撞导致的速度差。本函数不写 mPosPrev/mPosDelta（那由 @actor_set_pos_system_tick 维护）。这就是 feet_y + mHeightOffset 的写入点：AABB.min.y 即脚 Y，mHeightOffset 由 @actor_offset_set_height_offset 写入 1.62001f。VerticalCollisionFlagComponent(0xC6A02A9A) 是空 tag：0x1463B3CC7..CE 以 |preCollisionSpeed.y-speed.y|>FLT_EPSILON 决定 emplace/erase（0x1463B3D1D/0x1463B3E1D）。"
       ]
     },
     "@mob_travel_component": {
@@ -4226,26 +4345,39 @@
     },
     "@player_friction_eps_apply": {
       "strategy": [
-        "玩家 ECS 移动链里乘摩擦与比较 FLT_EPSILON 的指令"
+        "MobMovementFriction::Ground/Air/PlayerFlying 的 slot[5]/slot[6] 及其 worker 里的 FLT_EPSILON 比较与乘摩擦写回"
       ],
-      "address": null,
-      "status": "unresolved",
-      "confidence": "none",
+      "address": "0x142DF9DA0",
+      "status": "resolved",
+      "confidence": "code",
       "evidence": [
-        "[实测] 玩家 mPosDelta 递推与 @apply_friction_eps_writeback 同构（eps 判输入 × 摩擦跟随上一拍，6239/6239 行 0 ULP），但玩家链的乘法点没有反汇编。",
-        "见 docs/notes/tapping-12651.md §8 第 2 条。"
+        "[代码] `0x142DE21D0..0x142DE2CF4` 注册 `MobMovementFriction::Ground`（vt `0x14E85B130`，`slot[5]=0x142DFA2E0`，`slot[6]=0x142DFB080` → worker `0x142DF9DA0`），`0x142DF9F74..0x142DF9FE0` 用 `cmpless |d|, FLT_EPSILON(0x14E6AE4C0=0x34000000) → andnps → mulss` 写回 `StateVector+0x18/+0x20`（固定分支 `+0x18/+0x1C` 同构），非覆写分支乘子为 `slip × (1 - 0.09f)`（`0.09f@0x14E85AF3C=0x3DB851E8`，正常方块 `0.6f × 0.91f = 0.54600006f`）。",
+        "[代码] `MobMovementFriction::Air`（vt `0x14E85B180`，`slot[5]=0x142DFBF80→0x142DFBD20`，`slot[6]=0x142DFCD20`）与 `MobMovementFriction::PlayerFlying`（vt `0x14E85B1C0`，`slot[5]=0x142DFDBB0→0x142DFBD20`，`slot[6]=0x142DFE950`）共同调用 `0x142DE2010`（`@apply_friction_eps_writeback`），执行同构的 `cmpless |d|, eps → andnps → mulss` 与 `0.91f`（`0x14E76D2D8`）乘法。",
+        "见 docs/notes/tapping-12651.md §1.3 / §8。"
       ]
     },
     "@player_move_accel_order": {
       "strategy": [
-        "玩家 ECS 移动链里 0.98 × speed × mi [× scale] 的乘法次序"
+        "玩家 ECS 移动链里 0.98 × speed × mi [× scale] 的三级计算与乘法次序"
       ],
-      "address": null,
-      "status": "unresolved",
-      "confidence": "none",
+      "address": "0x148B618A0",
+      "status": "resolved",
+      "confidence": "code",
       "evidence": [
-        "[实测] 直走点按首拍加速度与 ((0.98×speed)×mi)×slip×0.91 逐位相同；45° 两轴与带 (0.6/slip)³ 缩放的材质离一切理想乘积顺序 1~4 ULP。",
-        "见 docs/notes/tapping-12651.md §8 第 1 条。"
+        "[代码] 三级 float32 链路：(1) `0x1431C15E0..0x1431C1628` 先将局部输入方向三分量各自乘 `0.98f`（`0x14E7E1500 = 0x3F7AE148`）写回 `MobTravelComponent+0x00..+0x08`；(2) `0x14666CEE0`（`0x14666D1C8..0x14666D1E3`）加载 `.rdata 0x14E85AF34 = 0x3F0BC6A9`（`0.5460000634f`），按 `r = 0.54600006f / friction`、`r3 = (r*r)*r`、`speed * r3` 写入 `MobTravelComponent+0x0C`（`PlayerFlyingMoveSpeed::slot[6] 0x142E100E0` 则写 `flySpeed × {2.0, 1.0}`）；(3) `moveRelative`（`0x148B618A0`，`0x148B618EA..0x148B619AA`）算 `norm = max(1.0f, sqrtf(x²+y²+z²))`、`scale = mMovementSpeed / norm`（先 `divss` 再 `mulss`），缩乘三分量并经 `sinf/cosf(yaw * 0.017453292f)` 旋转后加进 `StateVector.mPosDelta`（`+0x18/+0x20`）。",
+        "见 docs/notes/tapping-12651.md §1.3 / §8 与 docs/notes/creative-flying-12651.md §2.3。"
+      ]
+    },
+    "@entity_systems_register_helper": {
+      "strategy": [
+        "callgraph:from:setup 0x146822800",
+        "mode:0x101"
+      ],
+      "address": "0x14681A570",
+      "status": "resolved",
+      "confidence": "code",
+      "evidence": [
+        "[代码] 0x14681A592..686 惰性初始化 5 个 typeid_t<SystemCategory> 静态（0x151DB9E14/0x151E13584/0x151E1358C/0x151DB9E1C/0x151D5DD4C）；0x14681A6AC 写 0x101（低字节 mNormalTick、高字节 mSingleTick）；0x14681A6BE 经 EntitySystems vtable slot 1 调 registerTickingSystem(categories, system, info, mode)。另一 helper 0x142DEE020 只加入 A/D 两类、mode 由调用点传入（setup 为 1）。"
       ]
     }
   }

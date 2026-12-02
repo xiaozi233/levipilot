@@ -1,0 +1,24 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r02-a.py
+# cwd: <repo>
+# started: 2026-12-02T04:03:07Z
+# exit: 1
+# --- stdout ---
+{"box": [400.0, -60.0, 401.0, 401.0, -59.817501068115234, 402.0], "direction": 0, "kind": "fixture", "top": -59.817501068115234}
+{"bounced": false, "drop": 1.0, "final_mpd": -0.07840000092983246, "horizontal_displacement": 1.0, "kind": "wall", "label": "still", "resolver_count": 2, "snapshot": {"applied": [0.0, -0.41564178466796875, 0.0], "cache": [400.20001220703125, -60.684574127197266, 401.20001220703125, 400.79998779296875, -57.03936004638672, 401.79998779296875], "count": 2, "feet_y": -59.817501068115234, "on_ground": true, "requested": [0.0, -1.082713007926941, 0.0], "shapes": [], "tick": 39781, "vy": -0.41564178466796875}, "snapshot_has_slime": false, "yaw": 0.0}
+{"bounced": false, "drop": 1.0, "final_mpd": -0.07840000092983246, "horizontal_displacement": 0.26104736328125, "kind": "wall", "label": "toward_slime", "resolver_count": 3, "snapshot": {"applied": [5.219795706778996e-09, -0.41564178466796875, 0.0818774551153183], "cache": [400.20001220703125, -60.684574127197266, 401.3791809082031, 400.79998779296875, -57.03936004638672, 402.06103515625], "count": 3, "feet_y": -59.817501068115234, "on_ground": true, "requested": [5.219795706778996e-09, -1.082713007926941, 0.0818774551153183], "shapes": [], "tick": 39843, "vy": -0.41564178466796875}, "snapshot_has_slime": false, "yaw": 0.0}
+{"bounced": false, "drop": 1.0, "final_mpd": -0.07840000092983246, "horizontal_displacement": 0.425140380859375, "kind": "wall", "label": "into_wall", "resolver_count": 6, "snapshot": {"applied": [-1.7134864638279623e-09, -0.41564178466796875, -0.020843505859375], "cache": [400.20001220703125, -60.684574127197266, 400.93896484375, 400.79998779296875, -57.03936004638672, 401.6208190917969], "count": 6, "feet_y": -59.817501068115234, "on_ground": true, "requested": [-1.7134864638279623e-09, -1.082713007926941, -0.0818774551153183], "shapes": [], "tick": 39908, "vy": -0.41564178466796875}, "snapshot_has_slime": false, "yaw": 180.0}
+{"block": "trapdoor [\"direction\"=0,\"open_bit\"=false,\"upside_down_bit\"=false]", "bounced": false, "boxes": [[401.0, -61.0, 400.0, 402.0, -60.817501068115234, 401.0]], "expected": true, "final_mpd": -0.07840000092983246, "horizontal_displacement": 1.3000000000000114, "kind": "cover", "label": "trapdoor", "position": [401, -61, 400], "top": -60.817501068115234}
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 334, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 315, in main
+    covers = covering_matrix(client)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r02-a.py", line 252, in covering_matrix
+    assert result["bounced"] == expected, result
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'kind': 'cover', 'label': 'trapdoor', 'block': 'trapdoor ["direction"=0,"open_bit"=false,"upside_down_bit"=false]', 'position': [401, -61, 400], 'boxes': [(401.0, -61.0, 400.0, 402.0, -60.817501068115234, 401.0)], 'top': -60.817501068115234, 'final_mpd': -0.07840000092983246, 'bounced': False, 'expected': True, 'horizontal_displacement': 1.3000000000000114}
+

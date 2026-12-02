@@ -1,0 +1,29 @@
+# command: py -3.11 skills/bedrock-re/findings/1.26.51.01/cases/bouncy-ness-12651/probes/r03-a.py
+# cwd: <repo>
+# started: 2026-12-02T08:13:39Z
+# exit: 1
+# --- stdout ---
+{"boxes": [[401.0, -59.182498931884766, 400.0, 402.0, -59.0, 401.0]], "kind": "fixture", "top": -59.0, "trapdoor": true}
+{"actual": -0.23152542114257812, "bounced": false, "feet_y": -59.0, "final_mpd": -0.07840000092983246, "index": 8, "kind": "wall", "label": "still", "min_x": 401.29998779296875, "req": -0.3766304850578308, "resolver": {"applied": [0.0, -0.23153, 0.0], "count": 1, "pre": [401.0, -58.7685, 400.2, 401.6, -56.9685, 400.8], "requested": [0.0, -0.37663, 0.0], "shapes": [], "slime_shape": false, "tick": 3740}, "static_prediction": 0.33610010147094727, "tick": 3741, "ulp": 62085761, "x": 401.29998779296875}
+{"actual": -0.23152542114257812, "bounced": true, "feet_y": -59.0, "final_mpd": 0.33610010147094727, "index": 8, "kind": "wall", "label": "moving", "min_x": 401.29998779296875, "req": -0.3766304850578308, "resolver": {"applied": [0.0, -0.23153, -0.0], "count": 4, "pre": [401.0, -58.7685, 400.2, 401.6, -56.9685, 400.8], "requested": [-0.0196, -0.37663, -0.0], "shapes": [], "slime_shape": false, "tick": 3773}, "static_prediction": 0.33610010147094727, "tick": 3774, "ulp": 0, "x": 401.29998779296875}
+{"detail": "candidate vector buffer is freed before Python can read it; count/requested remain valid", "kind": "boundary", "label": "candidate_shape_read"}
+{"actual": -0.23152542114257812, "block": "enchanting_table", "bounced": true, "boxes": [[401.0, -60.0, 400.0, 402.0, -59.25, 401.0]], "center_y": -59.625, "delay": 0, "drop": 1.0, "expected": true, "feet_y": -59.25, "final_mpd": 0.33610010147094727, "height": 0.75, "index": 8, "kind": "cover", "label": "enchanting_table", "min_x": 401.29998779296875, "position": [401, -60, 400], "req": -0.3766304850578308, "static_prediction": 0.33610010147094727, "tick": 3866, "top": -59.25, "ulp": 0, "x": 401.29998779296875, "x0": 401.45}
+{"actual": -0.23152542114257812, "block": "lectern", "bounced": true, "boxes": [[401.0, -60.0, 400.0, 402.0, -59.099998474121094, 401.0]], "center_y": -59.54999923706055, "delay": 0, "drop": 1.0, "expected": true, "feet_y": -59.099998474121094, "final_mpd": 0.33610010147094727, "height": 0.9000015258789062, "index": 8, "kind": "cover", "label": "lectern", "min_x": 401.29998779296875, "position": [401, -60, 400], "req": -0.3766304850578308, "static_prediction": 0.33610010147094727, "tick": 3909, "top": -59.099998474121094, "ulp": 0, "x": 401.29998779296875, "x0": 401.45}
+{"actual": -0.23152542114257812, "block": "chest", "bounced": true, "boxes": [[401.0249938964844, -60.0, 400.0249938964844, 401.9750061035156, -59.04999923706055, 400.9750061035156]], "center_y": -59.52499961853027, "delay": 0, "drop": 1.0, "expected": true, "feet_y": -59.04999923706055, "final_mpd": 0.33610010147094727, "height": 0.9500007629394531, "index": 8, "kind": "cover", "label": "chest", "min_x": 401.29998779296875, "position": [401, -60, 400], "req": -0.3766304850578308, "static_prediction": 0.33610010147094727, "tick": 3952, "top": -59.04999923706055, "ulp": 0, "x": 401.29998779296875, "x0": 401.45}
+{"actual": -0.10489654541015625, "block": "daylight_detector", "bounced": false, "boxes": [[401.0, -59.0, 400.0, 402.0, -58.625, 401.0]], "center_y": -58.8125, "delay": 4, "drop": 1.25, "expected": true, "feet_y": -58.625, "final_mpd": -0.07840000092983246, "height": 0.375, "index": 9, "kind": "cover", "label": "daylight_detector", "min_x": 401.29998779296875, "position": [401, -59, 400], "req": -0.4474978744983673, "static_prediction": 0.3781556785106659, "tick": 3995, "top": -58.625, "ulp": 60674610, "x": 401.29998779296875, "x0": 401.3}
+
+# --- stderr ---
+Traceback (most recent call last):
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r03-a.py", line 398, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r03-a.py", line 379, in main
+    covers = covering_matrix(client)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r03-a.py", line 314, in covering_matrix
+    cover_trial(
+  File "skills\bedrock-re\findings\1.26.51.01\cases\bouncy-ness-12651\probes\r03-a.py", line 293, in cover_trial
+    assert result["bounced"], result
+           ~~~~~~^^^^^^^^^^^
+AssertionError: {'kind': 'cover', 'label': 'daylight_detector', 'block': 'daylight_detector', 'position': [401, -59, 400], 'boxes': [(401.0, -59.0, 400.0, 402.0, -58.625, 401.0)], 'top': -58.625, 'height': 0.375, 'center_y': -58.8125, 'x0': 401.3, 'drop': 1.25, 'delay': 4, 'expected': True, 'tick': 3995, 'index': 9, 'req': -0.4474978744983673, 'actual': -0.10489654541015625, 'final_mpd': -0.07840000092983246, 'bounced': False, 'static_prediction': 0.3781556785106659, 'ulp': 60674610, 'feet_y': -58.625, 'x': 401.29998779296875, 'min_x': 401.29998779296875}
+

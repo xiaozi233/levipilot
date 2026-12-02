@@ -4,7 +4,7 @@
 - goal: 静态定位基岩液体退出弹跳（Liquid Blip）的写入函数
 - environment: -
 - current round: 27
-- last record: r27-105
+- last record: r27-107
 - journal: `skills/bedrock-re/findings/1.26.51.01/cases/liquid-blip/journal.jsonl`
 
 ## Confirmed (static closure required)

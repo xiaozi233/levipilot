@@ -3,7 +3,7 @@
 - version: `1.26.51.01`
 - goal: 静态定位 StateVector PositionY 相对脚部的 1.62001 偏移、站蹲头部偏移及液体检测数据流
 - environment: -
-- current round: 16
+- current round: 17
 - last record: r16-033
 - journal: `skills/bedrock-re/findings/1.26.51.01/cases/position-y-offset/journal.jsonl`
 
@@ -24,21 +24,19 @@
 
 ## Open / pending
 
-- r01-006: StateVector.PositionY 与脚部的 1.62001 差来自 OffsetsComponent.mHeightOffset，由 ActorOffset::setHeightOffset 写入 (live-only)
 - r01-008: getHeadPos/getFeetPos 是读取期从 mPos + Offsets + VanillaOffset 现算的，不是存储字段 (live-only)
 - r01-009: 蹲姿 AABB/头部偏移由 UpdateBoundingBox 系统与 ActorOffset::setAABBRelativeScaling 更新，VanillaOffsetSystem 只做镜头偏移平滑 (live-only)
 - r01-010: 1.62001 偏移不影响液体退出检测的位置差（前后两个位置基准共享同一脚部偏移，相减抵消） (live-only)
 - r02-012: 114 个客户端配对样本全部满足 PositionY == float32(feet_y + float32(1.62001))，零反例 (live-only)
 - r04-014: 未闭合：mPos.y = feet + mHeightOffset 的写入点、CommandSelectorBase::getFeetPos 函数体、VanillaOffset worker 的 K 分支条件 (live-only)
-- r06-018: VanillaOffsetSystem 的 worker 写 mCurrentOffset/mPreviousOffset = (0, mHeightOffset − K, 0)，K 由实体组件决定，睡眠态 K=0.22222199 (live-only)
 - r06-019: getHeadPos() 的读取链已定位到 GetAttachPositionUtility：ActorLocation::Head=3 走 sub_1419F8180 → sub_14326FEE0 → sub_14326F740/14326FFD0 (live-only)
 - r09-023: 实测 feet 向量 = (mPos.x, AABB.min.y, mPos.z)：x/z 与位置相同、只有 y 差 1.6200103759765625 (live-only)
 
 ## Retracted / errata
 
-- r03-013 (erratum of r01-006): 勘误：sub_1401E58B0 里的 setHeightOffset 传的是 0.2f，不是 1.62001f；只有 3 个调用点用 1.62001f [refuted]
-- r05-017 (erratum of r01-006): 勘误：r01-006 留下“mPos.y 写入点未定位”的缺口，期间把 FinalizeMoveSystem 的 vtable 按“名字→后一个 vtable”错配成 0x14EB40AE0；实际是 0x14E98AF80（名字装在 vtable 之后）。缺口本身由 r05-015 闭合。 [refuted]
-- r13-029 (erratum of r06-018): 勘误：r06-018 记的 K 值 {0.22222199, 1.62001, 20.0, 20.0-alpha} 里 0.22222199 与 20.0 是反编译/指令渲染的 16 字节块首假象；worker 真实读的是 0.4f(0x14E602290)、0.2f(0x14E6AE454) 与 1.62001f(0x14E6AE444)，且第三分支（组件命中）是 0.2f、默认分支才是 1.62001f [refuted]
+- r03-013 (erratum of r01-006): 勘误：sub_1401E58B0 里的 setHeightOffset 传的是 0.2f，不是 1.62001f；只有 3 个调用点用 1.62001f [refuted] — 原命题: StateVector.PositionY 与脚部的 1.62001 差来自 OffsetsComponent.mHeightOffset，由 ActorOffset::setHeightOffset 写入
+- r05-017 (erratum of r01-006): 勘误：r01-006 留下“mPos.y 写入点未定位”的缺口，期间把 FinalizeMoveSystem 的 vtable 按“名字→后一个 vtable”错配成 0x14EB40AE0；实际是 0x14E98AF80（名字装在 vtable 之后）。缺口本身由 r05-015 闭合。 [refuted] — 原命题: StateVector.PositionY 与脚部的 1.62001 差来自 OffsetsComponent.mHeightOffset，由 ActorOffset::setHeightOffset 写入
+- r13-029 (erratum of r06-018): 勘误：r06-018 记的 K 值 {0.22222199, 1.62001, 20.0, 20.0-alpha} 里 0.22222199 与 20.0 是反编译/指令渲染的 16 字节块首假象；worker 真实读的是 0.4f(0x14E602290)、0.2f(0x14E6AE454) 与 1.62001f(0x14E6AE444)，且第三分支（组件命中）是 0.2f、默认分支才是 1.62001f [refuted] — 原命题: VanillaOffsetSystem 的 worker 写 mCurrentOffset/mPreviousOffset = (0, mHeightOffset − K, 0)，K 由实体组件决定，睡眠态 K=0.22222199
 
 ## Next actions
 

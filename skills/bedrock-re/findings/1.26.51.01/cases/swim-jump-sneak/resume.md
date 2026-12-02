@@ -3,7 +3,7 @@
 - version: `1.26.51.01`
 - goal: 确认泳姿下跳跃/潜行对竖直速度的额外项与终速
 - environment: -
-- current round: 1
+- current round: 2
 - last record: r01-003
 - journal: `skills/bedrock-re/findings/1.26.51.01/cases/swim-jump-sneak/journal.jsonl`
 
@@ -15,9 +15,13 @@
 
 - r01-002: 泳姿只关掉重力，跳跃/潜行的固定项照常叠加 (live-only)
 
+## Retracted / errata
+
+- r01-003 (erratum of -): 泳姿由俯仰完全接管，跳跃/潜行不额外生效 [refuted]
+
 ## Next actions
 
-- fill in the next hypothesis
+- closed
 
 ## Pointers
 

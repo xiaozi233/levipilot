@@ -5,7 +5,7 @@
 - version: `1.26.51.01`
 - goal: 静态定位基岩液体退出弹跳（Liquid Blip）的写入函数
 - current round: 27
-- updated: 2026-11-10T13:04:06Z
+- updated: 2026-12-01T14:19:15Z
 
 ## Round 1
 
@@ -904,6 +904,22 @@
 - evidence: tests/test_hooks.py::test_interleaved_installs_keep_each_ring_default 经 Harness 安装 hook→watch→hook，分别验证默认 drain 仍从各自 500/42/900 游标读取；仅离线回归。
 - next: 现场逐轴采集与未闭合的机制边界继续保留未验收；本轮没有新增逆向或游戏测量。
 - published: docs/mod-internals.md#内存观察点与-hook
+
+### r27-107 decision
+
+- hypothesis: 归档 2026-11-11 泳姿贴墙出水实测对照探针（control/swim-jump/swim-pitch/swim-repeat 均 exit 0、0 丢帧、清理零报错；仅作历史实测记录保留，不新增未闭合静态声明）
+- probe: r28-106
+- evidence tier: `inference`
+- evidence: 归档 2026-11-11 泳姿贴墙出水实测对照探针（control/swim-jump/swim-pitch/swim-repeat 均 exit 0、0 丢帧、清理零报错；仅作历史实测记录保留，不新增未闭合静态声明）
+
+## Round 28
+
+### r28-106 probe — 动态泳姿后贴墙出水对照；复用已发表入口与写点；不做新逆向；恢复现场
+
+- origin: tool
+- script: `skills/bedrock-re/findings/1.26.51.01/cases/liquid-blip/probes/r28-106.py`
+- output: `skills/bedrock-re/findings/1.26.51.01/cases/liquid-blip/probes/r28-106.out`
+- exit: 0
 
 ## Pending probes
 

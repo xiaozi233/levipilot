@@ -61,7 +61,8 @@ mpd(t) *= 0.4 + 0.2 × |mpd_y(t)|          仅黏液/蜂蜜顶面且 |mpd_y| < 0
 | 常量 / 结构 | 值 | 位置 | 证据 |
 | --- | --- | --- | --- |
 | 阻力、`FLT_EPSILON` | `0.91f`（`0x3F68F5C3`）、`1.1920929e-7f`（`0x34000000`） | `0x14E76D2D8`、`0x14E6AE4C0` | `[常量]` 本文离线反汇编 |
-| `ApplyFriction` 的 eps 写回 | `cmpless \|v\|, eps; andnps 乘子; mulss` | `0x142DE214B..0x142DE218E`（`StateVector+0x18/+0x20`，乘子为算得的系数）与 `0x142DE2024..0x142DE206B`（`+0x18/+0x1C`，乘子 `0.91f`） | `[代码]` 本文；注意这是 Actor 旧路径，玩家 ECS 移动链的乘法点本轮未反汇编；角色 `@apply_friction_eps_writeback`（玩家链乘法点 `@player_friction_eps_apply` 为 `unresolved`） |
+| `ApplyFriction` / 玩家 ECS 链的 eps 写回 | `cmpless \|v\|, eps; andnps 乘子; mulss` | 共享核心 `0x142DE2010..0x142DE21CA`（`MobMovementFriction::Air` vt `0x14E85B180` 与 `PlayerFlying` vt `0x14E85B1C0` 的 `slot[5]/slot[6]` 均调入）与地面 worker `0x142DF9DA0..0x142DF9FE7`（`MobMovementFriction::Ground` vt `0x14E85B130` 的 `slot[6] 0x142DFB080` → `0x142DF9F74..0x142DF9FE0`，乘子 `slip × (1 - 0.09f)`，`0.09f@0x14E85AF3C=0x3DB851E8`） | `[代码]` 离线反汇编；角色 `@apply_friction_eps_writeback`、`@player_friction_eps_apply` |
+| 玩家 ECS 加速度乘法链 | `0.98f` 缩放局部输入方向 + `speed × (0.54600006f / slip)³` + `moveRelative` 归一化旋转叠加 | `0x1431C15E0..0x1431C1628`（`× 0.98f@0x14E7E1500` → `MobTravel+0x00..0x08`）→ `0x14666CEE0`（`0x14666D1C8..0x14666D1E3`，`.rdata 0x14E85AF34 = 0x3F0BC6A9`、`r*r*r`、`speed*r3` → `+0x0C`）→ `0x148B618A0`（`divss norm`、`mulss`、`sinf/cosf`、`addss mPosDelta`） | `[代码]` `[常量]` 离线反汇编；角色 `@player_move_accel_order` |
 | 物品减速默认值 | `0.35f`（`0x3EB33333`），`movss xmm6` | `0x14E7F8A98`，加载于 `0x14C5F5E15` | `[常量]` 本文 |
 | 物品减速的平方 | `movss xmm0,[rdx]; mulss xmm0,xmm0; … [r8+0x24] *= xmm0; [r8+0x28] *= xmm0` | `0x14C60F080..0x14C60F0AB` | `[代码]` 本文，同 [`spyglass-item-use-12651.md`](spyglass-item-use-12651.md) §1.4；角色 `@item_use_slowdown_apply` |
 | 潜行倍率 | `0.3f`、`0.15f`、`1.0f` | `0x14E758C38`、`0x14E6AE4DC`、`0x14E5A7060`，加载于 `0x14B192D04/D0C/D14` | `[常量]` 本文，同 [`sneaking-crawling-12651.md`](sneaking-crawling-12651.md) §3.1；角色 `@sneak_speed_multipliers_load` |
@@ -330,10 +331,10 @@ Java 列只作对照阅读，本文没有对 Java 做实测。
 
 ## 8. 未闭合项与如实边界
 
-1. **首拍加速度的运算次序**：45° 斜按的两轴（相差 4 ULP）、带 `(0.6/slip)³` 缩放的材质（2~4 ULP）与一切理想乘积顺序都不逐位相同，玩家 ECS 移动链里算加速度的指令本轮没有反汇编（`@player_move_accel_order`）。链在代入实测首值后逐位吻合，所以不影响总位移，但"精确闭式"在这些配置下只到 ULP 级。
-2. **玩家 ECS 链的摩擦乘法点**：本文反汇编的 `ApplyFriction 0x142DE2010` 是 Actor 旧路径；玩家链与它同构（eps 判输入、`0.91`）是 `[实测]` 结论（`@player_friction_eps_apply`）。
+1. **首拍加速度的运算次序（已静态闭合主链）**：`0x1431C15E0` 先对局部输入方向乘 `0.98f`（`0x14E7E1500`），`0x14666CEE0` 按 `fl(0.54600006f / slip)³ × speed` 算出 `mMovementSpeed`，再由 `moveRelative`（`0x148B618A0`）做 `mMovementSpeed / max(1, ||v||)`、`mulss` 与 `sinf/cosf` 旋转写入 `mPosDelta`（`@player_move_accel_order` 已标 `resolved`）。45° 斜按与缩放材质相对单行直算差 `1~4` ULP 来自上述分级计算与 `sinf/cosf` / 后续 `MobMovementFriction`（`0x142DF9DA0`）截断顺序，链在代入实测首值后逐位吻合。
+2. **玩家 ECS 链的摩擦乘法点（已静态闭合）**：`MobMovementFriction::Ground`（vt `0x14E85B130`，`slot[6] 0x142DFB080` → `0x142DF9DA0`）与 `Air`/`PlayerFlying`（共享 `0x142DE2010`，`slot[5]/slot[6]` 调入）均已确认采用同构的 `cmpless |v|, FLT_EPSILON → andnps 乘子 → mulss`（`@player_friction_eps_apply` 已标 `resolved`）。
 3. **`key_0_sprint` 的服务端纠偏**：开发期 2/3、正式采集 0/3，时有时无的原因未归因；`sprint_then_rmb` 第 21 行的纠偏同样未归因。
-4. **输入异常的成因**：9 次被拦截的尝试（2 拍 / 0 拍 / 起跳丢失）与操作者同时使用机器的时段相关，但没有逐次对上是哪一种系统事件；宏回放的 lease 竞争是候选解释，未验证。
+4. **输入异常的成因**：9 次被拦截的尝试（2 拍 / 0 拍 / 起跳丢失）与操作者同时使用机器的时段相关，但没有逐次对上是哪一种系统事件（注：后续 `d66381a` 已通过 `ProbeMod::flushRealInput()` 闭合多 tick 追赶帧的 `InputHandler::tick()` 延后消费，但原 `r01-003` 历史采样的 9 次门闸记录保留原文）。
 5. **管道路径的相位抖动**只有开发期 smoke 的记录（`out/tapping/smoke.log`，gitignored），没有做成账本探针。
 6. **未覆盖**：非 45° 的其它斜向角、迅捷潜行的空中点按、蜂蜜块顶面、潜行时黏液是否免粘滞（[`honey-block-12651.md`](honey-block-12651.md) §六 记为不免）、非默认键位与灵敏度、创造/飞行/载具/液体、药水与状态效果、多人联机与专用服务器。
 7. **位置精度**：所有总位移在 `z ≈ 6.5 … 15` 处测得，float32 ULP `4.8e-7 … 9.5e-7`；大坐标下同样的链会因位置舍入差几个 ULP。

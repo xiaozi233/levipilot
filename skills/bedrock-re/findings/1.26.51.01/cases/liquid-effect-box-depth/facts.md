@@ -4,8 +4,8 @@
 
 - version: `1.26.51.01`
 - goal: 确认液体判定盒是否与流体液位/液面高度有关，纠正浅水无物理的旧结论
-- current round: 1
-- updated: 2026-11-04T09:02:21Z
+- current round: 2
+- updated: 2026-12-01T14:19:18Z
 
 ## Round 1
 

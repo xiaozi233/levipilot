@@ -4,8 +4,8 @@
 
 - version: `1.26.51.01`
 - goal: 确认泳姿下跳跃/潜行对竖直速度的额外项与终速
-- current round: 1
-- updated: 2026-11-04T16:16:56Z
+- current round: 2
+- updated: 2026-12-01T14:19:26Z
 
 ## Round 1
 

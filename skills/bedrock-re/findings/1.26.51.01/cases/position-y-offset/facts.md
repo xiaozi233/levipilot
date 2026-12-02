@@ -4,8 +4,8 @@
 
 - version: `1.26.51.01`
 - goal: 静态定位 StateVector PositionY 相对脚部的 1.62001 偏移、站蹲头部偏移及液体检测数据流
-- current round: 16
-- updated: 2026-11-10T10:53:19Z
+- current round: 17
+- updated: 2026-12-01T14:19:22Z
 
 ## Round 1
 

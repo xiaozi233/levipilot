@@ -3,7 +3,7 @@
 - version: `1.26.51.01`
 - goal: 确认液体判定盒是否与流体液位/液面高度有关，纠正浅水无物理的旧结论
 - environment: -
-- current round: 1
+- current round: 2
 - last record: r01-003
 - journal: `skills/bedrock-re/findings/1.26.51.01/cases/liquid-effect-box-depth/journal.jsonl`
 
@@ -15,9 +15,13 @@
 
 - r01-002: 液体判定与流体液位无关：液位 0/3/7 站立 in_water 全为真，5 tick 跳跃顶点 0.641/0.608/0.641 vs 干地 1.249；6 tick 前向速度 水 0.0723 vs 干地 0.2101 (live-only)
 
+## Retracted / errata
+
+- r01-003 (erratum of -): 浅水（液位 ≤3 / 深 <0.4 格）完全无液体物理，液位 ≥4 才全额生效 [refuted]
+
 ## Next actions
 
-- fill in the next hypothesis
+- closed
 
 ## Pointers
 

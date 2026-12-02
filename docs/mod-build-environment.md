@@ -41,9 +41,15 @@ stderr，`Tee-Object` 会把它变成 `NativeCommandError`；脚本因此在两�
 ## CI 完整构建
 
 `tests.yml` 的 `mod-build` 在 Windows 2022 runner 上安装固定版本 LLVM 22.1.8
-与 xmake 3.1.2，下载前后校验发布文件的 SHA256，缓存 SDK 依赖，再调用同一脚本
-编译和链接完整客户端 mod。成功产物与构建日志作为 Actions artifacts 保留 7 天。
-单测在独立 job 运行。CI 不启动 Minecraft，世界切换与输入行为由本机 live selftest 验证。
+与 xmake 3.1.2，下载前后校验发布文件的 SHA256，缓存 LLVM 22、SDK 依赖和
+`xmake-repo` 克隆，再调用同一脚本编译和链接完整客户端 mod。成功产物与构建日志
+作为 Actions artifacts 保留 7 天。单测在独立 job 运行。CI 不启动 Minecraft，
+世界切换与输入行为由本机 live selftest 验证。
+
+`build-mod.ps1` 的 configure 会先克隆 xmake 仓库；托管 runner 偶发连接重置
+（`RPC failed` / `early EOF`）不是工程错误。脚本识别这类错误后最多重试 3 次，
+每次只删除已经无法 `git rev-parse HEAD` 的残缺克隆；缓存里的完整仓库保留，
+重试只需重新增量更新。
 
 工具安装脚本见 `.github/scripts/setup-native.ps1`。如需升级工具链，版本、下载地址和
 校验值应一起更新，并重新执行一次无缓存构建。

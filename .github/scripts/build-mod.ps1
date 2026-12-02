@@ -18,18 +18,52 @@ $buildLog = Join-Path $logDirectory 'ci-mod-build.log'
 
 Push-Location (Join-Path $repoRoot 'mod/probe')
 try {
-    # Native stderr (xmake progress, the prelink helper) is not a terminating
-    # error; only $LASTEXITCODE decides whether the build failed.
-    $previousPreference = $ErrorActionPreference
-    $ErrorActionPreference = 'Continue'
-    try {
-        # Explicit tools avoid the older clang bundled with Visual Studio. Neither
-        # xmake's installation nor the SDK needs a machine-specific path patch.
-        & xmake f -y -p windows -a x64 -m release --target_type=client `
-            "--cc=$compiler" "--cxx=$compiler" 2>&1 | Tee-Object -FilePath $buildLog
-        $configureFailed = $LASTEXITCODE -ne 0
-    } finally {
-        $ErrorActionPreference = $previousPreference
+    # Explicit tools avoid the older clang bundled with Visual Studio. Neither
+    # xmake's installation nor the SDK needs a machine-specific path patch.
+    $configureArgs = @(
+        'f', '-y', '-p', 'windows', '-a', 'x64', '-m', 'release', '--target_type=client'
+        "--cc=$compiler", "--cxx=$compiler"
+    )
+    # Configure clones xmake-repo and levimc-repo. Hosted runners occasionally
+    # reset those transfers, which is not a project failure: retry, but drop any
+    # clone that did not survive as a usable checkout, because a half-written
+    # repository keeps failing the same way on every later attempt.
+    $transient = 'RPC failed|Connection was reset|Recv failure|early EOF|' +
+        'unexpected disconnect|fetch-pack|Could not resolve host|Failed to connect|' +
+        'timed out|gnutls_handshake|SSL_ERROR|remote end hung up|returned error: 5'
+    $attempts = 3
+    $configureFailed = $true
+    for ($attempt = 1; $attempt -le $attempts; $attempt++) {
+        # Native stderr (xmake progress, the prelink helper) is not a terminating
+        # error; only $LASTEXITCODE decides whether the build failed.
+        $previousPreference = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try {
+            $tee = @{ FilePath = $buildLog }
+            if ($attempt -gt 1) { $tee['Append'] = $true }
+            $configureOutput = & xmake @configureArgs 2>&1 | Tee-Object @tee
+            $configureFailed = $LASTEXITCODE -ne 0
+        } finally {
+            $ErrorActionPreference = $previousPreference
+        }
+        if (-not $configureFailed) { break }
+        $failureText = $configureOutput -join "`n"
+        if ($attempt -ge $attempts -or $failureText -notmatch $transient) { break }
+        Write-Output "===== configure attempt $attempt hit a transient download failure; retrying ====="
+        if ($env:XMAKE_GLOBALDIR) {
+            $repositories = Join-Path $env:XMAKE_GLOBALDIR '.xmake/repositories'
+            foreach ($repo in Get-ChildItem -LiteralPath $repositories -Directory -ErrorAction SilentlyContinue) {
+                # Only git clones can be half-written; generated repository
+                # caches (build-artifacts) are left alone.
+                if (-not (Test-Path -LiteralPath (Join-Path $repo.FullName '.git'))) { continue }
+                & git -C $repo.FullName rev-parse --verify HEAD 2>$null | Out-Null
+                if ($LASTEXITCODE -ne 0) {
+                    Write-Output "Discarding incomplete repository clone: $($repo.Name)"
+                    Remove-Item -LiteralPath $repo.FullName -Recurse -Force -ErrorAction SilentlyContinue
+                }
+            }
+        }
+        Start-Sleep -Seconds (15 * $attempt)
     }
     if ($configureFailed) {
         # Package install failures keep the compiler output in install.txt.

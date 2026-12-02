@@ -43,6 +43,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
+      - name: Cache LLVM 22
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ runner.temp }}/levipilot-native/llvm22
+          key: llvm-22.1.8-win64-${{ hashFiles('.github/scripts/setup-native.ps1') }}
+
       - name: Install verified LLVM 22 and xmake
         shell: pwsh
         run: ./.github/scripts/setup-native.ps1 -ToolsDirectory "${{ runner.temp }}/levipilot-native"
@@ -52,6 +58,15 @@ jobs:
         with:
           path: ${{ runner.temp }}/levipilot-native/packages
           key: native-windows-2022-llvm22-xmake312-${{ hashFiles('mod/probe/xmake.lua', 'mod/probe/local-repo/**', '.github/scripts/build-mod.ps1') }}
+
+      - name: Cache xmake repo metadata
+        uses: actions/cache@v6.1.0
+        with:
+          # Cloning xmake-repo is the step that gets reset on hosted runners;
+          # the local levilamina package lives in mod/probe/local-repo, so the
+          # generated build-artifacts copy must stay out of this cache.
+          path: ${{ runner.temp }}/levipilot-native/home/.xmake/repositories/xmake-repo
+          key: xmake-repo-${{ hashFiles('.github/scripts/setup-native.ps1') }}
 
       - name: Build complete client mod
         shell: pwsh
